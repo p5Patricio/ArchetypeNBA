@@ -242,10 +242,14 @@ def test_gaussian_clv_adjustment_missing_inputs():
 
 
 def test_fill_clv_line_adjusted_when_line_moves(world):
-    """The book closed off the bet's line: clv_pct stays NULL, clv_line_adjusted_pct is filled."""
+    """The book closed off the bet's line: clv_pct stays NULL, clv_line_adjusted_pct is filled.
+
+    With only one Pinnacle side captured the anchor falls back to the symmetric-market de-vig
+    (``devig_two_way(d, d)`` = 0.5). The line shift is computed from there.
+    """
     game = add_game(world)
     bet = place_bet(world, game, MarketType.spreads, BetSide.home, line=-3.5, american=100, price="2.0000")
-    # Pinnacle closed at -5.0 (the line moved 1.5 pts) at -110 -> fair prob at -5.0 is 1/1.909.
+    # Pinnacle closed at -5.0 (the line moved 1.5 pts) at -110 -> de-vigged fair is 0.5 (fallback).
     add_quote(world, game, "pinnacle", MarketType.spreads, BetSide.home, -110, -5.0, captured_at=CLOSING_AT)
     add_marker(world, game)
 
@@ -257,17 +261,12 @@ def test_fill_clv_line_adjusted_when_line_moves(world):
     assert bet.clv_pct is None
     assert bet.closing_price is None
     assert bet.closing_line == Decimal("-5.0")
-    # The line-adjusted metric IS computed, from Pinnacle's close.
+    # The line-adjusted metric IS computed, from Pinnacle's de-vigged close.
     assert bet.clv_line_adjusted_pct is not None
 
-    # Reproduce the expected value independently:
-    #   pin_fair_at_pin_line = 1 / american_to_decimal(-110) = 1 / 1.909
-    #   z = (-3.5 - (-5.0)) / 14.14 ; shift = Phi(z) - 0.5
-    #   p_adjusted = pin_fair + shift  (home side)
-    #   the implementation rounds the fair price to 4 decimals, then stores 5 decimals.
     from math import erf, sqrt
 
-    pin_fair = 1.0 / 1.909
+    pin_fair = 0.5  # symmetric-market de-vig fallback (only one side captured)
     z = (-3.5 - (-5.0)) / 14.14
     shift = 0.5 * (1.0 + erf(z / sqrt(2.0))) - 0.5
     p_adjusted = pin_fair + shift
@@ -277,10 +276,18 @@ def test_fill_clv_line_adjusted_when_line_moves(world):
 
 
 def test_fill_clv_line_adjusted_when_line_matches(world):
-    """Same line on both sides: the line-adjusted metric equals the plain CLV metric."""
+    """Same line on both sides: the line-adjusted metric is computed from the de-vigged anchor.
+
+    With the old vig-inclusive anchor ``p_fair = 1/1.8`` (0.5556), a bet at 2.0 against the
+    same-line close yielded +11.11%. With the de-vigged anchor (symmetric-market fallback
+    ``p_fair = 0.5``), the same bet yields 0.0%: the 2.0 price exactly matches the de-vigged
+    fair. The vig-inclusive ``clv_pct`` metric still shows +11.11% — the two metrics now diverge
+    intentionally, because ``clv_line_adjusted_pct`` is the unbiased reference.
+    """
     game = add_game(world)
     bet = place_bet(world, game, MarketType.spreads, BetSide.home, line=-3.5, american=100, price="2.0000")
-    # Pinnacle closed at the SAME line (-3.5) but a better price (-125 -> 1.800).
+    # Pinnacle closed at the SAME line (-3.5) at -125 -> 1.800 decimal. With symmetric-market
+    # de-vig fallback (only one side captured) the anchor is 0.5.
     add_quote(world, game, "pinnacle", MarketType.spreads, BetSide.home, -125, -3.5, captured_at=CLOSING_AT)
     add_marker(world, game)
 
@@ -290,11 +297,12 @@ def test_fill_clv_line_adjusted_when_line_matches(world):
     assert summary.filled == 1
     assert bet.clv_pct is not None
     assert bet.clv_line_adjusted_pct is not None
-    # Zero shift -> p_adjusted == pin_fair == 1/1.800, so both metrics agree.
-    assert float(bet.clv_line_adjusted_pct) == pytest.approx(float(bet.clv_pct) * 100.0, abs=1e-3)
-    assert float(bet.clv_line_adjusted_pct) == pytest.approx((2.0 / 1.8 - 1) * 100.0, abs=1e-3)
-    # Exactly 11.11111% at the stored precision.
-    assert bet.clv_line_adjusted_pct == Decimal("11.11111")
+    # Zero shift -> p_adjusted = 0.5 -> p_adjusted_decimal = 2.0.
+    # bet price 2.0 vs de-vigged fair 2.0 -> 0.0% line-adjusted CLV.
+    assert float(bet.clv_line_adjusted_pct) == pytest.approx(0.0, abs=1e-3)
+    assert bet.clv_line_adjusted_pct == Decimal("0.00000")
+    # The vig-inclusive exact-line metric is a different animal: (2.0 / 1.8 - 1) * 100 = 11.11%.
+    assert float(bet.clv_pct) == pytest.approx((2.0 / 1.8 - 1), abs=1e-4)
 
 
 def test_fill_clv_line_adjusted_null_for_h2h(world):
@@ -431,7 +439,13 @@ def test_line_adjusted_clv_is_skipped_for_non_spread_or_total_markets(world):
 
 
 def test_fill_clv_line_adjusted_away_spread(world):
-    """Away side: the away line is the mirror of the home line, so the sign of the shift inverts."""
+    """Away side: the away line is the mirror of the home line, so the sign of the shift inverts.
+
+    With only the away side captured the anchor uses the symmetric-market de-vig fallback
+    (``pin_fair = 0.5``). The shift for ``+3.5 -> +5.0`` is negative (the line moved UP,
+    i.e. a better line for the away bettor), so ``p_adjusted = (1 - pin_fair) - shift`` adds
+    the magnitude of the shift.
+    """
     game = add_game(world)
     # The away team is +3.5 (home is -3.5); Pinnacle closed the away side at +5.0.
     bet = place_bet(world, game, MarketType.spreads, BetSide.away, line=3.5, american=100, price="2.0000")
@@ -447,7 +461,7 @@ def test_fill_clv_line_adjusted_away_spread(world):
 
     from math import erf, sqrt
 
-    pin_fair = 1.0 / 1.909
+    pin_fair = 0.5  # symmetric-market de-vig fallback (only one side captured)
     z = (3.5 - 5.0) / 14.14
     shift = 0.5 * (1.0 + erf(z / sqrt(2.0))) - 0.5
     # Away side subtracts the shift from the complement of the fair prob.
@@ -522,18 +536,79 @@ def test_fill_clv_line_adjusted_is_null_when_pinnacle_has_no_line(world):
     assert bet.clv_line_adjusted_pct is None
 
 
-def test_fill_clv_line_adjusted_uses_the_raw_vig_inclusive_implied_probability(world):
-    """Documents HOW the anchor probability is derived: the RAW implied prob, not a de-vigged one.
+def test_fill_clv_line_adjusted_de_vigs_with_symmetric_fallback_when_only_one_side(world):
+    """With only one Pinnacle side captured, the anchor uses the symmetric-market fallback.
 
-    The implementation anchors the Gaussian translation on ``1 / american_to_decimal(price)``,
-    which still carries the book's vig (at -110 that is 0.5238 instead of the 0.5 fair value).
-    AGENTS.md states the sharp reference is "Pinnacle ... de-vigged", so this test pins the
-    CURRENT behaviour on purpose: if the implementation is ever changed to de-vig, this test
-    fails loudly and the change is a deliberate, reviewed decision rather than a silent drift.
+    The fallback is ``devig_two_way(d, d)`` which collapses to ``0.5`` regardless of ``d``.
+    This is honest: without the opposite side we cannot normalise the overround. At ``L_bet != L_close``
+    (here ``-3.5`` vs ``-5.0``), the Gaussian shift still moves ``p_adjusted`` away from ``0.5``,
+    producing a positive line-adjusted CLV for the bettor who took the better line.
     """
     game = add_game(world)
     bet = place_bet(world, game, MarketType.spreads, BetSide.home, line=-3.5, american=100, price="2.0000")
+    # Only the home side is captured at -110 / -5.0; no away quote exists.
     add_quote(world, game, "pinnacle", MarketType.spreads, BetSide.home, -110, -5.0, captured_at=CLOSING_AT)
+    add_marker(world, game)
+
+    fill_clv(world, NOW)
+
+    bet = reload(world, bet)
+    assert bet.clv_line_adjusted_pct is not None
+    # p_fair = 0.5 (symmetric fallback), line moved 1.5 pts in bettor's favour.
+    # shift = Phi(1.5/14.14) - 0.5 > 0; p_adjusted = 0.5 + shift; CLV > 0.
+    from math import erf, sqrt
+    shift = 0.5 * (1.0 + erf(((-3.5) - (-5.0)) / 14.14 / sqrt(2.0))) - 0.5
+    p_adjusted = 0.5 + shift
+    p_adjusted_decimal = Decimal(f"{1.0 / p_adjusted:.4f}")
+    expected = Decimal(f"{(2.0 / float(p_adjusted_decimal) - 1.0) * 100.0:.5f}")
+    assert bet.clv_line_adjusted_pct == expected
+    assert float(bet.clv_line_adjusted_pct) > 0.0
+
+
+def test_fill_clv_line_adjusted_same_line_same_price_is_zero_when_price_is_devigged_fair(world):
+    """The key invariant the user required: at ``L_bet == L_close`` and a ``price_taken`` that
+    matches the de-vigged fair (``2.0`` at a symmetric -110/-110 Pinnacle close), the adjusted
+    CLV is exactly ``0.0%``. This replaces the old vig-inclusive inflation: if the bet took the
+    vig-inclusive -110 (``price=1.9090``), the adjusted CLV is ``-4.55%`` (the vig is the cost
+    of taking the price, not an inflation of the metric).
+    """
+    game = add_game(world)
+    # Two bets on the same game but with different strategies (so the (prediction_id, strategy)
+    # unique key does not collide). One took the de-vigged fair price (2.0), the other the
+    # vig-inclusive -110 price (1.9090).
+    bet_devig = place_bet(
+        world, game, MarketType.spreads, BetSide.home, line=-3.5, american=100, price="2.0000",
+        strategy=StakingStrategy.flat,
+    )
+    bet_vig = place_bet(
+        world, game, MarketType.spreads, BetSide.home, line=-3.5, american=100, price="1.9090",
+        strategy=StakingStrategy.kelly_fractional,
+    )
+    # Both sides of Pinnacle at -110/-110, same line -3.5: devig_two_way(1.909, 1.909) = (0.5, 0.5).
+    add_quote(world, game, "pinnacle", MarketType.spreads, BetSide.home, -110, -3.5, captured_at=CLOSING_AT)
+    add_quote(world, game, "pinnacle", MarketType.spreads, BetSide.away, -110, 3.5, captured_at=CLOSING_AT)
+    add_marker(world, game)
+
+    fill_clv(world, NOW)
+
+    bet_devig = reload(world, bet_devig)
+    bet_vig = reload(world, bet_vig)
+    # De-vigged price taken: CLV = 0.0% (the bet matches the sharp reference exactly).
+    assert float(bet_devig.clv_line_adjusted_pct) == pytest.approx(0.0, abs=1e-4)
+    # Vig-inclusive price taken: CLV = -4.55% (the vig is the cost of the worse price).
+    assert float(bet_vig.clv_line_adjusted_pct) == pytest.approx(-4.55, abs=1e-2)
+
+
+def test_fill_clv_line_adjusted_uses_de_vigged_fair_when_both_sides_available(world):
+    """When both sides of Pinnacle's close are captured, the anchor is the two-way de-vigged fair,
+    not the vig-inclusive implied probability. At -125/-115 the vig-inclusive home implied is
+    1/1.8 = 0.5556 but the de-vigged fair is devig_two_way(1.8, 1.870) = ~0.5250.
+    """
+    game = add_game(world)
+    bet = place_bet(world, game, MarketType.spreads, BetSide.home, line=-3.5, american=100, price="2.0000")
+    # Pinnacle at -125 home / -115 away, same line -5.0
+    add_quote(world, game, "pinnacle", MarketType.spreads, BetSide.home, -125, -5.0, captured_at=CLOSING_AT)
+    add_quote(world, game, "pinnacle", MarketType.spreads, BetSide.away, -115, 5.0, captured_at=CLOSING_AT)
     add_marker(world, game)
 
     fill_clv(world, NOW)
@@ -543,20 +618,19 @@ def test_fill_clv_line_adjusted_uses_the_raw_vig_inclusive_implied_probability(w
 
     from math import erf, sqrt
 
+    # de-vigged fair: devig_two_way(1.8, 1.870)[0]
+    p_fair_home_de_vigged = 1.0 / 1.8 / (1.0 / 1.8 + 1.0 / 1.870)
+    # shift from L_bet=-3.5 to L_close=-5.0
     shift = 0.5 * (1.0 + erf(((-3.5) - (-5.0)) / 14.14 / sqrt(2.0))) - 0.5
-    raw_vig = 1.0 / 1.909
-    de_vigged = 0.5
+    p_adjusted = p_fair_home_de_vigged + shift
+    clv_expected = (2.0 / float(Decimal(f"{1.0 / p_adjusted:.4f}")) - 1.0) * 100.0
 
-    p_raw = raw_vig + shift
-    p_devig = de_vigged + shift
-    clv_raw = Decimal(f"{(2.0 / float(Decimal(f'{1.0 / p_raw:.4f}')) - 1.0) * 100.0:.5f}")
-    clv_devig = (2.0 / (1.0 / p_devig) - 1.0) * 100.0
-
-    # The implementation matches the RAW (vig-inclusive) variant.
-    assert bet.clv_line_adjusted_pct == clv_raw
-    # ... and it is materially above the de-vigged variant: the vig inflates the metric.
-    assert clv_raw > clv_devig
-    assert float(clv_raw) - clv_devig == pytest.approx(4.77, abs=0.05)
+    assert float(bet.clv_line_adjusted_pct) == pytest.approx(clv_expected, abs=1e-2)
+    # ... and it is materially below what the vig-inclusive variant would produce.
+    vig_inclusive_home = 1.0 / 1.8  # 0.5556 (no de-vig)
+    p_adjusted_vig = vig_inclusive_home + shift
+    clv_vig = (2.0 / float(Decimal(f"{1.0 / p_adjusted_vig:.4f}")) - 1.0) * 100.0
+    assert float(bet.clv_line_adjusted_pct) < clv_vig
 
 
 # --------------------------------------------------------------------------------------------------

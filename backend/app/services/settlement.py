@@ -34,7 +34,7 @@ from typing import Dict, List, Optional, Tuple
 from sqlalchemy import select
 from sqlmodel import Session
 
-from app.analytics.props_engine import american_to_decimal
+from app.analytics.props_engine import american_to_decimal, devig_two_way
 from app.models import (
     CAPTURE_CLOSING,
     BetSide,
@@ -305,6 +305,12 @@ def _find_pinnacle_id(session: Session) -> Optional[int]:
     return row[0] if row else None
 
 
+def _opposite_side(side: str) -> Optional[str]:
+    """The complementary side of a two-way market: home↔away, over↔under. None for unknown."""
+    side_norm = (side or "").strip().lower()
+    return {"home": "away", "away": "home", "over": "under", "under": "over"}.get(side_norm)
+
+
 def _maybe_fill_line_adjusted_clv(
     session: Session,
     bet: SimulatedBet,
@@ -324,6 +330,13 @@ def _maybe_fill_line_adjusted_clv(
     quote of that (game, market, side) strictly before tip-off. ``fallback_line`` is the book's own
     closing line when the exact bet line was dropped; it is recorded for informational purposes
     and does NOT feed the Gaussian adjustment (that always uses Pinnacle's close).
+
+    The anchor probability is de-vigged via the canonical ``devig_two_way`` helper. When both
+    sides of Pinnacle's close are available the normalisation is two-way multiplicative (fair
+    probabilities sum to 1 and carry no margin). When only the bet's own side was captured the
+    symmetric-market fallback is used (``devig_two_way(d, d)`` = 0.5), so a -110 single-sided
+    close yields exactly 0.0% CLV when ``L_bet == L_close`` and ``price_taken`` matches the
+    Pinnacle close — consistent with AGENTS.md ("Pinnacle ... de-vigged").
     """
     if market not in (MarketType.spreads.value, MarketType.totals.value):
         return  # h2h has no line; props are out of scope for the Elo-sigma translation
@@ -337,16 +350,27 @@ def _maybe_fill_line_adjusted_clv(
     pin_close_line = _line(pin_close.line)
     if pin_close_line is None:
         return
-    # Pinnacle's closing fair prob at ITS OWN line is ``1 / american_to_decimal(price_american)``.
-    # Translate to the bet's line via Gaussian margin shift (sigma = 14.14 pts, from analytics/elo.py).
-    pin_fair_at_pin_line = 1.0 / float(american_to_decimal(pin_close.price_american))
+
+    # De-vig Pinnacle's closing fair prob. Two-sided when the opposite side is available
+    # in the same closing window; symmetric-market fallback (0.5) otherwise.
+    pin_dec = float(american_to_decimal(pin_close.price_american))
+    opp_side = _opposite_side(side)
+    opp_key = (game_id, pinnacle_id, market, player_id, opp_side) if opp_side else None
+    opp_history = [q for q in quotes.get(opp_key or (), []) if _aware_utc(q.captured_at) <= commence] if opp_key else []
+    opp_close = max(opp_history, key=_recency) if opp_history else None
+    if opp_close is not None:
+        opp_dec = float(american_to_decimal(opp_close.price_american))
+        pin_fair_at_pin_line, _ = devig_two_way(pin_dec, opp_dec)
+    else:
+        # Symmetric-market fallback: devig_two_way(d, d) collapses to 0.5 regardless of d.
+        pin_fair_at_pin_line, _ = devig_two_way(pin_dec, pin_dec)
+
     from math import erf, sqrt
     delta_points = float(taken_line) - float(pin_close_line)
     z = delta_points / 14.14
     shift = 0.5 * (1.0 + erf(z / sqrt(2.0))) - 0.5  # Phi(z) - 0.5 (symmetric around 0.5)
     side_norm = side.strip().lower()
     if side_norm in ("away", "under"):
-        # For the away/under side, an increase in the line REDUCES their fair prob: subtract shift.
         p_adjusted = (1.0 - pin_fair_at_pin_line) - shift
     else:
         p_adjusted = pin_fair_at_pin_line + shift
