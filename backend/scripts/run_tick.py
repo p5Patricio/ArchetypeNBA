@@ -2,12 +2,14 @@
 Runs one tick: odds capture (opening once per local day, closing near tip-off), results sync with bet
 settlement and CLV, the model learning loop (challenger evaluation and weekly proposals) and prediction recording.
 
-    python scripts/run_tick.py [--dry-run] [--window-minutes 30] [--props-events 1] [--min-remaining 25]
-                               [--skip opening closing results learn record]
+    python scripts/run_tick.py [--dry-run] [--mode {fast,maintenance,all}] [--window-minutes 30]
+                               [--props-events 1] [--min-remaining 25]
+                               [--skip opening closing results learn record sgo oddspapi]
 
-Scheduled by `NBA-Odds-Tick` (scripts/register_tick_task.ps1): it starts at user log on and repeats every
-15 minutes. Each run is stateless and decides from DB markers (see app/services/tick.py), so repeated or
-missed runs cost nothing. Output goes to stdout and to logs/tick.log (2 MB x 3 backups).
+Scheduled by `NBA-Odds-Tick` (scripts/register_tick_task.ps1) or systemd timers (`nba-tick.timer` with
+`--mode fast` every 15 minutes; `nba-maintenance.timer` with `--mode maintenance` daily at 06:00). Each run is
+stateless and decides from DB markers (see app/services/tick.py), so repeated or missed runs cost nothing.
+Output goes to stdout and to logs/tick.log (2 MB x 3 backups).
 `--dry-run` prints what every step would do and its worst-case credits; it makes no network call, takes no
 lock, writes no log file and issues no INSERT (it does read the database).
 
@@ -49,6 +51,12 @@ _installed_handlers: List[logging.Handler] = []
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run one capture + results/settlement + prediction-recording tick.")
     parser.add_argument("--dry-run", action="store_true", help="print what each step would do; no network, no DB writes")
+    parser.add_argument(
+        "--mode",
+        choices=["fast", "maintenance", "all"],
+        default="all",
+        help="execution mode: fast (opening, closing, results, record), maintenance (sgo, oddspapi, learn), or all (default: %(default)s)",
+    )
     parser.add_argument(
         "--window-minutes",
         type=int,
@@ -137,8 +145,9 @@ def main(
                 window_minutes=args.window_minutes,
                 props_events=args.props_events,
                 min_remaining=args.min_remaining,
-                steps=default_steps(skip=args.skip),
+                steps=default_steps(skip=args.skip, mode=args.mode),
                 results_provider=None if args.dry_run else NbaApiResultsProvider(),
+                mode=args.mode,
             )
     except Exception:
         log.exception("tick aborted before any step could run (database unavailable?)")

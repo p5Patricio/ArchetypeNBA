@@ -90,6 +90,7 @@ DEFAULT_TICK_PROPS_EVENTS = 1
 MISSED_CLOSING_LOOKBACK_HOURS = 12
 LOCK_MAX_AGE = timedelta(minutes=20)
 DEFAULT_LOCK_PATH = Path(__file__).resolve().parents[3] / "logs" / "tick.lock"  # <repo>/logs/tick.lock
+MAINTENANCE_LOCK_PATH = Path(__file__).resolve().parents[3] / "logs" / "tick-maintenance.lock"  # separate lock for maintenance mode
 
 LEARN_BUDGET_SECONDS = 240.0  # the learn step never holds the tick (and its lock) longer than this
 LEARN_PROPOSAL_RESERVE_SECONDS = 45.0  # kept out of the lab deadline for registering (and backfilling) a challenger
@@ -750,6 +751,19 @@ DEFAULT_STEPS: List[Tuple[str, Step]] = [
     ("record", record_step),
 ]
 
+FAST_MODE_STEPS: List[Tuple[str, Step]] = [
+    ("opening", opening_step),
+    ("closing", closing_step),
+    ("results", results_step),
+    ("record", record_step),
+]
+
+MAINTENANCE_MODE_STEPS: List[Tuple[str, Step]] = [
+    ("sgo", sgo_step),
+    ("oddspapi", oddspapi_step),
+    ("learn", learn_step),
+]
+
 
 def is_sgo_configured() -> bool:
     key = getattr(settings, "SPORTSGAMEODDS_API_KEY", "") or ""
@@ -757,17 +771,32 @@ def is_sgo_configured() -> bool:
 
 
 def default_steps(
-    skip: Sequence[str] = (), include_sgo: Optional[bool] = None, include_oddspapi: Optional[bool] = None
+    skip: Sequence[str] = (),
+    include_sgo: Optional[bool] = None,
+    include_oddspapi: Optional[bool] = None,
+    mode: str = "all",
 ) -> List[Tuple[str, Step]]:
-    skip_set = set(skip)
-    should_include_sgo = is_sgo_configured() if include_sgo is None else include_sgo
-    if not should_include_sgo:
-        skip_set.add("sgo")
-    should_include_oddspapi = is_oddspapi_configured() if include_oddspapi is None else include_oddspapi
     valid_names = {name for name, _ in DEFAULT_STEPS} | {"sgo", "oddspapi"}
     unknown = set(skip) - valid_names
     if unknown:
         raise ValueError(f"unknown step(s) to skip: {', '.join(sorted(unknown))}")
+    if mode not in ("fast", "maintenance", "all"):
+        raise ValueError(f"unknown tick mode: {mode}")
+
+    skip_set = set(skip)
+    if mode == "fast":
+        return [(name, fn) for name, fn in FAST_MODE_STEPS if name not in skip_set]
+    if mode == "maintenance":
+        if include_sgo is False:
+            skip_set.add("sgo")
+        if include_oddspapi is False:
+            skip_set.add("oddspapi")
+        return [(name, fn) for name, fn in MAINTENANCE_MODE_STEPS if name not in skip_set]
+
+    should_include_sgo = is_sgo_configured() if include_sgo is None else include_sgo
+    if not should_include_sgo:
+        skip_set.add("sgo")
+    should_include_oddspapi = is_oddspapi_configured() if include_oddspapi is None else include_oddspapi
 
     steps: List[Tuple[str, Step]] = []
     for name, fn in DEFAULT_STEPS:
@@ -810,18 +839,25 @@ def run_tick(
     notifier: Optional[object] = None,
     sgo_service: Optional[object] = None,
     oddspapi_client: Optional[object] = None,
+    mode: str = "all",
 ) -> TickSummary:
     """
     Runs every step once and returns the summary. A dry run takes no lock, never touches ``odds_service`` or the
     results provider and issues no INSERT. ``local_tz`` (default: the system zone) decides what "today" means for
     the opening step. ``results_provider`` (default: nba_api) is only used when a game awaits its result.
+    ``mode`` selects which lock file to use: maintenance mode uses ``tick-maintenance.lock`` to allow parallel
+    execution with fast/all modes.
     """
     now = _aware_utc(now)
     summary = TickSummary(now=now, dry_run=dry_run)
 
     lock: Optional[TickLock] = None
     if not dry_run:
-        lock = TickLock(lock_path if lock_path is not None else DEFAULT_LOCK_PATH)
+        # Use separate lock for maintenance mode to allow parallel execution with fast/all modes
+        effective_lock_path = lock_path
+        if effective_lock_path is None:
+            effective_lock_path = MAINTENANCE_LOCK_PATH if mode == "maintenance" else DEFAULT_LOCK_PATH
+        lock = TickLock(effective_lock_path)
         if not lock.acquire():
             summary.status = "locked"
             summary.message = f"another tick holds {lock.path}; nothing done"
