@@ -763,6 +763,14 @@ class SimulatedBet(SQLModel, table=True):
         default=None,
         sa_column=Column(Numeric(7, 5), Computed("price_taken / closing_price - 1", persisted=True)),
     )
+    # Line-adjusted CLV (Mejora 1, Argon roadmap #82): when the closing line differs from the bet line,
+    # the exact-line clv_pct becomes NULL. This field uses a Gaussian margin translation to estimate
+    # the equivalent closing price at L_bet: p_adjusted = Phi((L_bet - L_close) / sigma_margin).
+    # Only computed for spreads/totals with a Pinnacle closing quote; NULL otherwise.
+    clv_line_adjusted_pct: Optional[Decimal] = Field(
+        default=None,
+        sa_column=Column(Numeric(7, 5)),
+    )
     status: BetStatus = Field(
         default=BetStatus.pending,
         sa_column=Column(_BET_STATUS, nullable=False, server_default=text("'pending'")),

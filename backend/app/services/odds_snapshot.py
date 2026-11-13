@@ -40,6 +40,7 @@ scheduled runs are free.
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+from math import erf, sqrt
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from sqlalchemy.exc import IntegrityError
@@ -69,6 +70,7 @@ PHASES = ("opening", "closing")
 DEFAULT_PROPS_EVENTS = {"opening": 0, "closing": 1}
 DEFAULT_PROPS_MARKETS = ("player_points",)
 DEFAULT_MIN_REMAINING = 25
+PROPS_MIN_REMAINING = 35  # more conservative floor for props (costly: 2 events x 3 markets = 6 credits)
 DEFAULT_WINDOW_MINUTES = 45
 GAME_LINES_CREDITS = len(GAME_LINE_MARKETS)
 
@@ -137,6 +139,36 @@ def credit_guard(remaining: Optional[int], cost: int, min_remaining: int) -> Tup
     if remaining - cost < min_remaining:
         return False, f"{remaining} credits remaining, call costs {cost}, floor is {min_remaining}"
     return True, f"{remaining} credits remaining, call costs {cost}"
+
+
+# --------------------------- line-adjusted CLV (Gaussian margin translation) ---------------------------
+
+DEFAULT_SIGMA_MARGIN: float = 14.14  # Elo margin sigma, matches analytics/elo.py sigma
+
+
+def gaussian_clv_adjustment(
+    l_bet: Optional[float],
+    l_close: Optional[float],
+    side: str,
+    sigma_margin: float = DEFAULT_SIGMA_MARGIN,
+) -> Optional[float]:
+    """Compute line-adjusted fair probability using a Gaussian margin translation.
+
+    For ``home``/``over``: ``Phi((l_bet - l_close) / sigma_margin)``.
+    For ``away``/``under``: ``1 - Phi((l_bet - l_close) / sigma_margin)``.
+    Returns ``None`` if any input is missing or ``sigma_margin <= 0``.
+    """
+    if l_close is None or l_bet is None or sigma_margin <= 0:
+        return None
+    try:
+        z = (float(l_bet) - float(l_close)) / float(sigma_margin)
+    except (TypeError, ValueError):
+        return None
+    p_standard = 0.5 * (1.0 + erf(z / sqrt(2.0)))  # standard normal CDF
+    side_norm = (side or "").strip().lower()
+    if side_norm in ("away", "under"):
+        return 1.0 - p_standard
+    return p_standard
 
 
 def _commence(event: Dict) -> Optional[datetime]:

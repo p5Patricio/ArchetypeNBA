@@ -78,6 +78,8 @@ class StrategyPerformance:
     clv_bets: int = 0
     avg_clv: Optional[float] = None
     beat_close_rate: Optional[float] = None
+    clv_line_adjusted_bets: int = 0
+    avg_clv_line_adjusted: Optional[float] = None
     bankroll: float = START_BANKROLL
 
 
@@ -88,6 +90,8 @@ class MarketPerformance:
     settled: int = 0
     roi: Optional[float] = None
     avg_clv: Optional[float] = None
+    clv_line_adjusted_bets: int = 0
+    avg_clv_line_adjusted: Optional[float] = None
 
 
 @dataclass
@@ -184,13 +188,15 @@ def _performance(session: Session) -> List[StrategyPerformance]:
             SimulatedBet.stake_units,
             SimulatedBet.profit_units,
             SimulatedBet.clv_pct,
+            SimulatedBet.clv_line_adjusted_pct,
         )
     ).all()
     stakes: Dict[str, float] = defaultdict(float)
     won: Dict[str, int] = defaultdict(int)
     lost: Dict[str, int] = defaultdict(int)
     clv: Dict[str, List[float]] = defaultdict(list)
-    for strategy, status, stake, profit, clv_pct in rows:
+    clv_adj: Dict[str, List[float]] = defaultdict(list)
+    for strategy, status, stake, profit, clv_pct, clv_line_adjusted_pct in rows:
         name = _enum_value(strategy)
         perf = by_strategy.setdefault(name, StrategyPerformance(name))
         perf.bets += 1
@@ -206,6 +212,8 @@ def _performance(session: Session) -> List[StrategyPerformance]:
             perf.pending += 1
         if clv_pct is not None:
             clv[name].append(float(clv_pct))
+        if clv_line_adjusted_pct is not None:
+            clv_adj[name].append(float(clv_line_adjusted_pct))
     for name, perf in by_strategy.items():
         if won[name] + lost[name]:
             perf.win_rate = won[name] / (won[name] + lost[name])
@@ -215,6 +223,9 @@ def _performance(session: Session) -> List[StrategyPerformance]:
             perf.clv_bets = len(clv[name])
             perf.avg_clv = sum(clv[name]) / len(clv[name])
             perf.beat_close_rate = sum(1 for value in clv[name] if value > 0) / len(clv[name])
+        if clv_adj[name]:
+            perf.clv_line_adjusted_bets = len(clv_adj[name])
+            perf.avg_clv_line_adjusted = sum(clv_adj[name]) / len(clv_adj[name])
         perf.bankroll = START_BANKROLL + perf.pnl_units
     return sorted(by_strategy.values(), key=lambda p: p.strategy)
 
@@ -228,6 +239,7 @@ def _market_breakdown(session: Session) -> List[MarketPerformance]:
             SimulatedBet.stake_units,
             SimulatedBet.profit_units,
             SimulatedBet.clv_pct,
+            SimulatedBet.clv_line_adjusted_pct,
         )
         .join(ModelPrediction, ModelPrediction.id == SimulatedBet.prediction_id)
         .where(SimulatedBet.strategy.notin_(_LIVE_TESTS))
@@ -235,7 +247,8 @@ def _market_breakdown(session: Session) -> List[MarketPerformance]:
     stakes: Dict[str, float] = defaultdict(float)
     pnl: Dict[str, float] = defaultdict(float)
     clv: Dict[str, List[float]] = defaultdict(list)
-    for market, status, stake, profit, clv_pct in rows:
+    clv_adj: Dict[str, List[float]] = defaultdict(list)
+    for market, status, stake, profit, clv_pct, clv_line_adjusted_pct in rows:
         m_str = _enum_value(market)
         perf = by_market.setdefault(m_str, MarketPerformance(m_str))
         perf.bets += 1
@@ -245,11 +258,16 @@ def _market_breakdown(session: Session) -> List[MarketPerformance]:
             stakes[m_str] += float(stake)
         if clv_pct is not None:
             clv[m_str].append(float(clv_pct))
+        if clv_line_adjusted_pct is not None:
+            clv_adj[m_str].append(float(clv_line_adjusted_pct))
     for m_str, perf in by_market.items():
         if stakes[m_str]:
             perf.roi = pnl[m_str] / stakes[m_str]
         if clv[m_str]:
             perf.avg_clv = sum(clv[m_str]) / len(clv[m_str])
+        if clv_adj[m_str]:
+            perf.clv_line_adjusted_bets = len(clv_adj[m_str])
+            perf.avg_clv_line_adjusted = sum(clv_adj[m_str]) / len(clv_adj[m_str])
     return [by_market[m] for m in ("h2h", "spreads", "totals")]
 
 
@@ -454,18 +472,26 @@ def format_report(report: PaperReport) -> str:
         lines.append("  No paper bets recorded yet.")
     for perf in report.strategies:
         label = perf.strategy + (" (LIVE TEST)" if perf.strategy in {s.value for s in _LIVE_TESTS} else "")
+        clv_line_adj_note = ""
+        if perf.clv_line_adjusted_bets:
+            clv_line_adj_note = f" | line-adj CLV {_pct(perf.avg_clv_line_adjusted, 2)} (over {perf.clv_line_adjusted_bets} bets)"
         lines.append(
             f"  {label:<18} bets {perf.bets} (settled {perf.settled}, pending {perf.pending}) | "
             f"win rate {_pct(perf.win_rate)} | P/L {perf.pnl_units:+.2f}u | ROI {_pct(perf.roi)} | "
             f"avg CLV {_pct(perf.avg_clv, 2)} | beat close {_pct(perf.beat_close_rate)} (over {perf.clv_bets} bets with CLV)"
+            f"{clv_line_adj_note}"
         )
     lines.append("")
 
     lines.append("Market breakdown (h2h / spreads / totals)")
     for m in report.markets:
+        line_adj_note = ""
+        if m.clv_line_adjusted_bets:
+            line_adj_note = f" | line-adj CLV {_pct(m.avg_clv_line_adjusted, 2)} ({m.clv_line_adjusted_bets} bets)"
         lines.append(
             f"  {m.market:<18} bets {m.bets} (settled {m.settled}) | "
             f"ROI {_pct(m.roi)} | avg CLV {_pct(m.avg_clv, 2)}"
+            f"{line_adj_note}"
         )
     lines.append("")
 

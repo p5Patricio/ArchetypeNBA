@@ -46,6 +46,7 @@ from app.models import (
     OddsHistory,
     OddsSnapshotCapture,
     SimulatedBet,
+    Sportsbook,
 )
 
 logger = logging.getLogger(__name__)
@@ -206,6 +207,10 @@ def fill_clv(session: Session, now: Optional[datetime] = None, *, dry_run: bool 
     if not due:
         return summary
 
+    # Line-adjusted CLV needs Pinnacle's closing quote for spreads/totals (the sharp reference).
+    # Preload the Pinnacle sportsbook id once per run to avoid per-bet queries.
+    pinnacle_id = _find_pinnacle_id(session)
+
     game_ids = sorted({row[1] for row in due})
     markers: Dict[int, Tuple[int, datetime]] = {}  # game_id -> (capture_id, captured_at)
     for cap_id, game_id, captured_at in session.execute(
@@ -271,15 +276,91 @@ def fill_clv(session: Session, now: Optional[datetime] = None, *, dry_run: bool 
                 bet.closing_odds_id = closing.id
                 bet.closing_price = Decimal(f"{american_to_decimal(closing.price_american):.4f}")
                 bet.closing_line = taken_line
+                _maybe_fill_line_adjusted_clv(
+                    session, bet, game_id, m_str, s_str, player_id, commence, taken_line,
+                    quotes, pinnacle_id,
+                )
                 session.add(bet)
         else:  # the book closed at another line: not comparable, keep the line for information
             summary.line_moved += 1
             if not dry_run and latest.line is not None:
                 bet.closing_line = _line(latest.line)
+                # Even when the book moved off the line, Pinnacle's close lets us estimate
+                # what the equivalent price at L_bet would have been (Gaussian translation).
+                _maybe_fill_line_adjusted_clv(
+                    session, bet, game_id, m_str, s_str, player_id, commence,
+                    taken_line, quotes, pinnacle_id, fallback_line=_line(latest.line),
+                )
                 session.add(bet)
     if not dry_run:
         session.commit()
     return summary
+
+
+def _find_pinnacle_id(session: Session) -> Optional[int]:
+    """Return the sportsbook id of Pinnacle (the sharp reference) or None if missing."""
+    row = session.execute(
+        select(Sportsbook.id).where(Sportsbook.key == "pinnacle")
+    ).first()
+    return row[0] if row else None
+
+
+def _maybe_fill_line_adjusted_clv(
+    session: Session,
+    bet: SimulatedBet,
+    game_id: int,
+    market: str,
+    side: str,
+    player_id: Optional[int],
+    commence: datetime,
+    taken_line: Optional[Decimal],
+    quotes: Dict[tuple, List[OddsHistory]],
+    pinnacle_id: Optional[int],
+    fallback_line: Optional[Decimal] = None,
+) -> None:
+    """Compute ``clv_line_adjusted_pct`` from Pinnacle's closing quote (Gaussian margin translation).
+
+    Only applies to spreads/totals when Pinnacle is in the book universe. Uses the latest Pinnacle
+    quote of that (game, market, side) strictly before tip-off. ``fallback_line`` is the book's own
+    closing line when the exact bet line was dropped; it is recorded for informational purposes
+    and does NOT feed the Gaussian adjustment (that always uses Pinnacle's close).
+    """
+    if market not in (MarketType.spreads.value, MarketType.totals.value):
+        return  # h2h has no line; props are out of scope for the Elo-sigma translation
+    if pinnacle_id is None or taken_line is None:
+        return
+    pin_key = (game_id, pinnacle_id, market, player_id, side)
+    pin_history = [q for q in quotes.get(pin_key, []) if _aware_utc(q.captured_at) <= commence]
+    if not pin_history:
+        return
+    pin_close = max(pin_history, key=_recency)
+    pin_close_line = _line(pin_close.line)
+    if pin_close_line is None:
+        return
+    # Pinnacle's closing fair prob at ITS OWN line is ``1 / american_to_decimal(price_american)``.
+    # Translate to the bet's line via Gaussian margin shift (sigma = 14.14 pts, from analytics/elo.py).
+    pin_fair_at_pin_line = 1.0 / float(american_to_decimal(pin_close.price_american))
+    from math import erf, sqrt
+    delta_points = float(taken_line) - float(pin_close_line)
+    z = delta_points / 14.14
+    shift = 0.5 * (1.0 + erf(z / sqrt(2.0))) - 0.5  # Phi(z) - 0.5 (symmetric around 0.5)
+    side_norm = side.strip().lower()
+    if side_norm in ("away", "under"):
+        # For the away/under side, an increase in the line REDUCES their fair prob: subtract shift.
+        p_adjusted = (1.0 - pin_fair_at_pin_line) - shift
+    else:
+        p_adjusted = pin_fair_at_pin_line + shift
+    if not (0.0 < p_adjusted < 1.0):
+        return
+    p_adjusted_decimal = Decimal(f"{1.0 / p_adjusted:.4f}")
+    if p_adjusted_decimal <= 1.0:
+        return
+    try:
+        bet.clv_line_adjusted_pct = Decimal(
+            f"{(float(bet.price_taken) / float(p_adjusted_decimal) - 1.0) * 100.0:.5f}"
+        )
+    except (TypeError, ValueError, ZeroDivisionError):
+        return
 
 
 def _recency(quote) -> Tuple[datetime, datetime, int]:
