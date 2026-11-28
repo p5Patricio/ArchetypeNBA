@@ -24,7 +24,7 @@ export function Navbar({ currentSeasonId, onSeasonChange, onOpenSearch }: Navbar
   };
   const currentRoute = MODE_ROUTES.find((route) => route.href === pathname);
   const pageTitle = pathname === "/"
-    ? "Dashboard"
+    ? t("nav_dashboard")
     : currentRoute?.label[language]
       ?? (pathname === "/analytics"
         ? MODE_ROUTES.find((route) => route.href === "/")?.label[language] ?? "NBA analytics"

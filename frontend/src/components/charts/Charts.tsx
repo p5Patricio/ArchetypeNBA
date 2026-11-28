@@ -1,3 +1,7 @@
+"use client";
+
+import { useCallback, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { usePreferences } from "@/context/PreferencesContext";
 import {
   arc,
   area,
@@ -10,7 +14,30 @@ import {
   scalePoint,
   type PieArcDatum,
 } from "d3";
-import type { ReactNode } from "react";
+
+const FALLBACK_CHART_WIDTH = 720;
+const MIN_CHART_WIDTH = 240;
+
+function useMeasuredWidth(fallback = FALLBACK_CHART_WIDTH) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const subscribe = useCallback((onStoreChange: () => void) => {
+    const element = ref.current;
+    if (!element) return () => {};
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", onStoreChange);
+      return () => window.removeEventListener("resize", onStoreChange);
+    }
+    const observer = new ResizeObserver(onStoreChange);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  const getSnapshot = useCallback(() => {
+    const measured = ref.current?.clientWidth ?? 0;
+    return Math.max(MIN_CHART_WIDTH, Math.round(measured || fallback));
+  }, [fallback]);
+
+  return { ref, width: useSyncExternalStore(subscribe, getSnapshot, () => fallback) };
+}
 
 export interface ChartDatum {
   label: string;
@@ -38,6 +65,7 @@ function AccessibleChart<T extends ChartDatum | HeatmapDatum>({
   tableLabel,
   formatValue = (value) => value.toLocaleString(),
 }: AccessibleChartProps<T>) {
+  const { t } = usePreferences();
   return (
     <figure className="min-w-0 w-full" aria-label={ariaLabel}>
       {children}
@@ -45,8 +73,8 @@ function AccessibleChart<T extends ChartDatum | HeatmapDatum>({
         <caption>{ariaLabel}</caption>
         <thead>
           <tr>
-            <th scope="col">Category</th>
-            <th scope="col">Value</th>
+            <th scope="col">{t("chart_table_category")}</th>
+            <th scope="col">{t("chart_table_value")}</th>
           </tr>
         </thead>
         <tbody>
@@ -335,14 +363,18 @@ export function DivergingBarChart({
   formatValue = (value) => value.toLocaleString(),
   height = Math.max(150, data.length * 36 + 24),
 }: BarChartProps) {
-  const width = 720;
-  const margin = { top: 8, right: 78, bottom: 12, left: 136 };
-  const innerWidth = width - margin.left - margin.right;
-  const innerHeight = height - margin.top - margin.bottom;
+  const { ref, width } = useMeasuredWidth();
+  const compact = width < 420;
+  const labelWidth = compact ? 84 : width < 560 ? 116 : 148;
+  const valueGutter = compact ? 56 : 72;
+  const chartHeight = Math.max(height, data.length * 40 + 32);
+  const margin = { top: 10, right: valueGutter, bottom: 24, left: labelWidth + valueGutter };
+  const innerWidth = Math.max(32, width - margin.left - margin.right);
+  const innerHeight = Math.max(1, chartHeight - margin.top - margin.bottom);
   const y = scaleBand<string>()
     .domain(data.map((datum) => datum.label))
     .range([0, innerHeight])
-    .padding(0.34);
+    .padding(0.28);
   const minValue = Math.min(0, min(data, (datum) => datum.value) ?? 0);
   const maxValue = Math.max(0, max(data, (datum) => datum.value) ?? 0);
   const x = scaleLinear()
@@ -350,55 +382,71 @@ export function DivergingBarChart({
     .nice(4)
     .range([0, innerWidth]);
   const zero = x(0);
+  const maxLabelChars = Math.max(6, Math.floor((labelWidth - 8) / 7));
 
   return (
     <AccessibleChart ariaLabel={ariaLabel} data={data} tableLabel={tableLabel} formatValue={formatValue}>
-      <svg className="block h-auto w-full" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={ariaLabel}>
-        <g transform={`translate(${margin.left},${margin.top})`}>
-          {x.ticks(5).map((tick) => (
-            <g key={tick} transform={`translate(${x(tick)},0)`}>
-              <line y1={0} y2={innerHeight} stroke="var(--border-subtle)" strokeDasharray="3 5" />
-              <text y={innerHeight + 16} textAnchor="middle" fill="var(--text-muted)" fontSize="10">
-                {formatValue(tick)}
-              </text>
-            </g>
-          ))}
-          <line x1={zero} x2={zero} y1={0} y2={innerHeight} stroke="var(--border-strong)" />
-          {data.map((datum, index) => {
-            const valueX = x(datum.value);
-            const left = Math.min(zero, valueX);
-            return (
-              <g key={`${datum.label}-${index}`}>
-                <text x={-12} y={(y(datum.label) ?? 0) + y.bandwidth() / 2 + 4} textAnchor="end" fill="var(--text-secondary)" fontSize="11">
-                  {datum.label}
-                </text>
-                <rect
-                  x={left}
-                  y={y(datum.label) ?? 0}
-                  width={Math.max(1, Math.abs(valueX - zero))}
-                  height={y.bandwidth()}
-                  rx={5}
-                  fill={datum.value < 0 ? "var(--danger)" : "var(--success)"}
-                  tabIndex={0}
-                  role="graphics-symbol"
-                  aria-label={`${datum.label}: ${formatValue(datum.value)}`}
-                >
-                  <title>{`${datum.label}: ${formatValue(datum.value)}`}</title>
-                </rect>
-                <text
-                  x={valueX + (datum.value < 0 ? -8 : 8)}
-                  y={(y(datum.label) ?? 0) + y.bandwidth() / 2 + 4}
-                  textAnchor={datum.value < 0 ? "end" : "start"}
-                  fill="var(--text-secondary)"
-                  fontSize="10"
-                >
-                  {formatValue(datum.value)}
+      <div ref={ref} className="min-w-0 w-full">
+        <svg
+          className="block w-full overflow-visible"
+          width="100%"
+          height={chartHeight}
+          viewBox={`0 0 ${width} ${chartHeight}`}
+          role="img"
+          aria-label={ariaLabel}
+        >
+          <g transform={`translate(${margin.left},${margin.top})`}>
+            {x.ticks(compact ? 3 : 5).map((tick) => (
+              <g key={tick} transform={`translate(${x(tick)},0)`}>
+                <line y1={0} y2={innerHeight} stroke="var(--border-subtle)" strokeDasharray="3 5" />
+                <text y={innerHeight + 17} textAnchor="middle" fill="var(--text-muted)" fontSize={12}>
+                  {formatValue(tick)}
                 </text>
               </g>
-            );
-          })}
-        </g>
-      </svg>
+            ))}
+            <line x1={zero} x2={zero} y1={0} y2={innerHeight} stroke="var(--border-strong)" />
+            {data.map((datum, index) => {
+              const valueX = x(datum.value);
+              const left = Math.min(zero, valueX);
+              const rowY = y(datum.label) ?? 0;
+              const valueText = formatValue(datum.value);
+              const label = datum.label.length > maxLabelChars
+                ? `${datum.label.slice(0, maxLabelChars - 1)}…`
+                : datum.label;
+              return (
+                <g key={`${datum.label}-${index}`}>
+                  <text x={-12} y={rowY + y.bandwidth() / 2 + 4} textAnchor="end" fill="var(--text-secondary)" fontSize={12}>
+                    {label}
+                    <title>{`${datum.label}: ${valueText}`}</title>
+                  </text>
+                  <rect
+                    x={left}
+                    y={rowY}
+                    width={Math.max(1, Math.abs(valueX - zero))}
+                    height={y.bandwidth()}
+                    rx={5}
+                    fill={datum.value < 0 ? "var(--danger)" : "var(--success)"}
+                    tabIndex={0}
+                    role="graphics-symbol"
+                    aria-label={`${datum.label}: ${valueText}`}
+                  >
+                    <title>{`${datum.label}: ${valueText}`}</title>
+                  </rect>
+                  <text
+                    x={valueX + (datum.value < 0 ? -8 : 8)}
+                    y={rowY + y.bandwidth() / 2 + 4}
+                    textAnchor={datum.value < 0 ? "end" : "start"}
+                    fill="var(--text-secondary)"
+                    fontSize={12}
+                  >
+                    {valueText}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        </svg>
+      </div>
     </AccessibleChart>
   );
 }
