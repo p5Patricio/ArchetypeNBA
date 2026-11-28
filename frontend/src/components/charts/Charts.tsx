@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { usePreferences } from "@/context/PreferencesContext";
 import {
   arc,
@@ -15,29 +15,6 @@ import {
   type PieArcDatum,
 } from "d3";
 
-const FALLBACK_CHART_WIDTH = 720;
-const MIN_CHART_WIDTH = 240;
-
-function useMeasuredWidth(fallback = FALLBACK_CHART_WIDTH) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const subscribe = useCallback((onStoreChange: () => void) => {
-    const element = ref.current;
-    if (!element) return () => {};
-    if (typeof ResizeObserver === "undefined") {
-      window.addEventListener("resize", onStoreChange);
-      return () => window.removeEventListener("resize", onStoreChange);
-    }
-    const observer = new ResizeObserver(onStoreChange);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  const getSnapshot = useCallback(() => {
-    const measured = ref.current?.clientWidth ?? 0;
-    return Math.max(MIN_CHART_WIDTH, Math.round(measured || fallback));
-  }, [fallback]);
-
-  return { ref, width: useSyncExternalStore(subscribe, getSnapshot, () => fallback) };
-}
 
 export interface ChartDatum {
   label: string;
@@ -361,92 +338,48 @@ export function DivergingBarChart({
   ariaLabel,
   tableLabel,
   formatValue = (value) => value.toLocaleString(),
-  height = Math.max(150, data.length * 36 + 24),
 }: BarChartProps) {
-  const { ref, width } = useMeasuredWidth();
-  const compact = width < 420;
-  const labelWidth = compact ? 84 : width < 560 ? 116 : 148;
-  const valueGutter = compact ? 56 : 72;
-  const chartHeight = Math.max(height, data.length * 40 + 32);
-  const margin = { top: 10, right: valueGutter, bottom: 24, left: labelWidth + valueGutter };
-  const innerWidth = Math.max(32, width - margin.left - margin.right);
-  const innerHeight = Math.max(1, chartHeight - margin.top - margin.bottom);
-  const y = scaleBand<string>()
-    .domain(data.map((datum) => datum.label))
-    .range([0, innerHeight])
-    .padding(0.28);
+  // Row layout (label + value on top, bar below) stays readable in narrow cards:
+  // labels are never truncated and value text never overlaps a bar or a label.
   const minValue = Math.min(0, min(data, (datum) => datum.value) ?? 0);
   const maxValue = Math.max(0, max(data, (datum) => datum.value) ?? 0);
-  const x = scaleLinear()
-    .domain([minValue, maxValue || 1])
-    .nice(4)
-    .range([0, innerWidth]);
-  const zero = x(0);
-  const maxLabelChars = Math.max(6, Math.floor((labelWidth - 8) / 7));
+  const span = maxValue - minValue || 1;
+  const zeroPct = ((0 - minValue) / span) * 100;
 
   return (
     <AccessibleChart ariaLabel={ariaLabel} data={data} tableLabel={tableLabel} formatValue={formatValue}>
-      <div ref={ref} className="min-w-0 w-full">
-        <svg
-          className="block w-full overflow-visible"
-          width="100%"
-          height={chartHeight}
-          viewBox={`0 0 ${width} ${chartHeight}`}
-          role="img"
-          aria-label={ariaLabel}
-        >
-          <g transform={`translate(${margin.left},${margin.top})`}>
-            {x.ticks(compact ? 3 : 5).map((tick) => (
-              <g key={tick} transform={`translate(${x(tick)},0)`}>
-                <line y1={0} y2={innerHeight} stroke="var(--border-subtle)" strokeDasharray="3 5" />
-                <text y={innerHeight + 17} textAnchor="middle" fill="var(--text-muted)" fontSize={12}>
-                  {formatValue(tick)}
-                </text>
-              </g>
-            ))}
-            <line x1={zero} x2={zero} y1={0} y2={innerHeight} stroke="var(--border-strong)" />
-            {data.map((datum, index) => {
-              const valueX = x(datum.value);
-              const left = Math.min(zero, valueX);
-              const rowY = y(datum.label) ?? 0;
-              const valueText = formatValue(datum.value);
-              const label = datum.label.length > maxLabelChars
-                ? `${datum.label.slice(0, maxLabelChars - 1)}…`
-                : datum.label;
-              return (
-                <g key={`${datum.label}-${index}`}>
-                  <text x={-12} y={rowY + y.bandwidth() / 2 + 4} textAnchor="end" fill="var(--text-secondary)" fontSize={12}>
-                    {label}
-                    <title>{`${datum.label}: ${valueText}`}</title>
-                  </text>
-                  <rect
-                    x={left}
-                    y={rowY}
-                    width={Math.max(1, Math.abs(valueX - zero))}
-                    height={y.bandwidth()}
-                    rx={5}
-                    fill={datum.value < 0 ? "var(--danger)" : "var(--success)"}
-                    tabIndex={0}
-                    role="graphics-symbol"
-                    aria-label={`${datum.label}: ${valueText}`}
-                  >
-                    <title>{`${datum.label}: ${valueText}`}</title>
-                  </rect>
-                  <text
-                    x={valueX + (datum.value < 0 ? -8 : 8)}
-                    y={rowY + y.bandwidth() / 2 + 4}
-                    textAnchor={datum.value < 0 ? "end" : "start"}
-                    fill="var(--text-secondary)"
-                    fontSize={12}
-                  >
-                    {valueText}
-                  </text>
-                </g>
-              );
-            })}
-          </g>
-        </svg>
-      </div>
+      <ul role="img" aria-label={ariaLabel} className="flex w-full min-w-0 flex-col gap-3">
+        {data.map((datum, index) => {
+          const valueText = formatValue(datum.value);
+          const negative = datum.value < 0;
+          const widthPct = (Math.abs(datum.value) / span) * 100;
+          const leftPct = negative ? zeroPct - widthPct : zeroPct;
+          return (
+            <li key={`${datum.label}-${index}`} className="min-w-0" title={`${datum.label}: ${valueText}`}>
+              <div className="mb-1.5 flex items-baseline justify-between gap-3 text-[13px] leading-tight">
+                <span className="min-w-0 break-words text-text-secondary">{datum.label}</span>
+                <span
+                  className={`shrink-0 font-semibold tabular-nums ${negative ? "text-danger" : "text-success"}`}
+                >
+                  {valueText}
+                </span>
+              </div>
+              <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-surface-2">
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 w-px"
+                  style={{ left: `${zeroPct}%`, backgroundColor: "var(--border-strong)" }}
+                />
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-y-0 rounded-full motion-safe:transition-[width,left] motion-safe:duration-500 ${negative ? "bg-danger" : "bg-success"}`}
+                  style={{ left: `${leftPct}%`, width: `${Math.max(widthPct, 0.5)}%` }}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </AccessibleChart>
   );
 }
