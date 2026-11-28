@@ -130,3 +130,15 @@ def test_injury_scraper_recent_snapshot_success(db_session: Session):
     assert r1.player_name == "Robert Williams III"
     assert r1.status == "Available"
     assert r1.availability_prob == 1.0
+
+
+def test_injury_scraper_error_reason_hides_connection_details():
+    class FailingSession:
+        def exec(self, *_args, **_kwargs):
+            raise RuntimeError('connection to server at "10.0.0.5", port 5432 failed for user "nba"')
+
+    report = InjuryScraperService(session=FailingSession()).fetch_injury_report()
+
+    assert report.available is False
+    assert report.reason == "error: RuntimeError"
+    assert "10.0.0.5" not in report.reason and "nba" not in report.reason
