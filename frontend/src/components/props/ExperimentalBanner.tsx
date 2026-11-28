@@ -56,59 +56,59 @@ export function ExperimentalBanner({ shadow, loading = false }: ExperimentalBann
     <section
       role="note"
       aria-labelledby="props-experimental-heading"
-      className="rounded-3xl border-2 border-amber-400 bg-amber-50 p-5 sm:p-6 shadow-xs"
+      className="rounded-[var(--radius-xl)] border-2 border-warning/30 bg-warning/10 p-5 sm:p-6 shadow-soft"
     >
       <div className="flex items-start gap-3">
-        <div className="h-10 w-10 shrink-0 rounded-2xl bg-amber-500 text-white flex items-center justify-center">
+        <div className="h-10 w-10 shrink-0 rounded-[var(--radius-card)] bg-warning text-text-inverse flex items-center justify-center">
           <Icon name="experimental" className="h-5 w-5" />
         </div>
         <div className="space-y-2 min-w-0">
-          <h2 id="props-experimental-heading" className="text-sm sm:text-base font-black text-amber-950">
+          <h2 id="props-experimental-heading" className="text-body sm:text-body font-black text-warning">
             {isEs ? "Experimental — no validado" : "Experimental — not validated"}
           </h2>
-          <p className="text-xs sm:text-sm text-amber-950/90 leading-relaxed">{explanation}</p>
+          <p className="text-caption sm:text-body text-warning leading-relaxed">{explanation}</p>
 
           {loading && !shadow ? (
-            <p className="text-[11px] font-medium text-amber-900/70">
+            <p className="text-[11px] font-medium text-warning">
               {isEs ? "Cargando evaluación en sombra…" : "Loading shadow evaluation…"}
             </p>
           ) : (
             hasNumbers && (
-              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-2xl border border-amber-200 bg-white/70 p-3 text-xs">
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-[var(--radius-card)] border border-warning/30 bg-surface-1/70 p-3 text-caption">
                 <div>
-                  <dt className="text-amber-900/70">{isEs ? "Brier del modelo" : "Model Brier"}</dt>
-                  <dd className="font-mono font-black text-slate-900 tabular-nums">{fmt(shadow!.brier_model as number)}</dd>
+                  <dt className="text-warning">{isEs ? "Brier del modelo" : "Model Brier"}</dt>
+                  <dd className="font-mono font-black text-text-primary tabular-nums">{fmt(shadow!.brier_model as number)}</dd>
                 </div>
                 <div>
-                  <dt className="text-amber-900/70">{isEs ? "Brier de la casa" : "Bookmaker Brier"}</dt>
-                  <dd className="font-mono font-black text-slate-900 tabular-nums">{fmt(shadow!.brier_book as number)}</dd>
+                  <dt className="text-warning">{isEs ? "Brier de la casa" : "Bookmaker Brier"}</dt>
+                  <dd className="font-mono font-black text-text-primary tabular-nums">{fmt(shadow!.brier_book as number)}</dd>
                 </div>
                 <div>
-                  <dt className="text-amber-900/70">
+                  <dt className="text-warning">
                     {isEs ? "Diferencia (IC 95%)" : "Difference (95% CI)"}
                   </dt>
-                  <dd className="font-mono font-black text-slate-900 tabular-nums">
+                  <dd className="font-mono font-black text-text-primary tabular-nums">
                     {fmtSigned(shadow!.brier_diff as number)}
                     {hasCi && (
-                      <span className="block text-[10px] font-semibold text-slate-600">
+                      <span className="block text-[10px] font-semibold text-text-secondary">
                         [{fmtSigned(ciLow as number)}, {fmtSigned(ciHigh as number)}]
                       </span>
                     )}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-amber-900/70">{isEs ? "Predicciones evaluadas" : "Predictions evaluated"}</dt>
-                  <dd className="font-mono font-black text-slate-900 tabular-nums">{shadow!.n}</dd>
+                  <dt className="text-warning">{isEs ? "Predicciones evaluadas" : "Predictions evaluated"}</dt>
+                  <dd className="font-mono font-black text-text-primary tabular-nums">{shadow!.n}</dd>
                 </div>
               </dl>
             )
           )}
 
-          <p className="text-xs text-amber-950/90 leading-relaxed">
+          <p className="text-caption text-warning leading-relaxed">
             {isEs
               ? "El Brier mide el error de las probabilidades (menor es mejor). Por eso los valores de EV y ventaja de esta página son cifras del modelo sin validar, no oportunidades reales, y no se muestra ninguna recomendación de monto. Las proyecciones (media, mediana, rango) siguen disponibles como análisis. Solo paper trading, sin dinero real."
               : "Brier measures probability error (lower is better). That is why the EV and edge figures on this page are unvalidated model numbers, not real opportunities, and no stake recommendation is shown. The projections (mean, median, range) remain available as analysis. Paper trading only, no real money."}{" "}
-            <Link href="/paper" className="font-bold underline underline-offset-2 hover:text-amber-700">
+            <Link href="/paper" className="font-bold underline underline-offset-2 hover:text-warning">
               {isEs ? "Ver la evidencia completa" : "See the full evidence"}
             </Link>
           </p>

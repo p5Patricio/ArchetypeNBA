@@ -47,18 +47,18 @@ export function PlayerAvatar({
   if (!currentSrc || srcIndex >= sources.length) {
     return (
       <div
-        className={`flex items-center justify-center rounded-2xl border border-slate-200 bg-gradient-to-br from-orange-100/70 via-slate-50 to-sky-100/70 text-slate-800 font-extrabold shadow-2xs shrink-0 select-none ${className}`}
+        className={`flex items-center justify-center rounded-[var(--radius-card)] border border-border-subtle bg-gradient-to-br from-accent/10 via-surface-2 to-info/10 text-text-primary font-extrabold shadow-soft shrink-0 select-none ${className}`}
         style={{ width: size, height: size }}
       >
         {initials ? (
           <span
-            className="font-mono font-black tracking-tight text-slate-800"
+            className="font-mono font-black tracking-tight text-text-primary"
             style={{ fontSize: Math.max(size * 0.36, 11) }}
           >
             {initials}
           </span>
         ) : (
-          <Icon name="player" className="text-slate-400" style={{ width: size * 0.4, height: size * 0.4 }} />
+          <Icon name="player" className="text-text-muted" style={{ width: size * 0.4, height: size * 0.4 }} />
         )}
       </div>
     );
@@ -66,7 +66,7 @@ export function PlayerAvatar({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100/80 shadow-2xs shrink-0 select-none ${className}`}
+      className={`relative overflow-hidden rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 shadow-soft shrink-0 select-none ${className}`}
       style={{ width: size, height: size }}
     >
       <Image

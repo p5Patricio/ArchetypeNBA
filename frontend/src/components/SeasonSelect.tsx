@@ -39,7 +39,7 @@ export function SeasonSelect({ value, onChange, className = "" }: SeasonSelectPr
 
   return (
     <div className={`inline-flex items-center gap-2 ${className}`}>
-      <label className="hidden sm:inline text-xs font-semibold uppercase tracking-wider text-slate-400">
+      <label className="hidden sm:inline text-caption font-semibold uppercase tracking-wider text-text-muted">
         Temporada:
       </label>
       <select
@@ -50,7 +50,7 @@ export function SeasonSelect({ value, onChange, className = "" }: SeasonSelectPr
           onChange(sId, item?.season_label);
         }}
         disabled={loading || seasons.length === 0}
-        className="max-w-[6.5rem] sm:max-w-none rounded-lg border border-sky-500/30 bg-slate-900/90 px-3 py-1.5 text-sm font-medium text-sky-300 shadow-inner outline-none transition hover:border-sky-400 focus:border-sky-400 focus:ring-1 focus:ring-sky-400 disabled:opacity-50"
+        className="max-w-[6.5rem] sm:max-w-none rounded-[var(--radius-md)] border border-info/30 bg-surface-3 px-3 py-1.5 text-body font-medium text-info shadow-inner outline-none transition hover:border-info/30 focus:border-info/30 focus:ring-1 focus:ring-info/50 disabled:opacity-50"
       >
         {loading ? (
           <option value="">Cargando temporadas...</option>
@@ -58,7 +58,7 @@ export function SeasonSelect({ value, onChange, className = "" }: SeasonSelectPr
           <option value="">Sin temporadas</option>
         ) : (
           seasons.map((s) => (
-            <option key={`${s.id}-${s.season_label}`} value={s.id} className="bg-slate-900 text-white">
+            <option key={`${s.id}-${s.season_label}`} value={s.id} className="bg-surface-3 text-text-primary">
               {s.season_label} ({s.players_count} jugadores)
             </option>
           ))

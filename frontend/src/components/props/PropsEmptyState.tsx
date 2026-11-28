@@ -40,30 +40,30 @@ export function PropsEmptyState({
   if (type === "NO_BASELINES") {
     return (
       <div
-        className={`rounded-3xl border border-slate-200 bg-white p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-5 shadow-xs ${className}`}
+        className={`rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-5 shadow-soft ${className}`}
       >
-        <div className="h-16 w-16 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center mx-auto shadow-2xs">
+        <div className="h-16 w-16 rounded-[var(--radius-card)] bg-warning/10 text-warning border border-warning/30 flex items-center justify-center mx-auto shadow-soft">
           <Icon name="database" className="h-8 w-8" />
         </div>
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">
-            <Icon name="risk" className="h-3.5 w-3.5 text-amber-600" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-2 text-text-primary text-[11px] font-bold">
+            <Icon name="risk" className="h-3.5 w-3.5 text-warning" />
             <span>{isEs ? "Regla de Honestidad de Datos" : "Data Honesty Rule"}</span>
           </div>
-          <h3 className="text-xl sm:text-2xl font-black text-slate-900">
+          <h3 className="text-heading sm:text-title font-black text-text-primary">
             {isEs
               ? "Sin líneas base de jugadores en la base de datos"
               : "No player baselines found in database"}
           </h3>
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-lg mx-auto font-medium">
+          <p className="text-caption sm:text-body text-text-secondary leading-relaxed max-w-lg mx-auto font-medium">
             {isEs
               ? "Para no fabricar datos estadísticos ficticios, el motor cuantitativo de props requiere registros históricos reales de jugadores en PostgreSQL para calcular las distribuciones Binomial Negativa. No se generan jugadores simulados."
               : "To prevent fabricating synthetic stats, the quantitative props engine requires verified historical player game logs in PostgreSQL to compute Negative Binomial distributions. No synthetic players are simulated."}
           </p>
         </div>
 
-        <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 max-w-md mx-auto text-left text-xs space-y-1.5 text-slate-600">
-          <span className="font-bold text-slate-800">
+        <div className="rounded-[var(--radius-card)] bg-surface-2 border border-border-subtle p-4 max-w-md mx-auto text-left text-caption space-y-1.5 text-text-secondary">
+          <span className="font-bold text-text-primary">
             {isEs ? "Pasos para habilitar proyecciones:" : "Steps to populate baselines:"}
           </span>
           <ol className="list-decimal list-inside space-y-1 text-[11px]">
@@ -78,9 +78,9 @@ export function PropsEmptyState({
             type="button"
             onClick={onRunAnalysis}
             disabled={isAnalyzing}
-            className="rounded-2xl border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 transition-all inline-flex items-center gap-2 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+            className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 px-5 py-2.5 text-caption font-bold text-text-primary shadow-soft hover:bg-surface-2 transition-all inline-flex items-center gap-2 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
           >
-            <Icon name="refresh" className={`h-3.5 w-3.5 ${isAnalyzing ? "animate-spin text-orange-600" : ""}`} />
+            <Icon name="refresh" className={`h-3.5 w-3.5 ${isAnalyzing ? "animate-spin text-accent" : ""}`} />
             <span>{isEs ? "Comprobar de nuevo" : "Check again"}</span>
           </button>
         )}
@@ -92,16 +92,16 @@ export function PropsEmptyState({
   if (type === "NO_LIVE_LINES") {
     return (
       <div
-        className={`rounded-3xl border border-slate-200 bg-white p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-5 shadow-xs ${className}`}
+        className={`rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-5 shadow-soft ${className}`}
       >
-        <div className="h-16 w-16 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+        <div className="h-16 w-16 rounded-[var(--radius-card)] bg-surface-2 text-text-secondary flex items-center justify-center mx-auto">
           <Icon name="statusError" className="h-8 w-8" />
         </div>
         <div className="space-y-2">
-          <h3 className="text-xl sm:text-2xl font-black text-slate-900">
+          <h3 className="text-heading sm:text-title font-black text-text-primary">
             {isEs ? "Sin líneas de props en vivo" : "No live prop lines posted"}
           </h3>
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-lg mx-auto">
+          <p className="text-caption sm:text-body text-text-secondary leading-relaxed max-w-lg mx-auto">
             {isEs
               ? "Ninguna casa de apuestas ha publicado cuotas de jugadores para los partidos de hoy (o la jornada aún no tiene mercados abiertos). No se muestran recomendaciones porque no existen precios reales contra los cuales comparar."
               : "No sportsbook has published player prop quotes for today's slate yet (or markets are not open). No picks are evaluated because there are no real market quotes to evaluate against."}
@@ -113,9 +113,9 @@ export function PropsEmptyState({
             type="button"
             onClick={onRunAnalysis}
             disabled={isAnalyzing}
-            className="rounded-2xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 shadow-2xs hover:border-orange-300 hover:bg-orange-50/40 transition-all inline-flex items-center gap-2 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+            className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 px-5 py-2.5 text-caption font-bold text-text-primary shadow-soft hover:border-accent/30 hover:bg-accent/10 transition-all inline-flex items-center gap-2 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
           >
-            <Icon name="refresh" className={`h-3.5 w-3.5 text-slate-500 ${isAnalyzing ? "animate-spin text-orange-600" : ""}`} />
+            <Icon name="refresh" className={`h-3.5 w-3.5 text-text-secondary ${isAnalyzing ? "animate-spin text-accent" : ""}`} />
             <span>{isEs ? "Reintentar consulta de cuotas" : "Retry fetching odds"}</span>
           </button>
         )}
@@ -127,17 +127,17 @@ export function PropsEmptyState({
   if (type === "STANDBY_QUOTA") {
     return (
       <div
-        className={`rounded-3xl border-2 border-dashed border-orange-200 bg-gradient-to-b from-orange-50/40 via-white to-white p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-6 shadow-xs ${className}`}
+        className={`rounded-[var(--radius-xl)] border-2 border-dashed border-accent/30 bg-gradient-to-b from-accent/10 via-surface-2 to-surface-1 p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-6 shadow-soft ${className}`}
       >
-        <div className="h-16 w-16 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center mx-auto shadow-inner">
-          <Icon name="energy" className="h-8 w-8 text-orange-600" />
+        <div className="h-16 w-16 rounded-[var(--radius-card)] bg-accent/10 text-accent flex items-center justify-center mx-auto shadow-inner">
+          <Icon name="energy" className="h-8 w-8 text-accent" />
         </div>
 
         <div className="space-y-2">
-          <h3 className="text-xl sm:text-2xl font-black text-slate-900">
+          <h3 className="text-heading sm:text-title font-black text-text-primary">
             {isEs ? "Análisis en Pausa (Ahorro de Cuota Activo)" : "Analysis on Standby (Quota Protection Active)"}
           </h3>
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-lg mx-auto font-medium">
+          <p className="text-caption sm:text-body text-text-secondary leading-relaxed max-w-lg mx-auto font-medium">
             {slateSummary ||
               (isEs
                 ? "Las predicciones y simulaciones Monte Carlo no se ejecutan automáticamente para no consumir tu cuota gratuita mensual de The Odds API y Gemini AI."
@@ -151,12 +151,12 @@ export function PropsEmptyState({
               type="button"
               onClick={onRunAnalysis}
               disabled={isAnalyzing}
-              className="w-full sm:w-auto rounded-2xl bg-gradient-to-r from-orange-600 via-orange-500 to-amber-600 px-6 py-3.5 text-sm font-black text-white shadow-md hover:from-orange-500 hover:to-amber-500 hover:shadow-orange-500/25 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+              className="w-full sm:w-auto rounded-[var(--radius-card)] bg-gradient-to-r from-accent via-accent to-warning px-6 py-3.5 text-body font-black text-text-inverse shadow-soft hover:from-accent hover:to-warning hover: active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
             >
               {isAnalyzing ? (
-                <Icon name="refresh" className="h-4 w-4 animate-spin text-white" />
+                <Icon name="refresh" className="h-4 w-4 animate-spin text-text-primary" />
               ) : (
-                <Icon name="energy" className="h-4 w-4 text-amber-200 fill-amber-200" />
+                <Icon name="energy" className="h-4 w-4 text-warning fill-warning/30" />
               )}
               <span>
                 {isAnalyzing
@@ -171,7 +171,7 @@ export function PropsEmptyState({
           </div>
         )}
 
-        <div className="text-[11px] text-slate-400 font-medium pt-3 border-t border-slate-100">
+        <div className="text-[11px] text-text-muted font-medium pt-3 border-t border-border-subtle">
           {isEs
             ? "💡 Simulación cuantitativa (paper trading) con 10,000 corridas Binomial Negativa por jugador. Experimental: el modelo no está validado."
             : "💡 Quantitative paper trading simulation using 10,000 Negative Binomial runs per player. Experimental: the model is not validated."}
@@ -202,17 +202,17 @@ export function PropsEmptyState({
 
   return (
     <div
-      className={`rounded-3xl border border-slate-200 bg-white p-8 sm:p-12 text-center max-w-md mx-auto space-y-5 shadow-xs ${className}`}
+      className={`rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-8 sm:p-12 text-center max-w-md mx-auto space-y-5 shadow-soft ${className}`}
     >
-      <div className="h-14 w-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+      <div className="h-14 w-14 rounded-[var(--radius-card)] bg-surface-2 text-text-muted flex items-center justify-center mx-auto">
         <Icon name="search" className="h-7 w-7" />
       </div>
 
       <div className="space-y-2">
-        <h4 className="text-lg font-black text-slate-900">
+        <h4 className="text-heading font-black text-text-primary">
           {isEs ? "No se encontraron props con los filtros activos" : "No props match your active filters"}
         </h4>
-        <p className="text-xs text-slate-500 leading-relaxed">
+        <p className="text-caption text-text-secondary leading-relaxed">
           {isEs
             ? "Los siguientes filtros combinados están ocultando todos los resultados disponibles:"
             : "The following combination of filters is hiding all available picks:"}
@@ -223,7 +223,7 @@ export function PropsEmptyState({
             {filtersList.map((f, i) => (
               <span
                 key={i}
-                className="inline-block rounded-lg bg-orange-50 border border-orange-200 px-2 py-0.5 text-[11px] font-semibold text-orange-800"
+                className="inline-block rounded-[var(--radius-md)] bg-accent/10 border border-accent/30 px-2 py-0.5 text-[11px] font-semibold text-accent"
               >
                 {f}
               </span>
@@ -236,7 +236,7 @@ export function PropsEmptyState({
         <button
           type="button"
           onClick={onClearFilters}
-          className="rounded-2xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-xs font-bold transition-all shadow-xs inline-flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+          className="rounded-[var(--radius-card)] bg-surface-3 hover:bg-surface-3 text-text-primary px-5 py-2.5 text-caption font-bold transition-all shadow-soft inline-flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
         >
           <Icon name="reset" className="h-3.5 w-3.5" />
           <span>{isEs ? "Restablecer todos los filtros" : "Clear all filters"}</span>

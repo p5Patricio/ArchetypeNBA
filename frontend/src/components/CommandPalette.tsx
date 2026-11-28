@@ -108,28 +108,28 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-surface-3 backdrop-blur-xs animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="w-full max-w-2xl overflow-hidden rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 shadow-raised"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Bar */}
-        <div className="relative flex items-center border-b border-slate-100 px-4 py-3.5 bg-slate-50/50">
-          <Icon name="search" className="h-5 w-5 text-orange-500 mr-3 shrink-0" />
+        <div className="relative flex items-center border-b border-border-subtle px-4 py-3.5 bg-surface-2">
+          <Icon name="search" className="h-5 w-5 text-accent mr-3 shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("cmd_placeholder")}
-            className="w-full bg-transparent text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none"
+            className="w-full bg-transparent text-body font-medium text-text-primary placeholder:text-text-muted outline-none"
           />
           {query && (
             <button
               onClick={() => setQuery("")}
-              className="rounded-lg p-1 text-slate-400 hover:text-slate-600"
+              className="rounded-[var(--radius-md)] p-1 text-text-muted hover:text-text-secondary"
             >
               <Icon name="close" className="h-4 w-4" />
             </button>
@@ -144,10 +144,10 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
             return (
               <div key={group.mode} role="group" aria-label={theme.label[language]}>
                 <div className="flex items-center gap-2 px-3 pb-1 pt-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
                     {t("cmd_group_pages")}
                   </span>
-                  <span className={`rounded-md border px-1.5 py-0.5 text-[9px] font-black ${theme.badgeClass}`}>
+                  <span className={`rounded-[var(--radius-sm)] border px-1.5 py-0.5 text-[9px] font-black ${theme.badgeClass}`}>
                     {theme.badge[language]}
                   </span>
                 </div>
@@ -156,13 +156,13 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
                     <button
                       key={route.href}
                       onClick={() => handleSelectPage(route.href)}
-                      className={`group flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition ${theme.hoverRow}`}
+                      className={`group flex w-full items-center justify-between rounded-[var(--radius-lg)] px-3 py-2 text-left transition ${theme.hoverRow}`}
                     >
                       <span className="flex items-center gap-3">
                         <Icon name={route.icon} className={`h-4 w-4 ${theme.accentText}`} />
-                        <span className="text-sm font-bold text-slate-900">{route.label[language]}</span>
+                        <span className="text-body font-bold text-text-primary">{route.label[language]}</span>
                       </span>
-                      <Icon name="arrowRight" className="h-4 w-4 text-slate-300 transition group-hover:text-slate-500" />
+                      <Icon name="arrowRight" className="h-4 w-4 text-text-muted transition group-hover:text-text-secondary" />
                     </button>
                   );
                 })}
@@ -172,21 +172,21 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
 
           {/* Players (NBA Analytics) */}
           {loading ? (
-            <div className="py-8 text-center text-xs text-slate-500">
+            <div className="py-8 text-center text-caption text-text-secondary">
               {t("cmd_loading")}
             </div>
           ) : !hasResults ? (
-            <div className="py-8 text-center text-xs text-slate-500">
+            <div className="py-8 text-center text-caption text-text-secondary">
               {t("cmd_no_results", { query })}
             </div>
           ) : (
             filtered.length > 0 && (
               <div role="group" aria-label={t("cmd_group_players")}>
                 <div className="flex items-center gap-2 px-3 pb-1 pt-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
                     {t("cmd_group_players")}
                   </span>
-                  <span className={`rounded-md border px-1.5 py-0.5 text-[9px] font-black ${MODE_THEME.analysis.badgeClass}`}>
+                  <span className={`rounded-[var(--radius-sm)] border px-1.5 py-0.5 text-[9px] font-black ${MODE_THEME.analysis.badgeClass}`}>
                     {MODE_THEME.analysis.badge[language]}
                   </span>
                 </div>
@@ -194,7 +194,7 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
                 <button
                   key={player.player_id}
                   onClick={() => handleSelect(player.player_name)}
-                  className="group flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition hover:bg-orange-50/70"
+                  className="group flex w-full items-center justify-between rounded-[var(--radius-lg)] px-3 py-2 text-left transition hover:bg-accent/10"
                 >
                   <div className="flex items-center gap-3">
                     <PlayerAvatar
@@ -204,15 +204,15 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
                       size={36}
                     />
                     <div>
-                      <div className="text-sm font-bold text-slate-900 group-hover:text-orange-600 transition">
+                      <div className="text-body font-bold text-text-primary group-hover:text-accent transition">
                         {player.player_name}
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                      <div className="flex items-center gap-2 text-caption text-text-secondary">
                         <span>{player.team_name || player.team_abbreviation || "NBA"}</span>
                         {player.role_name && (
                           <>
                             <span>•</span>
-                            <span className="text-sky-600 font-semibold">{player.role_name}</span>
+                            <span className="text-info font-semibold">{player.role_name}</span>
                           </>
                         )}
                       </div>
@@ -220,11 +220,11 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <div className="text-right font-mono text-xs">
-                      <span className="text-slate-900 font-bold">{player.pts ? player.pts.toFixed(1) : 0}</span>{" "}
-                      <span className="text-slate-400 font-semibold">PPG</span>
+                    <div className="text-right font-mono text-caption">
+                      <span className="text-text-primary font-bold">{player.pts ? player.pts.toFixed(1) : 0}</span>{" "}
+                      <span className="text-text-muted font-semibold">PPG</span>
                     </div>
-                    <Icon name="arrowRight" className="h-4 w-4 text-slate-300 group-hover:text-orange-500 transition" />
+                    <Icon name="arrowRight" className="h-4 w-4 text-text-muted group-hover:text-accent transition" />
                   </div>
                 </button>
                 ))}
@@ -234,9 +234,9 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
         </div>
 
         {/* Footer info */}
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-2 text-[11px] text-slate-500">
+        <div className="flex items-center justify-between border-t border-border-subtle bg-surface-2 px-4 py-2 text-[11px] text-text-secondary">
           <span>{t("cmd_hint")}</span>
-          <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] shadow-xs">
+          <kbd className="rounded-[var(--radius-xs)] border border-border-subtle bg-surface-1 px-1.5 py-0.5 font-mono text-[10px] shadow-soft">
             {t("cmd_close")}
           </kbd>
         </div>

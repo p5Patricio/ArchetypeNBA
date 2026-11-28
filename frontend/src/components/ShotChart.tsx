@@ -48,20 +48,20 @@ export function ShotChart({
   const mapY = (y: number) => 52.5 + y;
 
   return (
-    <div className={`rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-5 ${className}`}>
+    <div className={`rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 shadow-soft space-y-5 ${className}`}>
       
       {/* Header with Metrics */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-600">
+            <span className="p-1.5 rounded-[var(--radius-lg)] bg-accent/10 border border-accent/30 text-accent">
               <Icon name="shotZones" className="h-4 w-4" />
             </span>
-            <h3 className="text-base font-extrabold tracking-tight text-slate-900">
+            <h3 className="text-body font-extrabold tracking-tight text-text-primary">
               {language === "es" ? "Mapa de Tiro Espacial (Shot Chart)" : "Spatial Shot Chart (Shot Quality)"}
             </h3>
           </div>
-          <p className="text-xs font-medium text-slate-500 mt-1">
+          <p className="text-caption font-medium text-text-secondary mt-1">
             {language === "es"
               ? `Distribución de ${totalAttempts} tiros de campo en la temporada ${seasonLabel}`
               : `Distribution of ${totalAttempts} field goal attempts in season ${seasonLabel}`}
@@ -69,23 +69,23 @@ export function ShotChart({
         </div>
 
         {/* Filter Switcher */}
-        <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1 self-start sm:self-auto text-xs font-bold">
+        <div className="flex items-center rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 p-1 self-start sm:self-auto text-caption font-bold">
           <button
             onClick={() => setFilter("all")}
-            className={`rounded-lg px-3 py-1 transition ${
+            className={`rounded-[var(--radius-md)] px-3 py-1 transition ${
               filter === "all"
-                ? "bg-white text-slate-900 shadow-xs border border-slate-200"
-                : "text-slate-500 hover:text-slate-900"
+                ? "bg-surface-1 text-text-primary shadow-soft border border-border-subtle"
+                : "text-text-secondary hover:text-text-primary"
             }`}
           >
             {language === "es" ? "Todos" : "All"} ({shots.length})
           </button>
           <button
             onClick={() => setFilter("makes")}
-            className={`flex items-center gap-1 rounded-lg px-3 py-1 transition ${
+            className={`flex items-center gap-1 rounded-[var(--radius-md)] px-3 py-1 transition ${
               filter === "makes"
-                ? "bg-emerald-500 text-white shadow-xs"
-                : "text-slate-500 hover:text-slate-900"
+                ? "bg-success text-text-inverse shadow-soft"
+                : "text-text-secondary hover:text-text-primary"
             }`}
           >
             <Icon name="statusOk" className="h-3 w-3" />
@@ -93,10 +93,10 @@ export function ShotChart({
           </button>
           <button
             onClick={() => setFilter("misses")}
-            className={`flex items-center gap-1 rounded-lg px-3 py-1 transition ${
+            className={`flex items-center gap-1 rounded-[var(--radius-md)] px-3 py-1 transition ${
               filter === "misses"
-                ? "bg-slate-800 text-white shadow-xs"
-                : "text-slate-500 hover:text-slate-900"
+                ? "bg-surface-3 text-text-primary shadow-soft"
+                : "text-text-secondary hover:text-text-primary"
             }`}
           >
             <Icon name="statusNegative" className="h-3 w-3" />
@@ -106,34 +106,34 @@ export function ShotChart({
       </div>
 
       {/* Summary KPI Badges */}
-      <div className="grid grid-cols-3 gap-3 text-center text-xs">
-        <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
-          <span className="text-[10px] uppercase font-bold text-slate-400">
+      <div className="grid grid-cols-3 gap-3 text-center text-caption">
+        <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3">
+          <span className="text-[10px] uppercase font-bold text-text-muted">
             {language === "es" ? "Efectividad Global" : "Overall FG%"}
           </span>
-          <div className="font-mono text-xl font-black text-slate-900 mt-0.5">{fgPct}%</div>
-          <span className="text-[11px] font-semibold text-slate-500">{totalMakes}/{totalAttempts} FGM</span>
+          <div className="font-mono text-heading font-black text-text-primary mt-0.5">{fgPct}%</div>
+          <span className="text-[11px] font-semibold text-text-secondary">{totalMakes}/{totalAttempts} FGM</span>
         </div>
 
-        <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
-          <span className="text-[10px] uppercase font-bold text-slate-400">
+        <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3">
+          <span className="text-[10px] uppercase font-bold text-text-muted">
             {language === "es" ? "Tiro de 3 Puntos" : "3-Point FG%"}
           </span>
-          <div className="font-mono text-xl font-black text-orange-600 mt-0.5">{threePct}%</div>
-          <span className="text-[11px] font-semibold text-slate-500">{threeMakes}/{threeShots.length} 3PM</span>
+          <div className="font-mono text-heading font-black text-accent mt-0.5">{threePct}%</div>
+          <span className="text-[11px] font-semibold text-text-secondary">{threeMakes}/{threeShots.length} 3PM</span>
         </div>
 
-        <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
-          <span className="text-[10px] uppercase font-bold text-slate-400">
+        <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3">
+          <span className="text-[10px] uppercase font-bold text-text-muted">
             {language === "es" ? "Efectividad en el Aro" : "Rim Finish FG%"}
           </span>
-          <div className="font-mono text-xl font-black text-sky-700 mt-0.5">{rimPct}%</div>
-          <span className="text-[11px] font-semibold text-slate-500">{rimMakes}/{rimShots.length} RIM</span>
+          <div className="font-mono text-heading font-black text-info mt-0.5">{rimPct}%</div>
+          <span className="text-[11px] font-semibold text-text-secondary">{rimMakes}/{rimShots.length} RIM</span>
         </div>
       </div>
 
       {/* NBA Court SVG Representation with Stable Invisible Hitboxes */}
-      <div className="relative mx-auto max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-[#FDFEFE] p-3 shadow-inner">
+      <div className="relative mx-auto max-w-lg overflow-hidden rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-3 shadow-inner">
         <svg
           viewBox="0 0 500 470"
           className="w-full h-auto select-none"
@@ -204,7 +204,7 @@ export function ShotChart({
                     cx={cx}
                     cy={cy}
                     r={isHovered ? 5.5 : 3.5}
-                    fill={isHovered ? "#059669" : "#10B981"}
+                    fill={isHovered ? "var(--success)" : "#10B981"}
                     stroke="#FFFFFF"
                     strokeWidth={isHovered ? 2 : 1.2}
                     pointerEvents="none"
@@ -236,14 +236,14 @@ export function ShotChart({
 
         {/* Persistent Floating Tooltip with pointer-events-none (NEVER steals mouse focus or flickers) */}
         <div
-          className={`pointer-events-none absolute bottom-4 left-4 right-4 rounded-xl border border-slate-200/50 bg-slate-900/90 backdrop-blur-md px-3.5 py-2 text-white shadow-xl text-xs flex items-center justify-between transition-all duration-200 ${
+          className={`pointer-events-none absolute bottom-4 left-4 right-4 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-3 backdrop-blur-md px-3.5 py-2 text-text-primary shadow-raised text-caption flex items-center justify-between transition-all duration-200 ${
             hoveredShot ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
           }`}
         >
           <div className="flex items-center gap-2">
             <span
               className={`h-2.5 w-2.5 rounded-full ${
-                hoveredShot?.made ? "bg-emerald-400" : "bg-red-400"
+                hoveredShot?.made ? "bg-success" : "bg-danger"
               }`}
             />
             <span className="font-bold">
@@ -255,26 +255,26 @@ export function ShotChart({
                 ? "Fallado"
                 : "Missed"}
             </span>
-            <span className="text-slate-400">•</span>
-            <span className="text-slate-200 font-medium">
+            <span className="text-text-muted">•</span>
+            <span className="text-text-muted font-medium">
               {hoveredShot?.shot_zone_basic || hoveredShot?.action_type || "Tiro de campo"}
             </span>
           </div>
-          <div className="flex items-center gap-1 font-mono font-bold text-orange-400">
-            <Icon name="precision" className="h-3.5 w-3.5 text-orange-400" />
+          <div className="flex items-center gap-1 font-mono font-bold text-accent">
+            <Icon name="precision" className="h-3.5 w-3.5 text-accent" />
             <span>{hoveredShot?.shot_distance ? `${hoveredShot.shot_distance} ft` : "—"}</span>
           </div>
         </div>
       </div>
 
       {/* Legend Footer */}
-      <div className="flex items-center justify-center gap-6 text-xs font-semibold text-slate-600 border-t border-slate-100 pt-3">
+      <div className="flex items-center justify-center gap-6 text-caption font-semibold text-text-secondary border-t border-border-subtle pt-3">
         <div className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full bg-emerald-500 border border-white shadow-xs" />
+          <span className="h-3 w-3 rounded-full bg-success border border-white shadow-soft" />
           <span>{language === "es" ? "Tiro Anotado (Made)" : "Field Goal Made"}</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="font-bold text-red-500 font-mono text-sm">✕</span>
+          <span className="font-bold text-danger font-mono text-body">✕</span>
           <span>{language === "es" ? "Tiro Fallado (Missed)" : "Field Goal Missed"}</span>
         </div>
       </div>

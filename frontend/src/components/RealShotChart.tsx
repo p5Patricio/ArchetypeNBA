@@ -92,54 +92,54 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
   };
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs">
+    <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-7 shadow-soft">
       {/* Header & Filter Controls */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-slate-100 gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-border-subtle gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-lg bg-cyan-50 text-cyan-800 border border-cyan-200">
+            <span className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-[var(--radius-md)] bg-info/10 text-info border border-info/30">
               NBA Official Spatial Coordinates
             </span>
-            <span className="text-xs font-semibold text-slate-500">
+            <span className="text-caption font-semibold text-text-secondary">
               {totalShots} {language === "es" ? "tiros registrados" : "shots plotted"}
             </span>
           </div>
-          <h2 className="text-2xl font-black text-slate-900 tracking-tight mt-1.5 flex items-center gap-2">
+          <h2 className="text-title font-black text-text-primary tracking-tight mt-1.5 flex items-center gap-2">
             <span>{data.player_name}</span>
-            <span className="text-sm font-semibold text-slate-400">({data.season_label || "2023-24"})</span>
+            <span className="text-body font-semibold text-text-muted">({data.season_label || "2023-24"})</span>
           </h2>
         </div>
 
         {/* Filter Buttons */}
-        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/80">
+        <div className="flex items-center gap-1.5 bg-surface-2 p-1 rounded-[var(--radius-card)] border border-border-subtle">
           <button
             onClick={() => setFilterMode("all")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-              filterMode === "all" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-800"
+            className={`px-3 py-1.5 rounded-[var(--radius-lg)] text-caption font-bold transition-all ${
+              filterMode === "all" ? "bg-surface-1 text-text-primary shadow-soft" : "text-text-secondary hover:text-text-primary"
             }`}
           >
             {language === "es" ? "Todos" : "All"} ({totalShots})
           </button>
           <button
             onClick={() => setFilterMode("makes")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-              filterMode === "makes" ? "bg-emerald-600 text-white shadow-xs" : "text-emerald-700 hover:text-emerald-800"
+            className={`px-3 py-1.5 rounded-[var(--radius-lg)] text-caption font-bold transition-all ${
+              filterMode === "makes" ? "bg-success text-text-inverse shadow-soft" : "text-success hover:text-success"
             }`}
           >
             ● {language === "es" ? "Aciertos" : "Makes"} ({totalMade})
           </button>
           <button
             onClick={() => setFilterMode("misses")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-              filterMode === "misses" ? "bg-rose-600 text-white shadow-xs" : "text-rose-700 hover:text-rose-800"
+            className={`px-3 py-1.5 rounded-[var(--radius-lg)] text-caption font-bold transition-all ${
+              filterMode === "misses" ? "bg-danger text-text-inverse shadow-soft" : "text-danger hover:text-danger"
             }`}
           >
             ✕ {language === "es" ? "Fallos" : "Misses"} ({totalMissed})
           </button>
           <button
             onClick={() => setFilterMode("zones")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-              filterMode === "zones" ? "bg-indigo-600 text-white shadow-xs" : "text-indigo-700 hover:text-indigo-800"
+            className={`px-3 py-1.5 rounded-[var(--radius-lg)] text-caption font-bold transition-all ${
+              filterMode === "zones" ? "bg-info text-text-inverse shadow-soft" : "text-info hover:text-info"
             }`}
           >
             {language === "es" ? "Zonas" : "Zones"}
@@ -151,7 +151,7 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mt-6">
         {/* Half Court SVG Visualization (7 cols) */}
         <div className="lg:col-span-7 flex flex-col items-center justify-center relative">
-          <div className="w-full max-w-[460px] bg-white rounded-3xl p-4 border border-slate-200 shadow-xs relative">
+          <div className="w-full max-w-[460px] bg-surface-1 rounded-[var(--radius-xl)] p-4 border border-border-subtle shadow-soft relative">
             <svg viewBox="0 0 500 470" className="w-full h-auto select-none">
               <defs>
                 <pattern id="halfCourtGrid" width="30" height="30" patternUnits="userSpaceOnUse">
@@ -251,11 +251,11 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
 
             {/* Hover Tooltip Overlay */}
             {hoveredShot && (
-              <div className="absolute top-6 left-6 bg-slate-900 text-white rounded-xl p-3 shadow-xl text-xs max-w-[220px] pointer-events-none animate-in fade-in">
+              <div className="absolute top-6 left-6 bg-surface-3 text-text-primary rounded-[var(--radius-lg)] p-3 shadow-raised text-caption max-w-[220px] pointer-events-none animate-in fade-in">
                 <div className="flex items-center gap-2">
                   <span
                     className={`w-2.5 h-2.5 rounded-full ${
-                      isShotMade(hoveredShot) ? "bg-emerald-400" : "bg-rose-400"
+                      isShotMade(hoveredShot) ? "bg-success" : "bg-danger"
                     }`}
                   />
                   <span className="font-bold">
@@ -264,7 +264,7 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
                       : language === "es" ? "Fallo" : "Missed"}
                   </span>
                 </div>
-                <div className="text-slate-300 font-mono text-[11px] mt-1">
+                <div className="text-text-muted font-mono text-[11px] mt-1">
                   {hoveredShot.action_type || "Tiro de Campo"}
                 </div>
               </div>
@@ -274,11 +274,11 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
 
         {/* 6 Zone Efficiency Breakdown List (5 cols) */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-            <h3 className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">
+          <div className="flex items-center justify-between pb-2 border-b border-border-subtle">
+            <h3 className="text-caption font-extrabold text-text-primary uppercase tracking-wider">
               {language === "es" ? "Eficiencia por Zonas vs Promedio NBA" : "Zone Efficiency vs League Avg"}
             </h3>
-            <span className="text-xs font-black text-emerald-700 font-mono">
+            <span className="text-caption font-black text-success font-mono">
               FG% {overallFgPct.toFixed(1)}%
             </span>
           </div>
@@ -296,21 +296,21 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
                   key={zone.zone_key}
                   onMouseEnter={() => setHoveredZone(zone)}
                   onMouseLeave={() => setHoveredZone(null)}
-                  className="bg-slate-50/80 border border-slate-200/90 rounded-2xl p-3 hover:border-slate-300 hover:bg-slate-50 transition-all"
+                  className="bg-surface-2 border border-border-subtle rounded-[var(--radius-card)] p-3 hover:border-border-subtle hover:bg-surface-2 transition-all"
                 >
                   <div className="flex items-center justify-between">
                     <div>
-                      <div className="text-xs font-bold text-slate-900">
+                      <div className="text-caption font-bold text-text-primary">
                         {language === "es" ? zone.zone_name_es : zone.zone_name_en}
                       </div>
-                      <div className="text-[11px] text-slate-500 font-mono mt-0.5">
+                      <div className="text-[11px] text-text-secondary font-mono mt-0.5">
                         {zone.fgm} / {zone.fga} FGA ({fgPct.toFixed(1)}%)
                       </div>
                     </div>
 
                     <div className="text-right">
                       <span
-                        className="text-xs font-black font-mono px-2 py-0.5 rounded-full"
+                        className="text-caption font-black font-mono px-2 py-0.5 rounded-full"
                         style={{
                           backgroundColor: `${tierColor}18`,
                           color: tierColor,
@@ -320,14 +320,14 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
                         {diffSign}
                         {diffVal.toFixed(1)}%
                       </span>
-                      <div className="text-[10px] text-slate-400 mt-0.5 font-medium">
+                      <div className="text-[10px] text-text-muted mt-0.5 font-medium">
                         {language === "es" ? "Media:" : "Avg:"} {leagueAvg.toFixed(1)}%
                       </div>
                     </div>
                   </div>
 
                   {/* Visual Progress Comparison Bar */}
-                  <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden mt-2.5 relative">
+                  <div className="w-full bg-surface-3 h-1.5 rounded-full overflow-hidden mt-2.5 relative">
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{
@@ -337,7 +337,7 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
                     />
                     {/* League Average Marker */}
                     <div
-                      className="absolute top-0 bottom-0 w-1 bg-slate-700 opacity-90 rounded-full"
+                      className="absolute top-0 bottom-0 w-1 bg-surface-3 opacity-90 rounded-full"
                       style={{ left: `${Math.min(leagueAvg, 100)}%` }}
                       title={`League Avg: ${leagueAvg}%`}
                     />

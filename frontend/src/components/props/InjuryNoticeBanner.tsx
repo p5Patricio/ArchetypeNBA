@@ -29,33 +29,33 @@ export function InjuryNoticeBanner({
   return (
     <aside
       aria-label={isEs ? "Aviso sobre reporte de lesiones" : "Injury report notice"}
-      className={`rounded-2xl border border-sky-200/80 bg-sky-50/70 p-4 shadow-2xs text-sky-950 transition-all ${className}`}
+      className={`rounded-[var(--radius-card)] border border-info/30 bg-info/10 p-4 shadow-soft text-info transition-all ${className}`}
     >
       <div className="flex items-start gap-3">
-        <div className="rounded-xl bg-sky-100 p-2 text-sky-700 shrink-0 mt-0.5">
+        <div className="rounded-[var(--radius-lg)] bg-info/10 p-2 text-info shrink-0 mt-0.5">
           <Icon name="info" className="h-4 w-4" />
         </div>
-        <div className="space-y-1 text-xs">
+        <div className="space-y-1 text-caption">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-extrabold text-sky-900">
+            <span className="font-extrabold text-info">
               {isEs
                 ? "Información de lesiones oficial no utilizada"
                 : "Official injury report not in use"}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-md bg-sky-100/80 px-2 py-0.5 text-[10px] font-bold text-sky-800">
-              <Icon name="verified" className="h-3 w-3 text-sky-600" />
+            <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-info/10 px-2 py-0.5 text-[10px] font-bold text-info">
+              <Icon name="verified" className="h-3 w-3 text-info" />
               <span>{isEs ? "Integridad de datos" : "Data integrity"}</span>
             </span>
           </div>
 
-          <p className="text-sky-800/90 leading-relaxed font-medium">
+          <p className="text-info leading-relaxed font-medium">
             {isEs ? (
               <>
-                Motivo: <strong className="font-semibold text-sky-950">{reason}</strong>. Las simulaciones de props se calculan utilizando exclusivamente líneas base de rotación y estadísticas reales de la base de datos, sin modificaciones heurísticas ni datos de lesiones inventados.
+                Motivo: <strong className="font-semibold text-info">{reason}</strong>. Las simulaciones de props se calculan utilizando exclusivamente líneas base de rotación y estadísticas reales de la base de datos, sin modificaciones heurísticas ni datos de lesiones inventados.
               </>
             ) : (
               <>
-                Reason: <strong className="font-semibold text-sky-950">{reason}</strong>. Prop projections are computed using standard rotation baselines and verified historical player logs only, with no heuristic modifiers or fabricated injury statuses.
+                Reason: <strong className="font-semibold text-info">{reason}</strong>. Prop projections are computed using standard rotation baselines and verified historical player logs only, with no heuristic modifiers or fabricated injury statuses.
               </>
             )}
           </p>

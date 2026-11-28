@@ -39,7 +39,7 @@ export function TeamLogo({
   if (!currentSrc || srcIndex >= sources.length) {
     return (
       <div
-        className={`flex items-center justify-center rounded-xl bg-slate-100 font-mono font-black text-slate-700 select-none shadow-2xs ${className}`}
+        className={`flex items-center justify-center rounded-[var(--radius-lg)] bg-surface-2 font-mono font-black text-text-primary select-none shadow-soft ${className}`}
         style={{ width: size, height: size, fontSize: Math.max(size * 0.32, 10) }}
       >
         {abbreviation.toUpperCase()}

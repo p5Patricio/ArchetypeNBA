@@ -23,10 +23,10 @@ export function PropTableRow({ prop }: PropTableRowProps) {
   // Stat badge
   const getStatBadge = (statType: string) => {
     const st = statType.toUpperCase();
-    if (st === "PTS") return { label: isEs ? "PTS" : "PTS", color: "bg-orange-50 border-orange-200 text-orange-700" };
-    if (st === "REB") return { label: isEs ? "REB" : "REB", color: "bg-blue-50 border-blue-200 text-blue-700" };
-    if (st === "AST") return { label: isEs ? "AST" : "AST", color: "bg-emerald-50 border-emerald-200 text-emerald-700" };
-    return { label: "PRA", color: "bg-purple-50 border-purple-200 text-purple-700" };
+    if (st === "PTS") return { label: isEs ? "PTS" : "PTS", color: "bg-accent/10 border-accent/30 text-accent" };
+    if (st === "REB") return { label: isEs ? "REB" : "REB", color: "bg-info/10 border-info/30 text-info" };
+    if (st === "AST") return { label: isEs ? "AST" : "AST", color: "bg-success/10 border-success/30 text-success" };
+    return { label: "PRA", color: "bg-accent/10 border-accent/30 text-accent" };
   };
   const statBadge = getStatBadge(prop.stat_type);
 
@@ -36,20 +36,20 @@ export function PropTableRow({ prop }: PropTableRowProps) {
     const strength = r.startsWith("STRONG") ? (isEs ? "FUERTE" : "STRONG") : (isEs ? "LEVE" : "LEAN");
     if (r.includes("OVER")) {
       return {
-        bg: "bg-emerald-50 border-emerald-200 text-emerald-800",
+        bg: "bg-success/10 border-success/30 text-success",
         text: `OVER (${strength})`,
         icon: "trendUp" as const,
       };
     }
     if (r.includes("UNDER")) {
       return {
-        bg: "bg-rose-50 border-rose-200 text-rose-800",
+        bg: "bg-danger/10 border-danger/30 text-danger",
         text: `UNDER (${strength})`,
         icon: "trendDown" as const,
       };
     }
     return {
-      bg: "bg-slate-100 border-slate-200 text-slate-600",
+      bg: "bg-surface-2 border-border-subtle text-text-secondary",
       text: "PASS",
       icon: "verified" as const,
     };
@@ -59,8 +59,8 @@ export function PropTableRow({ prop }: PropTableRowProps) {
   return (
     <>
       <tr
-        className={`border-b border-slate-100 hover:bg-slate-50/80 transition-colors text-xs ${
-          hasPositiveEV ? "bg-emerald-50/20" : ""
+        className={`border-b border-border-subtle hover:bg-surface-2 transition-colors text-caption ${
+          hasPositiveEV ? "bg-success/10" : ""
         }`}
       >
         {/* Player Name and Team */}
@@ -69,18 +69,18 @@ export function PropTableRow({ prop }: PropTableRowProps) {
             <PlayerAvatar
               playerName={prop.player_name}
               size={36}
-              className="rounded-xl ring-1 ring-slate-200 shrink-0"
+              className="rounded-[var(--radius-lg)] ring-1 ring-border-subtle shrink-0"
             />
             <div className="min-w-0">
-              <span className="font-black text-slate-900 block truncate">
+              <span className="font-black text-text-primary block truncate">
                 {prop.player_name}
               </span>
               <div className="flex items-center gap-1.5 mt-0.5">
-                <div className="inline-flex items-center gap-1 px-1 py-0.2 rounded bg-slate-100 text-[9px] font-bold text-slate-700">
+                <div className="inline-flex items-center gap-1 px-1 py-0.2 rounded-[var(--radius-xs)] bg-surface-2 text-[9px] font-bold text-text-primary">
                   <TeamLogo abbreviation={prop.team} size={10} />
                   <span>{prop.team}</span>
                 </div>
-                <span className={`px-1.5 py-0.2 rounded border text-[9px] font-bold ${statBadge.color}`}>
+                <span className={`px-1.5 py-0.2 rounded-[var(--radius-xs)] border text-[9px] font-bold ${statBadge.color}`}>
                   {statBadge.label}
                 </span>
               </div>
@@ -89,16 +89,16 @@ export function PropTableRow({ prop }: PropTableRowProps) {
         </th>
 
         {/* Line & Side */}
-        <td className="py-3 px-3 font-semibold text-slate-900 tabular-nums">
+        <td className="py-3 px-3 font-semibold text-text-primary tabular-nums">
           <div className="flex items-baseline gap-1">
             <span className="font-bold">{sideView.label}</span>
             <span className="font-black">{prop.line}</span>
           </div>
-          <span className="text-[11px] font-mono text-orange-600 tabular-nums">
+          <span className="text-[11px] font-mono text-accent tabular-nums">
             {formatOdds(sideView.price)}
           </span>
           {prop.bookmaker && (
-            <span className="block text-[9px] text-slate-400 truncate max-w-[80px]">
+            <span className="block text-[9px] text-text-muted truncate max-w-[80px]">
               {prop.bookmaker}
             </span>
           )}
@@ -106,10 +106,10 @@ export function PropTableRow({ prop }: PropTableRowProps) {
 
         {/* Projections & Probabilities */}
         <td className="py-3 px-3 text-center tabular-nums">
-          <div className="font-mono font-bold text-slate-800 text-[11px]">
+          <div className="font-mono font-bold text-text-primary text-[11px]">
             {sideView.modelPct.toFixed(1)}%
           </div>
-          <div className="text-[10px] font-mono text-slate-400">
+          <div className="text-[10px] font-mono text-text-muted">
             vs {sideView.bookPct.toFixed(1)}%
           </div>
         </td>
@@ -117,8 +117,8 @@ export function PropTableRow({ prop }: PropTableRowProps) {
         {/* Model Edge */}
         <td className="py-3 px-3 text-center tabular-nums">
           <span
-            className={`font-mono font-black text-xs ${
-              prop.edge_pct > 0 ? "text-emerald-700" : "text-slate-600"
+            className={`font-mono font-black text-caption ${
+              prop.edge_pct > 0 ? "text-success" : "text-text-secondary"
             }`}
           >
             {prop.edge_pct > 0 ? `+${prop.edge_pct.toFixed(1)}%` : `${prop.edge_pct.toFixed(1)}%`}
@@ -128,10 +128,10 @@ export function PropTableRow({ prop }: PropTableRowProps) {
         {/* Expected Value */}
         <td className="py-3 px-3 text-center tabular-nums">
           <span
-            className={`inline-block px-2 py-0.5 rounded-lg font-mono font-black text-xs ${
+            className={`inline-block px-2 py-0.5 rounded-[var(--radius-md)] font-mono font-black text-caption ${
               prop.expected_value_pct > 0
-                ? "bg-emerald-100/70 text-emerald-900 border border-emerald-200"
-                : "bg-slate-100 text-slate-600 border border-slate-200"
+                ? "bg-success/10 text-success border border-success/30"
+                : "bg-surface-2 text-text-secondary border border-border-subtle"
             }`}
           >
             {prop.expected_value_pct > 0
@@ -143,7 +143,7 @@ export function PropTableRow({ prop }: PropTableRowProps) {
         {/* Recommendation */}
         <td className="py-3 px-3 text-center">
           <div
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black tracking-wide border shadow-2xs ${rec.bg}`}
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-md)] text-[11px] font-black tracking-wide border shadow-soft ${rec.bg}`}
           >
             <Icon name={rec.icon} className="h-3 w-3 shrink-0" />
             <span>{rec.text}</span>
@@ -157,7 +157,7 @@ export function PropTableRow({ prop }: PropTableRowProps) {
             onClick={() => setIsExpanded((prev) => !prev)}
             aria-expanded={isExpanded}
             aria-label={`${isEs ? "Ver detalles de" : "View details for"} ${prop.player_name}`}
-            className="rounded-lg p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 cursor-pointer"
+            className="rounded-[var(--radius-md)] p-1.5 text-text-muted hover:text-text-primary hover:bg-surface-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 cursor-pointer"
           >
             {isExpanded ? <Icon name="chevronUp" className="h-4 w-4" /> : <Icon name="chevronDown" className="h-4 w-4" />}
           </button>
@@ -166,25 +166,25 @@ export function PropTableRow({ prop }: PropTableRowProps) {
 
       {/* Expandable row with reasoning and Monte Carlo distribution */}
       {isExpanded && (
-        <tr className="bg-slate-50/70 border-b border-slate-200/80">
-          <td colSpan={7} className="py-3 px-6 text-xs">
+        <tr className="bg-surface-2 border-b border-border-subtle">
+          <td colSpan={7} className="py-3 px-6 text-caption">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted block">
                   {isEs ? "Distribución Monte Carlo (10,000 corridas)" : "Monte Carlo Distribution (10k runs)"}
                 </span>
-                <div className="flex items-center gap-4 text-xs font-mono">
+                <div className="flex items-center gap-4 text-caption font-mono">
                   <span>
                     {isEs ? "Media:" : "Mean:"}{" "}
-                    <strong className="text-slate-900">{prop.projected_mean.toFixed(1)}</strong>
+                    <strong className="text-text-primary">{prop.projected_mean.toFixed(1)}</strong>
                   </span>
                   <span>
                     {isEs ? "Mediana:" : "Median:"}{" "}
-                    <strong className="text-slate-900">{prop.projected_median.toFixed(1)}</strong>
+                    <strong className="text-text-primary">{prop.projected_median.toFixed(1)}</strong>
                   </span>
                   <span>
                     P10-P90:{" "}
-                    <strong className="text-slate-900">
+                    <strong className="text-text-primary">
                       [{prop.projected_p10.toFixed(1)} — {prop.projected_p90.toFixed(1)}]
                     </strong>
                   </span>
@@ -192,11 +192,11 @@ export function PropTableRow({ prop }: PropTableRowProps) {
               </div>
 
               <div className="space-y-1">
-                <span className="text-[10px] font-black text-orange-800 inline-flex items-center gap-1">
-                  <Icon name="sparkle" className="h-3 w-3 text-orange-600" />
+                <span className="text-[10px] font-black text-accent inline-flex items-center gap-1">
+                  <Icon name="sparkle" className="h-3 w-3 text-accent" />
                   <span>Gemini AI Context ({isEs ? "Riesgo:" : "Risk:"} {prop.risk_level})</span>
                 </span>
-                <p className="text-[11px] text-slate-600 leading-relaxed font-normal">
+                <p className="text-[11px] text-text-secondary leading-relaxed font-normal">
                   {prop.reasoning}
                 </p>
               </div>

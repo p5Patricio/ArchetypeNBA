@@ -33,7 +33,7 @@ const VALID_CATEGORIES: StatCategory[] = ["ALL", "POINTS", "REBOUNDS", "ASSISTS"
 const VALID_SORTS: SortOption[] = ["EV_DESC", "EDGE_DESC", "LINE_DESC"];
 
 function PropsPageContent() {
-  const { language } = usePreferences();
+  const { language, t } = usePreferences();
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -363,7 +363,7 @@ function PropsPageContent() {
     !!data && data.total_props > 0 && filteredItems.length === 0;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 selection:bg-orange-100 selection:text-orange-900">
+    <div className="min-h-screen bg-surface-1 text-text-primary selection:bg-accent/10 selection:text-accent">
       {/* Screen reader live region */}
       <div role="status" aria-live="polite" className="sr-only">
         {liveAnnouncement}
@@ -373,7 +373,7 @@ function PropsPageContent() {
       <CommandPalette isOpen={isCommandOpen} onClose={() => setIsCommandOpen(false)} />
 
       {/* Main Container offset for desktop sidebar */}
-      <div className="md:pl-64 flex flex-col min-h-screen">
+      <div className="flex flex-col min-h-screen">
         {/* ========================================================================= */}
         {/* HERO HEADER SECTION */}
         {/* ========================================================================= */}
@@ -401,17 +401,17 @@ function PropsPageContent() {
           {toastMessage && (
             <div
               role="alert"
-              className="rounded-2xl border border-emerald-200 bg-emerald-50/95 p-4 shadow-xs flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2"
+              className="rounded-[var(--radius-card)] border border-success/30 bg-success/10 p-4 shadow-soft flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2"
             >
-              <div className="flex items-center gap-3 text-xs sm:text-sm font-bold text-emerald-950">
-                <Icon name="statusOk" className="h-5 w-5 text-emerald-600 shrink-0" />
+              <div className="flex items-center gap-3 text-caption sm:text-body font-bold text-success">
+                <Icon name="statusOk" className="h-5 w-5 text-success shrink-0" />
                 <span>{toastMessage}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setToastMessage(null)}
                 aria-label={isEs ? "Cerrar notificación" : "Close notification"}
-                className="text-emerald-700 hover:text-emerald-900 text-xs font-bold px-2 py-1 rounded-lg hover:bg-emerald-100 transition-colors cursor-pointer"
+                className="text-success hover:text-success text-caption font-bold px-2 py-1 rounded-[var(--radius-md)] hover:bg-success/10 transition-colors cursor-pointer"
               >
                 ✕
               </button>
@@ -436,27 +436,27 @@ function PropsPageContent() {
           {analyzing && (
             <div
               role="status"
-              className="rounded-3xl border border-orange-200 bg-gradient-to-r from-orange-50 via-amber-50 to-orange-50 p-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4 animate-in fade-in"
+              className="rounded-[var(--radius-xl)] border border-accent/30 bg-gradient-to-r from-accent/10 via-warning/10 to-accent/10 p-6 shadow-soft flex flex-col sm:flex-row items-center justify-between gap-4 animate-in fade-in"
             >
               <div className="flex items-center gap-4">
-                <div className="h-12 w-12 rounded-2xl bg-orange-600 text-white flex items-center justify-center shadow-md shadow-orange-600/20 shrink-0 animate-pulse">
-                  <Icon name="energy" className="h-6 w-6 text-amber-200 fill-amber-200" />
+                <div className="h-12 w-12 rounded-[var(--radius-card)] bg-accent text-text-inverse flex items-center justify-center shadow-soft shrink-0 animate-pulse">
+                  <Icon name="energy" className="h-6 w-6 text-warning fill-warning/30" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-sm sm:text-base font-black text-slate-900">
+                  <h3 className="text-body sm:text-body font-black text-text-primary">
                     {isEs
                       ? "Simulaciones Monte Carlo & Análisis Gemini en Ejecución"
                       : "Monte Carlo Simulations & Gemini Analysis Running"}
                   </h3>
-                  <p className="text-xs text-slate-600 font-medium">
+                  <p className="text-caption text-text-secondary font-medium">
                     {isEs
                       ? "Consultando The Odds API en vivo, computando 10,000 iteraciones Binomial Negativa por jugador y evaluando Expected Value (+EV)..."
                       : "Querying The Odds API live, computing 10,000 iterations per player, and evaluating +EV edges..."}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-white/90 border border-orange-200 text-xs font-bold text-orange-800 shrink-0 shadow-2xs">
-                <Icon name="refresh" className="h-4 w-4 animate-spin text-orange-600" />
+              <div className="flex items-center gap-2.5 px-4 py-2 rounded-[var(--radius-card)] bg-surface-1/90 border border-accent/30 text-caption font-bold text-accent shrink-0 shadow-soft">
+                <Icon name="refresh" className="h-4 w-4 animate-spin text-accent" />
                 <span>{isEs ? "Calculando distribuciones..." : "Computing distributions..."}</span>
               </div>
             </div>
@@ -473,44 +473,44 @@ function PropsPageContent() {
               aria-label={isEs ? "Métricas generales del slate" : "Slate summary metrics"}
               className="grid grid-cols-2 sm:grid-cols-4 gap-4"
             >
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-1">
-                  <Icon name="clock" className="h-3.5 w-3.5 text-slate-400" />
+              <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-4 shadow-soft">
+                <div className="flex items-center gap-2 text-caption font-semibold text-text-muted mb-1">
+                  <Icon name="clock" className="h-3.5 w-3.5 text-text-muted" />
                   <span>{isEs ? "Fecha del Slate" : "Slate Date"}</span>
                 </div>
-                <div className="text-base font-black text-slate-900 tabular-nums">
+                <div className="text-body font-black text-text-primary tabular-nums">
                   {data.date}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-1">
-                  <Icon name="engine" className="h-3.5 w-3.5 text-orange-500" />
+              <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-4 shadow-soft">
+                <div className="flex items-center gap-2 text-caption font-semibold text-text-muted mb-1">
+                  <Icon name="engine" className="h-3.5 w-3.5 text-accent" />
                   <span>{isEs ? "Motor de Simulación" : "Simulation Engine"}</span>
                 </div>
-                <div className="text-sm font-black text-orange-700 truncate">
+                <div className="text-body font-black text-accent truncate">
                   {data.ai_engine}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-1">
-                  <Icon name="layers" className="h-3.5 w-3.5 text-blue-500" />
+              <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-4 shadow-soft">
+                <div className="flex items-center gap-2 text-caption font-semibold text-text-muted mb-1">
+                  <Icon name="layers" className="h-3.5 w-3.5 text-info" />
                   <span>{isEs ? "Props Analizados" : "Analyzed Props"}</span>
                 </div>
-                <div className="text-base font-black text-slate-900 tabular-nums">
+                <div className="text-body font-black text-text-primary tabular-nums">
                   {data.total_props}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-xs">
-                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 mb-1">
-                  <Icon name="hot" className="h-3.5 w-3.5 text-emerald-600" />
+              <div className="rounded-[var(--radius-card)] border border-success/30 bg-success/10 p-4 shadow-soft">
+                <div className="flex items-center gap-2 text-caption font-semibold text-success mb-1">
+                  <Icon name="hot" className="h-3.5 w-3.5 text-success" />
                   <span>{isEs ? "EV del modelo > 0 (sin validar)" : "Model EV > 0 (unvalidated)"}</span>
                 </div>
-                <div className="text-base font-black text-emerald-700 flex items-center gap-1.5 tabular-nums">
+                <div className="text-body font-black text-success flex items-center gap-1.5 tabular-nums">
                   <span>{data.value_picks_count}</span>
-                  <span className="text-xs font-medium text-emerald-600">
+                  <span className="text-caption font-medium text-success">
                     {isEs ? "props" : "props"}
                   </span>
                 </div>
@@ -540,21 +540,21 @@ function PropsPageContent() {
           {error && !loading && !quotaError && (
             <div
               role="alert"
-              className="rounded-3xl border border-rose-200 bg-rose-50/80 p-8 text-center space-y-4 max-w-lg mx-auto shadow-xs"
+              className="rounded-[var(--radius-xl)] border border-danger/30 bg-danger/10 p-8 text-center space-y-4 max-w-lg mx-auto shadow-soft"
             >
-              <div className="h-14 w-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+              <div className="h-14 w-14 rounded-[var(--radius-card)] bg-danger/10 text-danger flex items-center justify-center mx-auto">
                 <Icon name="statusError" className="h-7 w-7" />
               </div>
               <div className="space-y-1.5">
-                <h3 className="text-base sm:text-lg font-black text-rose-950">
+                <h3 className="text-body sm:text-heading font-black text-danger">
                   {isEs ? "Error al cargar props" : "Error loading props"}
                 </h3>
-                <p className="text-xs text-rose-700 leading-relaxed">{error}</p>
+                <p className="text-caption text-danger leading-relaxed">{error}</p>
               </div>
               <button
                 type="button"
                 onClick={() => loadPropsData(true)}
-                className="px-5 py-2.5 rounded-2xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition-colors inline-flex items-center gap-2 shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                className="px-5 py-2.5 rounded-[var(--radius-card)] bg-danger text-text-inverse text-caption font-bold hover:bg-danger transition-colors inline-flex items-center gap-2 shadow-soft cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/50"
               >
                 <Icon name="refresh" className="h-3.5 w-3.5" />
                 <span>{isEs ? "Reintentar carga" : "Retry load"}</span>
@@ -630,7 +630,7 @@ function PropsPageContent() {
                 </div>
               ) : (
                 /* Accessible Table View (Wide Screens / Tabular Mode) */
-                <div className="rounded-3xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+                <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 shadow-soft overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <caption className="sr-only">
@@ -639,7 +639,7 @@ function PropsPageContent() {
                           : "NBA player props recommendation table"}
                       </caption>
                       <thead>
-                        <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                        <tr className="bg-surface-2 border-b border-border-subtle text-[10px] font-extrabold uppercase tracking-wider text-text-muted">
                           <th scope="col" className="py-3 px-4">
                             {isEs ? "Jugador / Equipo" : "Player / Team"}
                           </th>
@@ -663,7 +663,7 @@ function PropsPageContent() {
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-border-subtle">
                         {filteredItems.map((prop, idx) => (
                           <PropTableRow
                             key={`table-${prop.player_name}-${prop.stat_type}-${prop.line}-${idx}`}
@@ -683,6 +683,7 @@ function PropsPageContent() {
   );
 }
 
+import { PageHeader } from "@/components/PageHeader";
 export default function PropsPage() {
   return (
     <Suspense fallback={<PropsSkeleton />}>

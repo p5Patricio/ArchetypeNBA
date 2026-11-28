@@ -19,8 +19,8 @@ export function GainVisualizer({
 
   if (!gain) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center">
-        <span className="text-xs text-slate-500 font-medium">
+      <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-4 text-center">
+        <span className="text-caption text-text-secondary font-medium">
           {isEs ? "Evaluación bootstrap aún no disponible" : "Bootstrap evaluation not available yet"}
         </span>
       </div>
@@ -53,34 +53,34 @@ export function GainVisualizer({
 
   // Visual cues
   const statusColor = strictlyPositive
-    ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+    ? "text-success bg-success/10 border-success/30"
     : crossesZero
-    ? "text-amber-800 bg-amber-50 border-amber-200"
+    ? "text-warning bg-warning/10 border-warning/30"
     : strictlyNegative
-    ? "text-rose-800 bg-rose-50 border-rose-200"
-    : "text-slate-700 bg-slate-50 border-slate-200";
+    ? "text-danger bg-danger/10 border-danger/30"
+    : "text-text-primary bg-surface-2 border-border-subtle";
 
   const barColor = strictlyPositive
-    ? "#059669" // emerald
+    ? "var(--success)" // emerald
     : crossesZero
-    ? "#d97706" // amber
-    : "#e11d48"; // rose
+    ? "var(--warning)" // amber
+    : "var(--danger)"; // rose
 
   return (
     <div className="space-y-3">
       {/* Metrics Header */}
       <div className="flex items-baseline justify-between">
         <div>
-          <span className="text-xs font-bold text-slate-600 block">{metricName}</span>
+          <span className="text-caption font-bold text-text-secondary block">{metricName}</span>
           <div className="flex items-baseline gap-2 mt-0.5">
             <span
-              className={`text-xl sm:text-2xl font-black tabular-nums font-mono ${
-                mean > 0 ? "text-emerald-600" : mean < 0 ? "text-rose-600" : "text-slate-800"
+              className={`text-heading sm:text-title font-black tabular-nums font-mono ${
+                mean > 0 ? "text-success" : mean < 0 ? "text-danger" : "text-text-primary"
               }`}
             >
               {mean > 0 ? `+${mean.toFixed(4)}` : mean.toFixed(4)}
             </span>
-            <span className="text-xs text-slate-400 font-medium font-mono">
+            <span className="text-caption text-text-muted font-medium font-mono">
               (95% CI: [{ci_low != null ? ci_low.toFixed(4) : "—"}, {ci_high != null ? ci_high.toFixed(4) : "—"}])
             </span>
           </div>
@@ -88,10 +88,10 @@ export function GainVisualizer({
 
         {/* Visual Badge */}
         <div className={`px-2.5 py-1 rounded-full border text-[11px] font-bold flex items-center gap-1.5 ${statusColor}`}>
-          {strictlyPositive && <Icon name="statusOk" className="h-3.5 w-3.5 text-emerald-600 shrink-0" />}
-          {crossesZero && <Icon name="statusWarn" className="h-3.5 w-3.5 text-amber-600 shrink-0" />}
-          {strictlyNegative && <Icon name="statusNegative" className="h-3.5 w-3.5 text-rose-600 shrink-0" />}
-          {!hasCI && <Icon name="info" className="h-3.5 w-3.5 text-slate-500 shrink-0" />}
+          {strictlyPositive && <Icon name="statusOk" className="h-3.5 w-3.5 text-success shrink-0" />}
+          {crossesZero && <Icon name="statusWarn" className="h-3.5 w-3.5 text-warning shrink-0" />}
+          {strictlyNegative && <Icon name="statusNegative" className="h-3.5 w-3.5 text-danger shrink-0" />}
+          {!hasCI && <Icon name="info" className="h-3.5 w-3.5 text-text-secondary shrink-0" />}
           <span>
             {strictlyPositive
               ? isEs
@@ -136,7 +136,7 @@ export function GainVisualizer({
             y1="10%"
             x2={`${zeroPos}%`}
             y2="90%"
-            stroke="#64748b"
+            stroke="var(--text-muted)"
             strokeWidth="2"
           />
           <text
@@ -194,9 +194,9 @@ export function GainVisualizer({
         </svg>
 
         {/* Legend labels under axis */}
-        <div className="flex justify-between text-[10px] text-slate-400 font-mono mt-1">
+        <div className="flex justify-between text-[10px] text-text-muted font-mono mt-1">
           <span>{minVal.toFixed(3)}</span>
-          <span className="text-slate-600 font-semibold">
+          <span className="text-text-secondary font-semibold">
             {isEs ? "← Peor | Mejor →" : "← Worse | Better →"}
           </span>
           <span>{maxVal.toFixed(3)}</span>
@@ -204,8 +204,8 @@ export function GainVisualizer({
       </div>
 
       {/* Helper explanation */}
-      <div className="text-[11px] leading-relaxed text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-        <span className="font-semibold text-slate-700 mr-1">
+      <div className="text-[11px] leading-relaxed text-text-secondary bg-surface-2 p-2.5 rounded-[var(--radius-lg)] border border-border-subtle">
+        <span className="font-semibold text-text-primary mr-1">
           {isEs ? "Criterio de Promoción:" : "Promotion Criterion:"}
         </span>
         {isEs
