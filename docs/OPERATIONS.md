@@ -416,6 +416,7 @@ Notes:
 - The frontend is served with `next start`, so it needs `npm run build` first. The API address (`NEXT_PUBLIC_API_BASE`, default `http://localhost:8000`) is inlined at build time; how the production PC sets it for port 38921 is **unverified** (the repository scripts do not set it).
 - In development use `python -m uvicorn app.main:app --reload --port 8000` from `backend/` and `npm run dev` (port 3000) from `frontend/`.
 - The "shutdown" button in the UI calls `POST /api/v1/system/shutdown`, which has no CSRF or origin check. Keep the backend bound to `127.0.0.1`.
+- The home page (`/`) is the betting dashboard, backed by `GET /api/v1/dashboard/summary` (read-only, 60 s process-local cache). It needs no extra service: the news and roster cards read `~/ArchetypeNBA-data/cache/`, the Telegram card reads `logs/telegram_status.json`, and the timer card runs `systemctl --user show` on the host (unavailable elsewhere).
 
 ## 7. Linux and macOS
 
@@ -427,7 +428,7 @@ Requirements for any scheduler: run `python backend/scripts/run_tick.py` every 1
 
 ### Production: systemd user units (WSL)
 
-The production PC runs five `systemctl --user` units, installed from `scripts/systemd/` into `~/.config/systemd/user/` (copy the files, `systemctl --user daemon-reload`, `systemctl --user enable --now <unit>`, and `loginctl enable-linger $USER` — full commands in [`WSL.md`](WSL.md); the unit files use `%h`-relative paths):
+The production PC runs seven `systemctl --user` units, installed from `scripts/systemd/` into `~/.config/systemd/user/` (copy the files, `systemctl --user daemon-reload`, `systemctl --user enable --now <unit>`, and `loginctl enable-linger $USER` — full commands in [`WSL.md`](WSL.md); the unit files use `%h`-relative paths):
 
 | Unit | Timer | Runs |
 |------|-------|------|
@@ -436,6 +437,27 @@ The production PC runs five `systemctl --user` units, installed from `scripts/sy
 | `nba-injuries` | every 30 min | `scripts/fetch_injuries.py` |
 | `nba-lineups` | every 10 min | `scripts/log_lineups.py` |
 | `nba-backup` | daily 03:30 | `scripts/backup_db_wsl.sh` |
+| `nba-news` | every 2 h | `scripts/fetch_news.py` |
+| `nba-rosters` | daily 07:00 | `scripts/snapshot_rosters.py` |
+
+### News cache and roster snapshots (dashboard data)
+
+The dashboard reads two files outside git and never fetches from the request path:
+
+| File | Written by | Contents |
+|------|-----------|----------|
+| `~/ArchetypeNBA-data/cache/news.json` | `nba-news.timer` -> `scripts/fetch_news.py` | Deduplicated headlines (title, link, source, date) plus a per-provider status; RSS and GNews run, NewsAPI stays `disabled` (terms) |
+| `~/ArchetypeNBA-data/cache/rosters/YYYY-MM-DD.json` | `nba-rosters.timer` -> `scripts/snapshot_rosters.py` | One `nba_api` `CommonAllPlayers` snapshot per local day; the detector needs two consecutive files before it can report anything |
+
+Manual runs (both accept `--dry-run`, which contacts nothing and writes nothing):
+
+```bash
+cd backend && ../.venv/bin/python scripts/fetch_news.py --dry-run
+cd backend && ../.venv/bin/python scripts/snapshot_rosters.py --dry-run
+cd backend && ../.venv/bin/python scripts/snapshot_rosters.py --force   # replace today's snapshot
+```
+
+A missing cache is reported by the dashboard as `unavailable`, never as empty content; the tick does not depend on either file. `systemctl --user list-timers nba-news.timer nba-rosters.timer` shows the next runs, and the dashboard "Scheduled tasks" card shows the same countdowns.
 
 ### cron (generic Linux server)
 

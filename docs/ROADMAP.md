@@ -14,7 +14,7 @@ What to build next and why, in priority order. Each item states the reason, how 
 |---|------|------|---------|
 | 1 | Injuries and lineups as a model signal (done: schema c5e7a9b1d3f6, layout-mode PDF parser, idempotent storage, lineup snapshots, props integration, fetch script and timer; WP-M: elo_injury challenger model with availability adjustment, walk-forward evaluation, and auditable registration) | L | The one thing the baseline cannot see and the market can |
 | 2 | Totals (done: grading, CLV and market-edge paper bets; props models deferred) | L | The data is already captured and paid for |
-| 3 | Frontend model-league page (done) | M | The league is invisible outside a terminal |
+| 3 | Frontend model-league page (done: `GET /api/v1/league` with a 5-minute cache and the `/league` page; the dashboard home summarizes it) | M | The league is invisible outside a terminal |
 | 4 | Promotion notifications (done) | S | A champion change should not go unnoticed |
 | 5 | Shutdown endpoint CSRF and origin hardening (done) | S | An unauthenticated endpoint can stop the services |
 | 6 | Closing-quote presence record (done) | M | Stale closes bias CLV |
@@ -25,6 +25,7 @@ What to build next and why, in priority order. Each item states the reason, how 
 | 11 | Fix `props_engine.load_baselines_from_db` (done) | S | It reads a SQLite file that does not exist |
 | 12 | Weekly view: predictions, injuries and candidate paper bets for next 7-14 days (done) | M | Visibility over upcoming week games, model edges and injury context |
 | 13 | Architectural audit backlog (lazy-import cycles, layering leaks, god files, unused/dead code — branch `fix/audit-2026-11-28`) | M | Structural debt found by the 2026-11-28 audit; no behaviour change |
+| 14 | Betting dashboard home and premium UI (done 2026-11-28, branch `feat/dashboard-redesign`) | L | The quant system was invisible in the browser; `/` now summarizes it |
 
 Small fixes found while writing these docs are listed at the end ([hygiene](#hygiene-fixes)).
 
@@ -97,17 +98,17 @@ Props quotes and shadow evaluation are completed under WP-S2:
 
 ## 3. Frontend model-league page
 
-**Why.** The champion, challengers and gate progress are only readable through `scripts/model_league.py status`.
+**Status: done (2026-11-28).** `GET /api/v1/league` wraps `league_report.build_league` behind a 5-minute process-local cache (`services/league_cache.py`), the `/league` page renders champion, challengers, gate progress and promotion history, the types live in `frontend/src/lib/api.ts` (`getLeague`), and the betting dashboard home repeats the summary in its "Model league" card with a link to the page. Tests: `backend/tests/test_league_api.py`.
+
+**Why.** The champion, challengers and gate progress were only readable through `scripts/model_league.py status`.
 
 **Acceptance criteria.**
 
-- [ ] A read-only endpoint over `league_report.build_league` (no write endpoint, no promote button).
-- [ ] A page showing champion, challengers, paired `n` against 150, the gains with intervals, the gate in words and the promotion history.
-- [ ] Types in `frontend/src/lib/api.ts`; `npx tsc --noEmit` clean; an endpoint test.
+- [x] A read-only endpoint over `league_report.build_league` (no write endpoint, no promote button).
+- [x] A page showing champion, challengers, paired `n` against 150, the gains with intervals, the gate in words and the promotion history.
+- [x] Types in `frontend/src/lib/api.ts`; `npx tsc --noEmit` clean; an endpoint test.
 
-**Risks.** `build_league` runs a bootstrap per challenger, so cache the result for a few minutes; do not let a page trigger writes. Item 5 should land first or together, since it adds a second unauthenticated surface.
-
-**First step.** Add `GET /api/v1/league` returning `build_league` as JSON with a short cache.
+**Risks.** `build_league` runs a bootstrap per challenger, so the endpoint caches the result for five minutes; the page never triggers writes. The endpoint is unauthenticated like the rest of the API (see item 5, done).
 
 ## 4. Promotion notifications
 
@@ -236,7 +237,7 @@ Props quotes and shadow evaluation are completed under WP-S2:
 
 - Two lazy-import cycles: `model_registry` ↔ `elo_service`, and `odds_api_service` ↔ `odds_snapshot` (each imports the other only inside a function to avoid a hard cycle at module load).
 - Layering leaks: a repository importing a service, and `analytics` (meant to be pure, no I/O) importing the database.
-- God files: `frontend/src/lib/api.ts` (1565 lines), `backend/app/services/injury_report_service.py` (1456), `backend/app/models.py` (1252).
+- God files: `frontend/src/lib/api.ts` (1,643 lines), `backend/app/services/injury_report_service.py` (1456), `backend/app/models.py` (1252).
 - Unused `frontend/src/components/reactbits/*` (6 files: `BorderBeam`, `CountUp`, `DecryptedText`, `GridPattern`, `ShinyText`, `SpotlightCard`) and test-only `backend/app/services/elo.py` + `services/similarity.py` (imported only by `tests/`).
 
 **Acceptance criteria.**
@@ -247,6 +248,19 @@ Props quotes and shadow evaluation are completed under WP-S2:
 - [ ] Unused and test-only files deleted (after confirming no non-test importer).
 
 **First step.** Break the two cycles first (they are the riskiest), then delete the dead files with an importer check.
+
+## 14. Betting dashboard home and premium UI (done 2026-11-28)
+
+**Why.** The quant system was only readable from a terminal while the scouting suite (recreational) owned the home page. The redesign puts the betting research first and demotes NBA analytics to a branched menu.
+
+**What shipped** (`odd/tasks/dashboard-redesign.md`):
+
+- `/` is a betting dashboard backed by the read-only `GET /api/v1/dashboard/summary` (60 s cache, nine independent sections); the previous home page moved to `/analytics`.
+- An `AppShell` with dark and light themes, one design-token system in `frontend/src/app/globals.css`, WCAG AA contrast targets, visible focus and `prefers-reduced-motion` rules.
+- A single semantic icon registry (107 names, Tabler only, svgl Telegram mark) enforced by `npm run check:icons`; ReactBits `SplitText`, `BranchedMenu` and `Counter`; copy-paste D3 chart primitives in `components/charts`.
+- Backend support: news cache (RSS + GNews, NewsAPI disabled by terms), derived roster moves from daily `nba_api` snapshots, systemd timer status, and a Telegram status card that never exposes the token or chat id. Two new units: `nba-news` (every 2 h) and `nba-rosters` (daily 07:00).
+
+**Follow-ups.** The god-file list in item 13 was re-measured (`frontend/src/lib/api.ts` is now 1,643 lines). Browser verification of the dashboard (desktop and mobile, dark and light) is task T7 in `odd/tasks/dashboard-redesign.md`.
 
 ## Hygiene fixes
 

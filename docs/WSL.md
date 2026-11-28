@@ -16,19 +16,21 @@ Since 2026-10-27 the whole project lives in WSL2 (Ubuntu 24.04) on the owner's W
 | Backups | `nba-backup.timer`, daily 03:30, to `~/ArchetypeNBA-backups` | Keeps the newest 7 automatic dumps. |
 | Injuries | `nba-injuries.timer` (systemd **user** unit, every 30 min) | `scripts/fetch_injuries.py`, downloads the official NBA injury report PDF (game days, ≤ 3/day). |
 | Lineups | `nba-lineups.timer` (systemd **user** unit, every 10 min) | Logs starters and inactives to `logs/lineups.jsonl`. |
-| Unit files | `scripts/systemd/` (copy into `~/.config/systemd/user/`) | Five timers: `nba-tick`, `nba-maintenance`, `nba-injuries`, `nba-lineups`, `nba-backup`. See the install command in §3. |
+| News | `nba-news.timer` (systemd **user** unit, every 2 h) | `scripts/fetch_news.py` refreshes `~/ArchetypeNBA-data/cache/news.json` (headline only; RSS + GNews, NewsAPI disabled by terms). |
+| Rosters | `nba-rosters.timer` (systemd **user** unit, daily 07:00) | `scripts/snapshot_rosters.py` writes `~/ArchetypeNBA-data/cache/rosters/YYYY-MM-DD.json` from `nba_api`; the dashboard derives roster moves by diffing consecutive files. |
+| Unit files | `scripts/systemd/` (copy into `~/.config/systemd/user/`) | Seven timers: `nba-tick`, `nba-maintenance`, `nba-injuries`, `nba-lineups`, `nba-backup`, `nba-news`, `nba-rosters`. See the install command in §3. |
 
 ## 2. What starts at boot
 
-1. Windows logon runs `NBAAnalyticsWSL.vbs` from the Startup folder (source: `scripts/windows/NBAAnalyticsWSL.vbs`; copy it to `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`). It waits 15 s, keeps the distro alive with a hidden `wsl.exe -- sleep infinity` (WSL stops an idle distro otherwise), runs `start_services_wsl.sh` and opens `http://localhost:38920/props`.
-2. systemd starts PostgreSQL and the five user timers. `Persistent=true` makes a timer that was missed while the PC was off fire once at start.
+1. Windows logon runs `NBAAnalyticsWSL.vbs` from the Startup folder (source: `scripts/windows/NBAAnalyticsWSL.vbs`; copy it to `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`). It waits 15 s, keeps the distro alive with a hidden `wsl.exe -- sleep infinity` (WSL stops an idle distro otherwise), runs `start_services_wsl.sh` and opens `http://localhost:38920/props` (the dashboard home is `/`; the launcher still opens the props page).
+2. systemd starts PostgreSQL and the seven user timers. `Persistent=true` makes a timer that was missed while the PC was off fire once at start.
 
 The tick and the backups only run while the distro is alive, that is, while the PC is on and the launcher ran. Closing lines of games that tip off while the PC is off cannot be recovered (`missed closing lines` in the tick log).
 
 ## 3. Everyday commands
 
 ```bash
-systemctl --user list-timers nba-tick.timer nba-maintenance.timer nba-injuries.timer nba-lineups.timer nba-backup.timer   # next / last run
+systemctl --user list-timers nba-tick.timer nba-maintenance.timer nba-injuries.timer nba-lineups.timer nba-backup.timer nba-news.timer nba-rosters.timer   # next / last run
 systemctl --user stop nba-tick.timer                           # pause capture (resume with start)
 systemctl --user start nba-tick.service                        # run one tick now (spends credits)
 journalctl --user -u nba-tick.service -n 50                    # tick output seen by systemd
@@ -39,16 +41,18 @@ bash scripts/start_services_wsl.sh                             # start the web s
 
 ### Installing the timers
 
-All five timers ship as systemd **user** units in `scripts/systemd/`. Install them once (after any change to a unit file, re-copy and re-run):
+All seven timers ship as systemd **user** units in `scripts/systemd/`. Install them once (after any change to a unit file, re-copy and re-run):
 
 ```bash
 mkdir -p ~/.config/systemd/user
 cp scripts/systemd/nba-tick.* scripts/systemd/nba-maintenance.* \
    scripts/systemd/nba-injuries.* scripts/systemd/nba-lineups.* \
-   scripts/systemd/nba-backup.* ~/.config/systemd/user/
+   scripts/systemd/nba-backup.* scripts/systemd/nba-news.* \
+   scripts/systemd/nba-rosters.* ~/.config/systemd/user/
 systemctl --user daemon-reload
 systemctl --user enable --now nba-tick.timer nba-maintenance.timer \
-  nba-injuries.timer nba-lineups.timer nba-backup.timer
+  nba-injuries.timer nba-lineups.timer nba-backup.timer \
+  nba-news.timer nba-rosters.timer
 loginctl enable-linger $USER                                    # keep timers running after log out
 ```
 
@@ -85,6 +89,26 @@ cd backend && ../.venv/bin/python scripts/fetch_injuries.py --dry-run
 ```
 
 The "Detener Servicios" buttons call `POST /api/v1/system/shutdown`, which runs `stop_services_wsl.sh` on Linux and `delayed_stop.ps1` on Windows. After a code change restart the backend (stop, then start). The frontend is a production build: after editing `frontend/` run `NEXT_PUBLIC_API_BASE=http://localhost:38921 npm run build` in `frontend/` (the API base is baked in at build time).
+
+### Enabling the news refresh and roster snapshots (dashboard cards)
+
+Two low-frequency units feed the dashboard; neither touches the odds quota.
+
+```bash
+cp scripts/systemd/nba-news.* scripts/systemd/nba-rosters.* ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now nba-news.timer nba-rosters.timer
+systemctl --user list-timers nba-news.timer nba-rosters.timer     # verify next run
+```
+
+Dry-run tests (no network, no writes):
+
+```bash
+cd backend && ../.venv/bin/python scripts/fetch_news.py --dry-run
+cd backend && ../.venv/bin/python scripts/snapshot_rosters.py --dry-run
+```
+
+`nba-news` refreshes `~/ArchetypeNBA-data/cache/news.json` every 2 h (headline only: title, link, source, date; RSS and GNews, with NewsAPI left disabled because its Developer plan forbids production and internal use). `nba-rosters` writes `~/ArchetypeNBA-data/cache/rosters/YYYY-MM-DD.json` daily at 07:00 from `nba_api`; the roster-move card diffs consecutive files, so it needs two days of snapshots before it can show anything. A missing cache renders as `unavailable`, never as empty content.
 
 ## 4. Gotchas specific to this setup
 
