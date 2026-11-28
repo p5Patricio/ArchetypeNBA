@@ -5,12 +5,7 @@ import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { TeamLogo } from "@/components/TeamLogo";
 import { usePreferences } from "@/context/PreferencesContext";
 import type { PropItem } from "@/lib/api";
-import {
-  ArrowUpRight,
-  ArrowDownRight,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { HelpPopover } from "./HelpPopover";
 
 interface PropCardProps {
@@ -88,26 +83,25 @@ export function PropCard({ prop, className = "" }: PropCardProps) {
       return {
         bg: "bg-emerald-50 border border-emerald-200 text-emerald-800",
         text: `OVER (${strength})`,
-        icon: ArrowUpRight,
+        icon: "trendUp" as const,
       };
     }
     if (r.includes("UNDER")) {
       return {
         bg: "bg-rose-50 border border-rose-200 text-rose-800",
         text: `UNDER (${strength})`,
-        icon: ArrowDownRight,
+        icon: "trendDown" as const,
       };
     }
     return {
       bg: "bg-slate-100 border border-slate-200 text-slate-600",
       text: "PASS (NEUTRAL)",
-      icon: ShieldCheck,
+      icon: "verified" as const,
     };
   };
 
   const rec = getRecBadge(prop.recommendation);
-  const RecIcon = rec.icon;
-
+  
   return (
     <article
       aria-label={`${prop.player_name} ${prop.stat_type} ${prop.line}`}
@@ -157,7 +151,7 @@ export function PropCard({ prop, className = "" }: PropCardProps) {
           <div
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black tracking-wide shrink-0 shadow-2xs ${rec.bg}`}
           >
-            <RecIcon className="h-3 w-3" />
+            <Icon name={rec.icon} className="h-3 w-3" />
             <span>{rec.text}</span>
           </div>
         </div>
@@ -342,7 +336,7 @@ export function PropCard({ prop, className = "" }: PropCardProps) {
           <div className="rounded-2xl bg-orange-50/50 border border-orange-100/80 p-3 space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-black text-orange-800 inline-flex items-center gap-1.5">
-                <Sparkles className="h-3 w-3 text-orange-600" />
+                <Icon name="sparkle" className="h-3 w-3 text-orange-600" />
                 <span>Gemini AI Context</span>
               </span>
               <span

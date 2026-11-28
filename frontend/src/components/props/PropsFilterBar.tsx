@@ -2,16 +2,7 @@
 
 import React, { useState } from "react";
 import { usePreferences } from "@/context/PreferencesContext";
-import {
-  Search,
-  SlidersHorizontal,
-  Flame,
-  LayoutGrid,
-  List,
-  X,
-  ChevronDown,
-  ChevronUp,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 export type StatCategory = "ALL" | "POINTS" | "REBOUNDS" | "ASSISTS" | "PRA";
 export type SortOption = "EV_DESC" | "EDGE_DESC" | "LINE_DESC";
@@ -113,7 +104,7 @@ export function PropsFilterBar({
             aria-label={isEs ? "Alternar panel de filtros y búsqueda" : "Toggle filters and search panel"}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 cursor-pointer"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-slate-500" />
+            <Icon name="filters" className="h-3.5 w-3.5 text-slate-500" />
             <span>{isEs ? "Filtros" : "Filters"}</span>
             {activeFiltersCount > 0 && (
               <span className="flex h-4 w-4 items-center justify-center rounded-full bg-orange-600 text-[10px] font-black text-white">
@@ -121,9 +112,9 @@ export function PropsFilterBar({
               </span>
             )}
             {isMobileExpanded ? (
-              <ChevronUp className="h-3.5 w-3.5 text-slate-400" />
+              <Icon name="chevronUp" className="h-3.5 w-3.5 text-slate-400" />
             ) : (
-              <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+              <Icon name="chevronDown" className="h-3.5 w-3.5 text-slate-400" />
             )}
           </button>
         </div>
@@ -139,7 +130,7 @@ export function PropsFilterBar({
             />
             <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500"></div>
             <span className="ml-2.5 text-xs font-bold text-slate-800 flex items-center gap-1.5">
-              <Flame className="h-3.5 w-3.5 text-emerald-600" />
+              <Icon name="hot" className="h-3.5 w-3.5 text-emerald-600" />
               <span>{isEs ? "Solo EV del modelo > 0" : "Only model EV > 0"}</span>
             </span>
           </label>
@@ -164,7 +155,7 @@ export function PropsFilterBar({
               />
               <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
               <span className="ml-2 text-xs font-bold text-slate-800 flex items-center gap-1">
-                <Flame className="h-3.5 w-3.5 text-emerald-600" />
+                <Icon name="hot" className="h-3.5 w-3.5 text-emerald-600" />
                 <span>{isEs ? "Solo EV del modelo > 0" : "Only model EV > 0"}</span>
               </span>
             </label>
@@ -176,7 +167,7 @@ export function PropsFilterBar({
 
           {/* Search Bar */}
           <div className="relative w-full sm:w-72 lg:w-80">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Icon name="search" className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <input
               type="search"
               value={searchQuery}
@@ -196,7 +187,7 @@ export function PropsFilterBar({
                 aria-label={isEs ? "Limpiar búsqueda" : "Clear search"}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-slate-400 hover:text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer"
               >
-                <X className="h-3.5 w-3.5" />
+                <Icon name="close" className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
@@ -204,7 +195,7 @@ export function PropsFilterBar({
           {/* Sort Selector & View Mode Switcher */}
           <div className="flex items-center justify-between sm:justify-end gap-3 flex-wrap">
             <div className="flex items-center gap-2">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+              <Icon name="filters" className="h-3.5 w-3.5 text-slate-400 shrink-0" />
               <label htmlFor="props-sort-select" className="text-xs font-semibold text-slate-500 shrink-0">
                 {isEs ? "Ordenar:" : "Sort:"}
               </label>
@@ -244,7 +235,7 @@ export function PropsFilterBar({
                     : "text-slate-400 hover:text-slate-700"
                 }`}
               >
-                <LayoutGrid className="h-4 w-4" />
+                <Icon name="viewGrid" className="h-4 w-4" />
               </button>
               <button
                 type="button"
@@ -257,7 +248,7 @@ export function PropsFilterBar({
                     : "text-slate-400 hover:text-slate-700"
                 }`}
               >
-                <List className="h-4 w-4" />
+                <Icon name="viewList" className="h-4 w-4" />
               </button>
             </div>
           </div>

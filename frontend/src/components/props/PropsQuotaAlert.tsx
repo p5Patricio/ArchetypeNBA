@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ShieldAlert, RefreshCw, Calendar, Sparkles } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { usePreferences } from "@/context/PreferencesContext";
 
 interface PropsQuotaAlertProps {
@@ -29,7 +29,7 @@ export function PropsQuotaAlert({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
           <div className="rounded-2xl bg-amber-100 p-3 text-amber-700 shrink-0">
-            <ShieldAlert className="h-6 w-6 text-amber-600" />
+            <Icon name="risk" className="h-6 w-6 text-amber-600" />
           </div>
 
           <div className="space-y-1.5">
@@ -55,7 +55,7 @@ export function PropsQuotaAlert({
 
             <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-amber-700 font-semibold">
               <span className="inline-flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5 text-amber-600" />
+                <Icon name="date" className="h-3.5 w-3.5 text-amber-600" />
                 <span>
                   {isEs
                     ? "Reinicio de cuota: 1º del próximo mes"
@@ -64,7 +64,7 @@ export function PropsQuotaAlert({
               </span>
               <span>•</span>
               <span className="inline-flex items-center gap-1">
-                <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+                <Icon name="sparkle" className="h-3.5 w-3.5 text-amber-600" />
                 <span>
                   {isEs
                     ? "Los datos en caché siguen disponibles para análisis"
@@ -83,7 +83,7 @@ export function PropsQuotaAlert({
               onClick={onRetry}
               className="rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-bold text-amber-900 shadow-2xs hover:bg-amber-100/60 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer inline-flex items-center gap-1.5"
             >
-              <RefreshCw className="h-3.5 w-3.5" />
+              <Icon name="refresh" className="h-3.5 w-3.5" />
               <span>{isEs ? "Reintentar" : "Retry"}</span>
             </button>
           )}

@@ -4,16 +4,7 @@ import React from "react";
 import { type PaperBetItem } from "@/lib/api";
 import { TeamLogo } from "@/components/TeamLogo";
 import { usePreferences } from "@/context/PreferencesContext";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Filter,
-  RefreshCw,
-  AlertCircle,
-  Inbox,
-  Calendar,
-  Building2,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 interface BetsTableProps {
   bets: PaperBetItem[];
@@ -136,7 +127,7 @@ export function BetsTable({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-6 mb-6">
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-0.5 text-[11px] font-black text-orange-800 mb-2">
-            <Building2 className="h-3 w-3 text-orange-600" />
+            <Icon name="sportsbook" className="h-3 w-3 text-orange-600" />
             <span>{isEs ? "REGISTRO DE APUESTAS" : "BETS LEDGER"}</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
@@ -153,7 +144,7 @@ export function BetsTable({
         <div className="flex flex-wrap items-center gap-3">
           {/* Strategy Select */}
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-1.5 text-xs">
-            <Filter className="h-3.5 w-3.5 text-slate-400" />
+            <Icon name="filters" className="h-3.5 w-3.5 text-slate-400" />
             <label htmlFor="strategy-filter" className="text-slate-500 font-medium">
               {isEs ? "Estrategia:" : "Strategy:"}
             </label>
@@ -202,7 +193,7 @@ export function BetsTable({
       {/* Error State */}
       {error && (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center my-6">
-          <AlertCircle className="mx-auto h-8 w-8 text-rose-500 mb-2" />
+          <Icon name="statusError" className="mx-auto h-8 w-8 text-rose-500 mb-2" />
           <p className="text-sm font-bold text-rose-900 mb-1">{error}</p>
           <p className="text-xs text-rose-700 mb-4">
             {isEs
@@ -213,7 +204,7 @@ export function BetsTable({
             onClick={onRetry}
             className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-rose-700 transition"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
+            <Icon name="refresh" className="h-3.5 w-3.5" />
             <span>{isEs ? "Reintentar" : "Retry"}</span>
           </button>
         </div>
@@ -231,7 +222,7 @@ export function BetsTable({
       {/* Empty State */}
       {!loading && !error && bets.length === 0 && (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/50 p-12 text-center my-6">
-          <Inbox className="mx-auto h-10 w-10 text-slate-400 mb-3" />
+          <Icon name="empty" className="mx-auto h-10 w-10 text-slate-400 mb-3" />
           <h3 className="text-sm font-bold text-slate-700">
             {isEs ? "No se encontraron apuestas" : "No bets found"}
           </h3>
@@ -262,7 +253,7 @@ export function BetsTable({
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-mono text-[11px] text-slate-500 flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                      <Icon name="date" className="h-3.5 w-3.5 text-slate-400" />
                       {new Date(bet.game.commence_time).toLocaleDateString(
                         isEs ? "es-MX" : "en-US",
                         { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }
@@ -534,7 +525,7 @@ export function BetsTable({
                 aria-label={isEs ? "Página anterior" : "Previous page"}
                 className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition focus-visible:ring-2 focus-visible:ring-orange-500 outline-none"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <Icon name="chevronLeft" className="h-4 w-4" />
                 <span>{isEs ? "Anterior" : "Previous"}</span>
               </button>
 
@@ -546,7 +537,7 @@ export function BetsTable({
                 className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition focus-visible:ring-2 focus-visible:ring-orange-500 outline-none"
               >
                 <span>{isEs ? "Siguiente" : "Next"}</span>
-                <ChevronRight className="h-4 w-4" />
+                <Icon name="chevronRight" className="h-4 w-4" />
               </button>
             </div>
           </div>

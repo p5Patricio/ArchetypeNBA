@@ -4,6 +4,7 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { usePreferences } from "@/context/PreferencesContext";
 import { APP_MODES, MODE_THEME, homeForMode, type AppMode } from "@/lib/modes";
+import { Icon } from "@/components/icons/registry";
 
 interface ModeToggleProps {
   className?: string;
@@ -37,8 +38,7 @@ export function ModeToggle({ className = "", fullWidth = false, onSwitched }: Mo
     >
       {APP_MODES.map((m) => {
         const theme = MODE_THEME[m];
-        const Icon = theme.icon;
-        const active = mode === m;
+            const active = mode === m;
         return (
           <button
             key={m}
@@ -50,7 +50,7 @@ export function ModeToggle({ className = "", fullWidth = false, onSwitched }: Mo
               fullWidth ? "flex-1" : ""
             } ${active ? theme.activeSegment : "text-slate-500 hover:text-slate-900"}`}
           >
-            <Icon className="h-3.5 w-3.5 shrink-0" />
+            <Icon name={theme.icon} className="h-3.5 w-3.5 shrink-0" />
             <span className="whitespace-nowrap">{theme.shortLabel[language]}</span>
           </button>
         );

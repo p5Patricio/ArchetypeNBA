@@ -3,7 +3,7 @@
 import React from "react";
 import { type GainResponse } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
-import { CheckCircle2, AlertTriangle, XCircle, Info } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 interface GainVisualizerProps {
   gain?: GainResponse | null;
@@ -88,10 +88,10 @@ export function GainVisualizer({
 
         {/* Visual Badge */}
         <div className={`px-2.5 py-1 rounded-full border text-[11px] font-bold flex items-center gap-1.5 ${statusColor}`}>
-          {strictlyPositive && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />}
-          {crossesZero && <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0" />}
-          {strictlyNegative && <XCircle className="h-3.5 w-3.5 text-rose-600 shrink-0" />}
-          {!hasCI && <Info className="h-3.5 w-3.5 text-slate-500 shrink-0" />}
+          {strictlyPositive && <Icon name="statusOk" className="h-3.5 w-3.5 text-emerald-600 shrink-0" />}
+          {crossesZero && <Icon name="statusWarn" className="h-3.5 w-3.5 text-amber-600 shrink-0" />}
+          {strictlyNegative && <Icon name="statusNegative" className="h-3.5 w-3.5 text-rose-600 shrink-0" />}
+          {!hasCI && <Icon name="info" className="h-3.5 w-3.5 text-slate-500 shrink-0" />}
           <span>
             {strictlyPositive
               ? isEs

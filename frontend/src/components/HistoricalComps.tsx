@@ -5,7 +5,7 @@ import Link from "next/link";
 import { type HistoricalMatchItem } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
 import { PlayerAvatar } from "./PlayerAvatar";
-import { Sparkles, Crown, ArrowUpRight } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 interface HistoricalCompsProps {
   matches: HistoricalMatchItem[];
@@ -30,7 +30,7 @@ export function HistoricalComps({
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-600">
-              <Sparkles className="h-4 w-4" />
+              <Icon name="sparkle" className="h-4 w-4" />
             </span>
             <h3 className="text-base font-extrabold tracking-tight text-slate-900">
               {language === "es"
@@ -76,7 +76,7 @@ export function HistoricalComps({
                       </span>
                       {item.is_hall_of_fame && (
                         <span className="flex items-center gap-0.5 rounded-full border border-amber-300 bg-amber-50 px-1.5 py-0.2 text-[9px] font-bold text-amber-800">
-                          <Crown className="h-2.5 w-2.5 text-amber-600" />
+                          <Icon name="champion" className="h-2.5 w-2.5 text-amber-600" />
                           HOF
                         </span>
                       )}
@@ -122,7 +122,7 @@ export function HistoricalComps({
 
               <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 group-hover:text-orange-600 transition pt-1">
                 <span>{language === "es" ? "Ver Perfil Histórico" : "View Historical Profile"}</span>
-                <ArrowUpRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                <Icon name="arrowRight" className="h-3.5 w-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </div>
             </Link>
           );

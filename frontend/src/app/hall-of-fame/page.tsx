@@ -2,19 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  Award,
-  Crown,
-  Search,
-  Sparkles,
-  Shield,
-  Medal,
-  GraduationCap,
-  Globe,
-  Flame,
-  ArrowUpRight,
-  TrendingUp,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { Navbar } from "@/components/Navbar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
@@ -74,7 +62,7 @@ export default function HallOfFamePage() {
             
             {/* Crown Tag */}
             <div className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-4 py-1 text-xs font-black text-amber-800 shadow-2xs">
-              <Crown className="h-3.5 w-3.5 text-amber-600" />
+              <Icon name="champion" className="h-3.5 w-3.5 text-amber-600" />
               <span>NAISMITH MEMORIAL BASKETBALL HALL OF FAME</span>
             </div>
 
@@ -90,7 +78,7 @@ export default function HallOfFamePage() {
             {/* Search Bar */}
             <div className="w-full max-w-xl pt-2">
               <div className="relative flex items-center rounded-2xl border-2 border-slate-200 bg-white p-1.5 shadow-sm transition focus-within:border-amber-500 focus-within:ring-4 focus-within:ring-amber-500/10">
-                <Search className="ml-3 h-5 w-5 text-amber-500 shrink-0" />
+                <Icon name="search" className="ml-3 h-5 w-5 text-amber-500 shrink-0" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -267,7 +255,7 @@ export default function HallOfFamePage() {
                       {player.olympic_medals.length > 0 && (
                         <div className="flex items-start gap-2">
                           <span className="font-bold text-slate-600 shrink-0 flex items-center gap-1">
-                            <Medal className="h-3.5 w-3.5 text-amber-500" />
+                            <Icon name="achievement" className="h-3.5 w-3.5 text-amber-500" />
                             {t("hof_olympics_title")}
                           </span>
                           <span className="font-semibold text-slate-800">
@@ -279,7 +267,7 @@ export default function HallOfFamePage() {
                       {player.fiba_accolades.length > 0 && (
                         <div className="flex items-start gap-2">
                           <span className="font-bold text-slate-600 shrink-0 flex items-center gap-1">
-                            <Globe className="h-3.5 w-3.5 text-sky-500" />
+                            <Icon name="international" className="h-3.5 w-3.5 text-sky-500" />
                             FIBA:
                           </span>
                           <span className="font-semibold text-slate-800">
@@ -291,7 +279,7 @@ export default function HallOfFamePage() {
                       {player.ncaa_accolades.length > 0 && (
                         <div className="flex items-start gap-2">
                           <span className="font-bold text-slate-600 shrink-0 flex items-center gap-1">
-                            <GraduationCap className="h-3.5 w-3.5 text-indigo-500" />
+                            <Icon name="draft" className="h-3.5 w-3.5 text-indigo-500" />
                             {t("hof_ncaa_title")}
                           </span>
                           <span className="font-semibold text-slate-800">
@@ -335,7 +323,7 @@ export default function HallOfFamePage() {
                       className="group flex items-center justify-between text-xs font-bold text-slate-700 hover:text-orange-600 transition"
                     >
                       <span>{language === "es" ? "Ver Scouting Lab & Radar 7D" : "Inspect Scouting Lab & 7D Radar"}</span>
-                      <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      <Icon name="arrowRight" className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                     </Link>
                   </div>
 

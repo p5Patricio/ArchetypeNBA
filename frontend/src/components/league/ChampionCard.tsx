@@ -3,7 +3,7 @@
 import React from "react";
 import { type ChampionResponse } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
-import { Crown, CheckCircle2, Shield } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 interface ChampionCardProps {
   champion?: ChampionResponse | null;
@@ -40,7 +40,7 @@ export function ChampionCard({ champion, loading }: ChampionCardProps) {
   if (!champion) {
     return (
       <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center">
-        <Crown className="mx-auto h-8 w-8 text-slate-400 mb-2" />
+        <Icon name="champion" className="mx-auto h-8 w-8 text-slate-400 mb-2" />
         <p className="text-sm font-semibold text-slate-700">
           {isEs ? "No hay un modelo campeón registrado" : "No active champion model found"}
         </p>
@@ -57,7 +57,7 @@ export function ChampionCard({ champion, loading }: ChampionCardProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-100/80 pb-6 mb-6">
         <div className="flex items-center gap-3.5">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/20 shrink-0">
-            <Crown className="h-6 w-6" />
+            <Icon name="champion" className="h-6 w-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -65,7 +65,7 @@ export function ChampionCard({ champion, loading }: ChampionCardProps) {
                 {isEs ? "MODELO CAMPEÓN ACTIVO" : "ACTIVE CHAMPION MODEL"}
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-black border border-emerald-200">
-                <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                <Icon name="statusOk" className="h-3 w-3 text-emerald-600" />
                 <span>{isEs ? "En Producción" : "In Production"}</span>
               </span>
             </div>
@@ -137,7 +137,7 @@ export function ChampionCard({ champion, loading }: ChampionCardProps) {
       {/* Champion Specifications Footer */}
       <div className="rounded-2xl bg-amber-50/80 border border-amber-200/60 p-4 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Shield className="h-4 w-4 text-amber-700 shrink-0" />
+          <Icon name="verified" className="h-4 w-4 text-amber-700 shrink-0" />
           <span className="font-semibold">
             {isEs
               ? "Especificación: FiveThirtyEight Elo (K=20, Ventaja Local 60 pts, Carryover 0.75 a 1505, MOV exp 0.8, σ=14.14)."

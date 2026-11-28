@@ -3,30 +3,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Swords,
-  Trophy,
-  Sparkles,
-  Award,
-  Crown,
-  Flame,
-  Shield,
-  Zap,
-  Target,
-  ArrowRightLeft,
-  Search,
-  Check,
-  ChevronDown,
-  Info,
-  Medal,
-  Star,
-  Activity,
-  Dumbbell,
-  Eye,
-  Sliders,
-  CheckCircle2,
-  TrendingUp,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { Navbar } from "@/components/Navbar";
 import { CommandPalette } from "@/components/CommandPalette";
 import {
@@ -239,7 +216,7 @@ export default function VersusPage() {
             <div className="flex flex-col items-center text-center space-y-4">
               {/* Crown/Swords Pill Badge */}
               <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-4 py-1 text-xs font-black text-orange-800 shadow-2xs">
-                <Swords className="h-3.5 w-3.5 text-orange-600" />
+                <Icon name="versus" className="h-3.5 w-3.5 text-orange-600" />
                 <span>{isEs ? "COLISEO 1 VS 1 • SIMULADOR MACHINE LEARNING" : "1 VS 1 COLOSSEUM • MACHINE LEARNING SIMULATOR"}</span>
               </div>
 
@@ -257,7 +234,7 @@ export default function VersusPage() {
               {/* Quick Preset Matches */}
               <div className="pt-3 w-full max-w-4xl">
                 <div className="flex items-center justify-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-slate-500 mb-2.5">
-                  <Flame className="h-3.5 w-3.5 text-orange-500" />
+                  <Icon name="hot" className="h-3.5 w-3.5 text-orange-500" />
                   <span>{isEs ? "Duelos Legendarios Rápidos:" : "Legendary Matchup Presets:"}</span>
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-2">
@@ -292,7 +269,7 @@ export default function VersusPage() {
                 </span>
                 {matchup?.player1.is_best_season && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-black text-amber-800 shadow-2xs">
-                    <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
+                    <Icon name="star" className="h-3 w-3 fill-amber-500 text-amber-500" />
                     {isEs ? "Mejor Temporada" : "Peak Season"}
                   </span>
                 )}
@@ -305,10 +282,10 @@ export default function VersusPage() {
                   className="flex items-center justify-between cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm font-extrabold text-slate-900 hover:border-orange-400 hover:bg-white transition shadow-2xs"
                 >
                   <div className="flex items-center gap-2 truncate">
-                    <Search className="h-4 w-4 text-slate-400 shrink-0" />
+                    <Icon name="search" className="h-4 w-4 text-slate-400 shrink-0" />
                     <span className="truncate">{selectedP1Obj?.player_name || (isEs ? "Seleccionar jugador..." : "Select player...")}</span>
                   </div>
-                  <ChevronDown className="h-4 w-4 text-slate-400 shrink-0" />
+                  <Icon name="chevronDown" className="h-4 w-4 text-slate-400 shrink-0" />
                 </div>
 
                 {p1DropdownOpen && (
@@ -382,7 +359,7 @@ export default function VersusPage() {
                 className="group flex h-12 w-12 items-center justify-center rounded-full border-2 border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-orange-500 hover:bg-orange-50 hover:text-orange-600 hover:scale-105 active:scale-95"
                 title={isEs ? "Invertir posiciones" : "Swap positions"}
               >
-                <ArrowRightLeft className="h-5 w-5 transition-transform group-hover:rotate-180 duration-300" />
+                <Icon name="swap" className="h-5 w-5 transition-transform group-hover:rotate-180 duration-300" />
               </button>
               <span className="text-[10px] font-mono font-bold text-slate-400 uppercase mt-1">
                 {isEs ? "Invertir" : "Swap"}
@@ -398,7 +375,7 @@ export default function VersusPage() {
                 </span>
                 {matchup?.player2.is_best_season && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-black text-amber-800 shadow-2xs">
-                    <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
+                    <Icon name="star" className="h-3 w-3 fill-amber-500 text-amber-500" />
                     {isEs ? "Mejor Temporada" : "Peak Season"}
                   </span>
                 )}
@@ -411,10 +388,10 @@ export default function VersusPage() {
                   className="flex items-center justify-between cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm font-extrabold text-slate-900 hover:border-sky-400 hover:bg-white transition shadow-2xs"
                 >
                   <div className="flex items-center gap-2 truncate">
-                    <Search className="h-4 w-4 text-slate-400 shrink-0" />
+                    <Icon name="search" className="h-4 w-4 text-slate-400 shrink-0" />
                     <span className="truncate">{selectedP2Obj?.player_name || (isEs ? "Seleccionar jugador..." : "Select player...")}</span>
                   </div>
-                  <ChevronDown className="h-4 w-4 text-slate-400 shrink-0" />
+                  <Icon name="chevronDown" className="h-4 w-4 text-slate-400 shrink-0" />
                 </div>
 
                 {p2DropdownOpen && (
@@ -487,7 +464,7 @@ export default function VersusPage() {
           {/* ========================================================================= */}
           {loadingMatchup ? (
             <div className="flex flex-col items-center justify-center py-20 rounded-3xl border border-slate-200 bg-white shadow-xs">
-              <Swords className="h-10 w-10 text-orange-500 animate-spin mb-4" />
+              <Icon name="versus" className="h-10 w-10 text-orange-500 animate-spin mb-4" />
               <p className="text-sm font-mono font-bold text-slate-600">
                 {isEs ? "Simulando duelo táctico y calculando métricas 1v1..." : "Simulating 1v1 matchup and computing tactical dimensions..."}
               </p>
@@ -566,7 +543,7 @@ export default function VersusPage() {
                   <div className="w-full space-y-4">
                     {/* Swords Icon */}
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 border border-orange-200 text-orange-600 shadow-2xs">
-                      <Swords className="h-6 w-6" />
+                      <Icon name="versus" className="h-6 w-6" />
                     </div>
 
                     <div>
@@ -616,7 +593,7 @@ export default function VersusPage() {
                         {isEs ? "Ganador Proyectado" : "Projected Winner"}
                       </span>
                       <div className="inline-flex items-center gap-1.5 text-xs font-black text-amber-900 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl shadow-2xs">
-                        <Crown className="h-3.5 w-3.5 text-amber-600" />
+                        <Icon name="champion" className="h-3.5 w-3.5 text-amber-600" />
                         <span className="truncate max-w-[125px]">{matchup.simulation.predicted_winner_name}</span>
                       </div>
                       <div className="text-[11px] font-mono text-slate-500 mt-2">
@@ -700,7 +677,7 @@ export default function VersusPage() {
                       : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
-                  <Activity className="h-4 w-4" />
+                  <Icon name="metric" className="h-4 w-4" />
                   {isEs ? "7 Dimensiones Tácticas 1v1" : "7 Tactical 1v1 Dimensions"}
                 </button>
 
@@ -712,7 +689,7 @@ export default function VersusPage() {
                       : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
-                  <Target className="h-4 w-4" />
+                  <Icon name="goal" className="h-4 w-4" />
                   {isEs ? "Comparativa Estadística Completa" : "Complete Stats Face-Off"}
                 </button>
 
@@ -724,7 +701,7 @@ export default function VersusPage() {
                       : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
-                  <Trophy className="h-4 w-4" />
+                  <Icon name="honors" className="h-4 w-4" />
                   {isEs ? "Vitrina de Títulos & Palmarés" : "Trophy Cabinet & Honors"}
                 </button>
 
@@ -736,7 +713,7 @@ export default function VersusPage() {
                       : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
-                  <Zap className="h-4 w-4" />
+                  <Icon name="energy" className="h-4 w-4" />
                   {isEs ? "Informe de Scouting & Claves" : "Scouting Report & Keys"}
                 </button>
               </div>
@@ -749,7 +726,7 @@ export default function VersusPage() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
                     <div>
                       <h3 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
-                        <Activity className="h-5 w-5 text-orange-600" />
+                        <Icon name="metric" className="h-5 w-5 text-orange-600" />
                         {isEs ? "Evaluación Multidimensional de Duelo 1 vs 1" : "Multi-Dimensional 1v1 Duel Evaluation"}
                       </h3>
                       <p className="text-xs text-slate-500 mt-0.5">
@@ -824,7 +801,7 @@ export default function VersusPage() {
                 <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs">
                   <div className="mb-6 border-b border-slate-100 pb-4">
                     <h3 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
-                      <Target className="h-5 w-5 text-orange-600" />
+                      <Icon name="goal" className="h-5 w-5 text-orange-600" />
                       {isEs ? "Comparativa Estadística Cara a Cara" : "Head-to-Head Statistics Comparison"}
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5">
@@ -866,7 +843,7 @@ export default function VersusPage() {
                                       : "text-slate-600"
                                   }`}
                                 >
-                                  {p1Leader && <Check className="h-3.5 w-3.5 text-emerald-600" />}
+                                  {p1Leader && <Icon name="check" className="h-3.5 w-3.5 text-emerald-600" />}
                                   {formatVal(stat.p1_value, stat.format_type)}
                                 </span>
                               </td>
@@ -886,7 +863,7 @@ export default function VersusPage() {
                                   }`}
                                 >
                                   {formatVal(stat.p2_value, stat.format_type)}
-                                  {p2Leader && <Check className="h-3.5 w-3.5 text-emerald-600" />}
+                                  {p2Leader && <Icon name="check" className="h-3.5 w-3.5 text-emerald-600" />}
                                 </span>
                               </td>
                             </tr>
@@ -905,7 +882,7 @@ export default function VersusPage() {
                 <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs space-y-6">
                   <div className="border-b border-slate-100 pb-4">
                     <h3 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
-                      <Trophy className="h-5 w-5 text-amber-600" />
+                      <Icon name="honors" className="h-5 w-5 text-amber-600" />
                       {isEs ? "Vitrina de Títulos, Anillos & Galardones Históricos" : "Career Championship Rings & Major Accolades"}
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5">
@@ -927,7 +904,7 @@ export default function VersusPage() {
                         >
                           <div className="flex items-center gap-3">
                             <div className="h-10 w-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center shadow-2xs">
-                              <Crown className="h-5 w-5 text-amber-600" />
+                              <Icon name="champion" className="h-5 w-5 text-amber-600" />
                             </div>
                             <div>
                               <span className="text-xs font-black text-slate-900 block">
@@ -978,7 +955,7 @@ export default function VersusPage() {
                 <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs space-y-6">
                   <div>
                     <h3 className="text-xl font-extrabold text-slate-900 flex items-center gap-2 mb-3">
-                      <Zap className="h-5 w-5 text-orange-600" />
+                      <Icon name="energy" className="h-5 w-5 text-orange-600" />
                       {isEs ? "Diagnóstico & Claves del Simulador" : "Tactical Simulator Scouting Diagnosis"}
                     </h3>
                     <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-5 text-sm sm:text-base text-slate-800 leading-relaxed font-medium shadow-2xs">
@@ -990,13 +967,13 @@ export default function VersusPage() {
                     {/* P1 Advantages */}
                     <div className="rounded-2xl border border-orange-200 bg-orange-50/40 p-5 shadow-2xs">
                       <h4 className="text-xs font-mono font-black text-orange-800 uppercase tracking-wider mb-3 flex items-center gap-2">
-                        <Flame className="h-4 w-4 text-orange-600" />
+                        <Icon name="hot" className="h-4 w-4 text-orange-600" />
                         {isEs ? `Ventajas Clave: ${matchup.player1.player_name}` : `Key Advantages: ${matchup.player1.player_name}`}
                       </h4>
                       <ul className="space-y-2 text-xs font-semibold text-slate-700">
                         {matchup.simulation.key_advantages_p1.map((adv, idx) => (
                           <li key={idx} className="flex items-start gap-2">
-                            <CheckCircle2 className="h-4 w-4 text-orange-600 shrink-0 mt-0.5" />
+                            <Icon name="statusOk" className="h-4 w-4 text-orange-600 shrink-0 mt-0.5" />
                             <span>{adv}</span>
                           </li>
                         ))}
@@ -1006,13 +983,13 @@ export default function VersusPage() {
                     {/* P2 Advantages */}
                     <div className="rounded-2xl border border-sky-200 bg-sky-50/40 p-5 shadow-2xs">
                       <h4 className="text-xs font-mono font-black text-sky-800 uppercase tracking-wider mb-3 flex items-center gap-2">
-                        <Flame className="h-4 w-4 text-sky-600" />
+                        <Icon name="hot" className="h-4 w-4 text-sky-600" />
                         {isEs ? `Ventajas Clave: ${matchup.player2.player_name}` : `Key Advantages: ${matchup.player2.player_name}`}
                       </h4>
                       <ul className="space-y-2 text-xs font-semibold text-slate-700">
                         {matchup.simulation.key_advantages_p2.map((adv, idx) => (
                           <li key={idx} className="flex items-start gap-2">
-                            <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0 mt-0.5" />
+                            <Icon name="statusOk" className="h-4 w-4 text-sky-600 shrink-0 mt-0.5" />
                             <span>{adv}</span>
                           </li>
                         ))}

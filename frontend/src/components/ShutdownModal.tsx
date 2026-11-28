@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Power, CheckCircle2, AlertTriangle, RefreshCw, X } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { shutdownServices } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
 
@@ -79,7 +79,7 @@ export function ShutdownModal({ isOpen, onClose }: ShutdownModalProps) {
             className="absolute top-5 right-5 rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
             aria-label="Cerrar modal"
           >
-            <X className="h-5 w-5" />
+            <Icon name="close" className="h-5 w-5" />
           </button>
         )}
 
@@ -88,7 +88,7 @@ export function ShutdownModal({ isOpen, onClose }: ShutdownModalProps) {
           <div className="space-y-6">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 shadow-inner">
-                <Power className="h-6 w-6" />
+                <Icon name="power" className="h-6 w-6" />
               </div>
               <div>
                 <h3 className="text-lg font-black text-slate-900">
@@ -102,7 +102,7 @@ export function ShutdownModal({ isOpen, onClose }: ShutdownModalProps) {
 
             <div className="rounded-2xl border border-rose-100 bg-rose-50/60 p-4 space-y-2 text-xs text-rose-900 leading-relaxed">
               <div className="flex items-center gap-2 font-bold text-rose-700">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" />
+                <Icon name="statusError" className="h-4 w-4 shrink-0 text-rose-600" />
                 <span>
                   {isEs ? "¿Cerrar los procesos en segundo plano?" : "Terminate background processes?"}
                 </span>
@@ -144,12 +144,12 @@ export function ShutdownModal({ isOpen, onClose }: ShutdownModalProps) {
               >
                 {loading ? (
                   <>
-                    <RefreshCw className="h-3.5 w-3.5 animate-spin text-white" />
+                    <Icon name="refresh" className="h-3.5 w-3.5 animate-spin text-white" />
                     <span>{isEs ? "Deteniendo servicios..." : "Stopping services..."}</span>
                   </>
                 ) : (
                   <>
-                    <Power className="h-3.5 w-3.5 text-white" />
+                    <Icon name="power" className="h-3.5 w-3.5 text-white" />
                     <span>{isEs ? "Sí, Detener Servicios" : "Yes, Stop Services"}</span>
                   </>
                 )}
@@ -160,7 +160,7 @@ export function ShutdownModal({ isOpen, onClose }: ShutdownModalProps) {
           /* Success / Stopped State */
           <div className="space-y-6 text-center py-2 animate-in zoom-in-95 duration-200">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 shadow-inner">
-              <CheckCircle2 className="h-9 w-9" />
+              <Icon name="statusOk" className="h-9 w-9" />
             </div>
 
             <div className="space-y-2">

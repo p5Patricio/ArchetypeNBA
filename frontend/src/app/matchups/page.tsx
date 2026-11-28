@@ -9,15 +9,7 @@ import {
   searchPlayerMatchups,
   PlayerMatchupAnalysisResponse,
 } from "@/lib/api";
-import {
-  ShieldAlert,
-  Search,
-  Sparkles,
-  Target,
-  Activity,
-  Info,
-  Flame,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 const SUGGESTED_PLAYERS = [
   { name: "Luka Dončić", id: 1629029 },
@@ -95,7 +87,7 @@ export default function MatchupsPage() {
             <div className="flex flex-col items-center text-center space-y-4">
               {/* Status Pill Badge */}
               <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1 text-xs font-semibold text-slate-700 shadow-xs">
-                <Flame className="w-3.5 h-3.5 text-orange-600" />
+                <Icon name="hot" className="w-3.5 h-3.5 text-orange-600" />
                 <span>Scouting de Defensas Directas • 1 vs 1</span>
               </div>
 
@@ -112,7 +104,7 @@ export default function MatchupsPage() {
               {/* Clean Live Search Input (ArchetypeNBA Signature) */}
               <form onSubmit={handleSearchSubmit} className="w-full max-w-xl pt-2">
                 <div className="relative flex items-center rounded-2xl border-2 border-slate-200 bg-slate-50/70 p-1.5 shadow-sm transition focus-within:border-orange-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-orange-500/10">
-                  <Search className="ml-3 h-5 w-5 text-orange-500 shrink-0" />
+                  <Icon name="search" className="ml-3 h-5 w-5 text-orange-500 shrink-0" />
                   <input
                     type="text"
                     value={searchQuery}
@@ -164,7 +156,7 @@ export default function MatchupsPage() {
             </div>
           ) : error ? (
             <div className="p-8 rounded-3xl bg-white border border-slate-200 text-center space-y-3 shadow-xs">
-              <ShieldAlert className="w-10 h-10 text-orange-500 mx-auto" />
+              <Icon name="matchups" className="w-10 h-10 text-orange-500 mx-auto" />
               <h3 className="text-base font-bold text-slate-900">
                 No se pudo obtener el análisis
               </h3>
@@ -189,14 +181,14 @@ export default function MatchupsPage() {
           {/* Clean Methodology Card */}
           <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-xs">
             <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 mb-4 flex items-center gap-2">
-              <Info className="w-4 h-4 text-orange-600" />
+              <Icon name="info" className="w-4 h-4 text-orange-600" />
               Metodología Analítica de Matchups 1v1
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-slate-600 leading-relaxed">
               <div className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200">
                 <h4 className="font-extrabold text-slate-900 text-sm mb-1.5 flex items-center gap-1.5">
-                  <Activity className="w-4 h-4 text-orange-500" />
+                  <Icon name="metric" className="w-4 h-4 text-orange-500" />
                   Ritmo: 75 Posesiones
                 </h4>
                 Neutraliza el ritmo de juego por equipo. Permite comparar defensas con volumen parejo, equivalente a la participación en un partido completo regular.
@@ -204,7 +196,7 @@ export default function MatchupsPage() {
 
               <div className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200">
                 <h4 className="font-extrabold text-slate-900 text-sm mb-1.5 flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-orange-500" />
+                  <Icon name="sparkle" className="w-4 h-4 text-orange-500" />
                   True Shooting % (TS%)
                 </h4>
                 Pondera el valor real del triple y de los tiros libres. Evidencia si el defensor realmente fuerza fallos o si simplemente concede pocos tiros.
@@ -215,7 +207,7 @@ export default function MatchupsPage() {
 
               <div className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200">
                 <h4 className="font-extrabold text-slate-900 text-sm mb-1.5 flex items-center gap-1.5">
-                  <Target className="w-4 h-4 text-orange-500" />
+                  <Icon name="goal" className="w-4 h-4 text-orange-500" />
                   Kryptonita vs. Switch
                 </h4>
                 Los diferenciales (<span className="font-mono font-bold">Δ</span>) contrastan frente al promedio del atacante. El sistema clasifica automáticamente quién lo frena y a quién ataca deliberadamente.

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { usePreferences } from "@/context/PreferencesContext";
-import { ChevronDown, ChevronUp, BookOpen, Lightbulb, Scale, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 export function HowToReadPanel() {
   const [isOpen, setIsOpen] = useState(false);
@@ -19,7 +19,7 @@ export function HowToReadPanel() {
       >
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-100 text-orange-600 shrink-0">
-            <BookOpen className="h-5 w-5" />
+            <Icon name="docs" className="h-5 w-5" />
           </div>
           <div>
             <h3 className="text-base sm:text-lg font-black text-slate-900">
@@ -35,7 +35,7 @@ export function HowToReadPanel() {
 
         <div className="flex items-center gap-2 text-xs font-bold text-slate-600 shrink-0">
           <span>{isOpen ? (isEs ? "Ocultar" : "Collapse") : isEs ? "Ver guía" : "Expand guide"}</span>
-          {isOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          {isOpen ? <Icon name="chevronUp" className="h-4 w-4" /> : <Icon name="chevronDown" className="h-4 w-4" />}
         </div>
       </button>
 
@@ -45,7 +45,7 @@ export function HowToReadPanel() {
             {/* Box 1: Ganancia de Log-Loss */}
             <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5">
               <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                <Icon name="statusOk" className="h-4 w-4 text-emerald-600 shrink-0" />
                 <span>{isEs ? "Ganancia de Log-Loss Positiva (> 0)" : "Positive Log-Loss Gain (> 0)"}</span>
               </div>
               <p className="text-xs leading-relaxed text-slate-600">
@@ -58,7 +58,7 @@ export function HowToReadPanel() {
             {/* Box 2: El Intervalo de Confianza debe superar 0 */}
             <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5">
               <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                <Scale className="h-4 w-4 text-orange-600 shrink-0" />
+                <Icon name="fairness" className="h-4 w-4 text-orange-600 shrink-0" />
                 <span>{isEs ? "El Intervalo del 95% no debe cruzar cero" : "95% CI Must Not Cross Zero"}</span>
               </div>
               <p className="text-xs leading-relaxed text-slate-600">
@@ -71,7 +71,7 @@ export function HowToReadPanel() {
             {/* Box 3: Por qué toma semanas */}
             <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5">
               <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                <Lightbulb className="h-4 w-4 text-amber-600 shrink-0" />
+                <Icon name="insight" className="h-4 w-4 text-amber-600 shrink-0" />
                 <span>{isEs ? "Por qué se requieren semanas (n ≥ 150)" : "Why It Takes Weeks (n ≥ 150)"}</span>
               </div>
               <p className="text-xs leading-relaxed text-slate-600">
@@ -84,7 +84,7 @@ export function HowToReadPanel() {
             {/* Box 4: Comparación vs Mercado Sharp */}
             <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5">
               <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                <ShieldAlert className="h-4 w-4 text-sky-600 shrink-0" />
+                <Icon name="risk" className="h-4 w-4 text-sky-600 shrink-0" />
                 <span>{isEs ? "Referencia con el Cierre Sharp" : "Benchmark vs Sharp Market"}</span>
               </div>
               <p className="text-xs leading-relaxed text-slate-600">

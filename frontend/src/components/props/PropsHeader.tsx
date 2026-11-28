@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { TrendingUp, Send, Zap, RefreshCw, AlertCircle } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { usePreferences } from "@/context/PreferencesContext";
 import { DataFreshnessChip } from "./DataFreshnessChip";
 
@@ -47,7 +47,7 @@ export function PropsHeader({
             <div className="flex flex-wrap items-center gap-2">
               {/* Quant Pill Badge */}
               <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3.5 py-1 text-xs font-black text-orange-800 shadow-2xs">
-                <TrendingUp className="h-3.5 w-3.5 text-orange-600" />
+                <Icon name="props" className="h-3.5 w-3.5 text-orange-600" />
                 <span>
                   {isEs
                     ? "MODELO EXPERIMENTAL • MONTE CARLO (SIN VALIDAR)"
@@ -83,7 +83,7 @@ export function PropsHeader({
 
             {/* Visible Paper Analysis Disclaimer */}
             <div className="inline-flex items-center gap-2 rounded-xl bg-slate-100/80 px-3 py-1.5 text-[11px] font-semibold text-slate-600 border border-slate-200">
-              <AlertCircle className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+              <Icon name="info" className="h-3.5 w-3.5 text-slate-400 shrink-0" />
               <span>
                 {isEs
                   ? "Análisis para simulación (paper trading) únicamente — no constituye asesoramiento financiero ni de apuestas."
@@ -102,7 +102,7 @@ export function PropsHeader({
                 onChange={(e) => onToggleSendTelegram(e.target.checked)}
                 className="rounded border-slate-300 text-sky-600 focus:ring-sky-500 h-4 w-4 cursor-pointer"
               />
-              <Send className="h-3.5 w-3.5 text-sky-500" />
+              <Icon name="telegram" className="h-3.5 w-3.5 text-sky-500" />
               <span>{isEs ? "Despachar a Telegram" : "Send to Telegram"}</span>
             </label>
 
@@ -114,9 +114,9 @@ export function PropsHeader({
               className="rounded-2xl bg-gradient-to-r from-orange-600 via-orange-500 to-amber-600 px-5 py-2.5 text-xs font-black text-white shadow-md hover:from-orange-500 hover:to-amber-500 hover:shadow-orange-500/20 active:scale-[0.98] transition-all inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
             >
               {isAnalyzing ? (
-                <RefreshCw className="h-4 w-4 animate-spin text-white" />
+                <Icon name="refresh" className="h-4 w-4 animate-spin text-white" />
               ) : (
-                <Zap className="h-4 w-4 text-amber-200 fill-amber-200" />
+                <Icon name="energy" className="h-4 w-4 text-amber-200 fill-amber-200" />
               )}
               <span>
                 {isAnalyzing

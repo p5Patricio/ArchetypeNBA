@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Clock, RefreshCw, AlertTriangle } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { usePreferences } from "@/context/PreferencesContext";
 
 interface DataFreshnessChipProps {
@@ -45,7 +45,7 @@ export function DataFreshnessChip({
             : `Stale data from ${date || "previous slate"}`
         }
       >
-        <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+        <Icon name="statusWarn" className="h-3.5 w-3.5 text-amber-600 shrink-0" />
         <span className="font-bold">
           {isEs ? "Desactualizado" : "Stale"}
           {date && (
@@ -63,7 +63,7 @@ export function DataFreshnessChip({
           aria-label={isEs ? "Actualizar datos ahora" : "Refresh data now"}
           className="ml-1 inline-flex items-center gap-1 rounded-xl bg-amber-600 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-amber-700 active:scale-95 disabled:opacity-50 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer"
         >
-          <RefreshCw
+          <Icon name="refresh"
             className={`h-3 w-3 ${isRefreshing ? "animate-spin" : ""}`}
           />
           <span>{isRefreshing ? (isEs ? "Cargando..." : "Refreshing...") : isEs ? "Actualizar" : "Refresh"}</span>
@@ -87,7 +87,7 @@ export function DataFreshnessChip({
         <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
       </span>
 
-      <Clock className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+      <Icon name="clock" className="h-3.5 w-3.5 text-slate-400 shrink-0" />
       <span className="font-medium text-slate-600">
         {isEs ? "Actualizado" : "Updated"}{" "}
         <span className="font-bold text-slate-900 tabular-nums">
@@ -103,7 +103,7 @@ export function DataFreshnessChip({
         aria-label={isEs ? "Actualizar líneas de props" : "Refresh prop lines"}
         className="ml-1 rounded-lg p-1 text-slate-400 hover:text-orange-600 hover:bg-orange-50 active:scale-95 disabled:opacity-50 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 cursor-pointer"
       >
-        <RefreshCw
+        <Icon name="refresh"
           className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin text-orange-600" : ""}`}
         />
       </button>

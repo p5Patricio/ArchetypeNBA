@@ -1,25 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
-import {
-  History,
-  Trophy,
-  Flame,
-  Shirt,
-  Swords,
-  Crown,
-  Scale,
-  Search,
-  Sparkles,
-  Calendar,
-  AlertTriangle,
-  ChevronRight,
-  Info,
-  X,
-  ExternalLink,
-  BookOpen,
-  Filter,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { Navbar } from "@/components/Navbar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { usePreferences } from "@/context/PreferencesContext";
@@ -103,18 +85,18 @@ export default function TimelinePage() {
   const renderCategoryIcon = (iconType: string, className: string = "h-4 w-4") => {
     switch (iconType) {
       case "flame":
-        return <Flame className={className} />;
+        return <Icon name="hot" className={className} />;
       case "shirt":
-        return <Shirt className={className} />;
+        return <Icon name="jersey" className={className} />;
       case "sword":
-        return <Swords className={className} />;
+        return <Icon name="versus" className={className} />;
       case "crown":
-        return <Crown className={className} />;
+        return <Icon name="champion" className={className} />;
       case "scale":
-        return <Scale className={className} />;
+        return <Icon name="fairness" className={className} />;
       case "trophy":
       default:
-        return <Trophy className={className} />;
+        return <Icon name="honors" className={className} />;
     }
   };
 
@@ -123,7 +105,7 @@ export default function TimelinePage() {
     if (event.severity === "suspension") {
       return (
         <span className="inline-flex items-center gap-1 rounded-md border border-rose-300 bg-rose-50 px-2 py-0.5 text-[11px] font-black text-rose-700 uppercase tracking-wider">
-          <AlertTriangle className="h-3 w-3" />
+          <Icon name="statusError" className="h-3 w-3" />
           {event.media_badge || (language === "es" ? "Suspensión Histórica" : "Historic Suspension")}
         </span>
       );
@@ -131,7 +113,7 @@ export default function TimelinePage() {
     if (event.severity === "fine") {
       return (
         <span className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-black text-amber-800 uppercase tracking-wider">
-          <Scale className="h-3 w-3" />
+          <Icon name="fairness" className="h-3 w-3" />
           {event.media_badge || (language === "es" ? "Multa Oficial" : "Official Fine")}
         </span>
       );
@@ -139,7 +121,7 @@ export default function TimelinePage() {
     if (event.severity === "controversy") {
       return (
         <span className="inline-flex items-center gap-1 rounded-md border border-orange-300 bg-orange-50 px-2 py-0.5 text-[11px] font-black text-orange-800 uppercase tracking-wider">
-          <Flame className="h-3 w-3" />
+          <Icon name="hot" className="h-3 w-3" />
           {event.media_badge || (language === "es" ? "Controversia" : "Controversy")}
         </span>
       );
@@ -147,14 +129,14 @@ export default function TimelinePage() {
     if (event.severity === "revolution") {
       return (
         <span className="inline-flex items-center gap-1 rounded-md border border-purple-300 bg-purple-50 px-2 py-0.5 text-[11px] font-black text-purple-800 uppercase tracking-wider">
-          <Sparkles className="h-3 w-3" />
+          <Icon name="sparkle" className="h-3 w-3" />
           {event.media_badge || (language === "es" ? "Revolución de Reglas" : "Rule Revolution")}
         </span>
       );
     }
     return (
       <span className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-black text-blue-700 uppercase tracking-wider">
-        <Trophy className="h-3 w-3" />
+        <Icon name="honors" className="h-3 w-3" />
         {event.media_badge || (language === "es" ? "Hito Histórico" : "Historic Feat")}
       </span>
     );
@@ -189,7 +171,7 @@ export default function TimelinePage() {
               
               {/* Top Historical Badge */}
               <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-4 py-1.5 text-xs font-black tracking-wide text-blue-800 shadow-2xs">
-                <History className="h-3.5 w-3.5 text-blue-600 animate-pulse" />
+                <Icon name="timeline" className="h-3.5 w-3.5 text-blue-600 animate-pulse" />
                 <span>1946 — 2026 • 80 AÑOS DE HISTORIA OFICIAL NBA</span>
               </div>
 
@@ -206,7 +188,7 @@ export default function TimelinePage() {
               {/* Search Bar */}
               <div className="w-full max-w-xl pt-2">
                 <div className="relative flex items-center rounded-2xl border-2 border-slate-200 bg-white p-1.5 shadow-sm transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
-                  <Search className="ml-3 h-5 w-5 text-blue-500 shrink-0" />
+                  <Icon name="search" className="ml-3 h-5 w-5 text-blue-500 shrink-0" />
                   <input
                     type="text"
                     value={searchQuery}
@@ -219,7 +201,7 @@ export default function TimelinePage() {
                       onClick={() => setSearchQuery("")}
                       className="mr-2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
                     >
-                      <X className="h-4 w-4" />
+                      <Icon name="close" className="h-4 w-4" />
                     </button>
                   )}
                 </div>
@@ -240,7 +222,7 @@ export default function TimelinePage() {
             {/* Category Tabs Pill Bar */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
               <span className="text-xs font-black uppercase text-slate-400 shrink-0 flex items-center gap-1 pl-1">
-                <Filter className="h-3 w-3" />
+                <Icon name="filters" className="h-3 w-3" />
                 {t("timeline_category_label")}:
               </span>
 
@@ -265,7 +247,7 @@ export default function TimelinePage() {
             {/* Eras Scrubber Bar */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none border-t border-slate-100 pt-2">
               <span className="text-xs font-black uppercase text-slate-400 shrink-0 flex items-center gap-1 pl-1">
-                <Calendar className="h-3 w-3" />
+                <Icon name="date" className="h-3 w-3" />
                 {t("timeline_era_label")}:
               </span>
 
@@ -319,7 +301,7 @@ export default function TimelinePage() {
 
           {!loading && !error && groupedEventsByEra.length === 0 && (
             <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-xs">
-              <History className="mx-auto h-12 w-12 text-slate-300 mb-3" />
+              <Icon name="timeline" className="mx-auto h-12 w-12 text-slate-300 mb-3" />
               <h3 className="text-base font-bold text-slate-800">No se encontraron sucesos históricos</h3>
               <p className="text-xs text-slate-500 mt-1">
                 Intentá ajustar los filtros de categoría o borrar el término de búsqueda.
@@ -454,7 +436,7 @@ export default function TimelinePage() {
                       {/* Modern Impact / Highlight Box */}
                       <div className="mt-4 rounded-xl border border-amber-200/80 bg-amber-50/50 p-3 text-xs">
                         <div className="flex items-center gap-1.5 font-bold text-amber-900 mb-1">
-                          <Info className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+                          <Icon name="info" className="h-3.5 w-3.5 text-amber-600 shrink-0" />
                           <span>{t("timeline_impact_label")}:</span>
                         </div>
                         <p className="text-slate-700 leading-snug">
@@ -484,9 +466,9 @@ export default function TimelinePage() {
                           onClick={() => setActiveModalEvent(evt)}
                           className="inline-flex items-center justify-center gap-1 rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-black text-slate-800 hover:bg-slate-200 hover:text-slate-900 transition shadow-2xs self-end sm:self-auto"
                         >
-                          <BookOpen className="h-3.5 w-3.5 text-blue-600" />
+                          <Icon name="docs" className="h-3.5 w-3.5 text-blue-600" />
                           <span>{t("timeline_view_details")}</span>
-                          <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                          <Icon name="chevronRight" className="h-3.5 w-3.5 text-slate-400" />
                         </button>
                       </div>
 
@@ -514,7 +496,7 @@ export default function TimelinePage() {
                 onClick={() => setActiveModalEvent(null)}
                 className="absolute right-5 top-5 rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"
               >
-                <X className="h-5 w-5" />
+                <Icon name="close" className="h-5 w-5" />
               </button>
 
               {/* Modal Header */}
@@ -585,7 +567,7 @@ export default function TimelinePage() {
                 {(activeModalEvent.trivia_es || activeModalEvent.trivia_en) && (
                   <div className="rounded-2xl border border-amber-300 bg-gradient-to-br from-amber-50 to-orange-50/40 p-4 shadow-2xs">
                     <div className="flex items-center gap-2 font-black text-amber-900 text-xs uppercase tracking-wider mb-1">
-                      <Sparkles className="h-4 w-4 text-amber-600" />
+                      <Icon name="sparkle" className="h-4 w-4 text-amber-600" />
                       <span>{t("timeline_trivia_label")}</span>
                     </div>
                     <p className="text-xs sm:text-sm text-slate-800 font-medium italic">
@@ -597,7 +579,7 @@ export default function TimelinePage() {
                 {/* Game Impact */}
                 <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-4">
                   <h4 className="font-black text-blue-950 text-xs uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                    <Scale className="h-4 w-4 text-blue-700" />
+                    <Icon name="fairness" className="h-4 w-4 text-blue-700" />
                     <span>{t("timeline_impact_label")}</span>
                   </h4>
                   <p className="text-xs sm:text-sm text-slate-700">

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { type PlayerShot } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
-import { Target, CheckCircle2, XCircle, Crosshair } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 interface ShotChartProps {
   shots: PlayerShot[];
@@ -55,7 +55,7 @@ export function ShotChart({
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-600">
-              <Target className="h-4 w-4" />
+              <Icon name="shotZones" className="h-4 w-4" />
             </span>
             <h3 className="text-base font-extrabold tracking-tight text-slate-900">
               {language === "es" ? "Mapa de Tiro Espacial (Shot Chart)" : "Spatial Shot Chart (Shot Quality)"}
@@ -88,7 +88,7 @@ export function ShotChart({
                 : "text-slate-500 hover:text-slate-900"
             }`}
           >
-            <CheckCircle2 className="h-3 w-3" />
+            <Icon name="statusOk" className="h-3 w-3" />
             {language === "es" ? "Anotados" : "Makes"} ({totalMakes})
           </button>
           <button
@@ -99,7 +99,7 @@ export function ShotChart({
                 : "text-slate-500 hover:text-slate-900"
             }`}
           >
-            <XCircle className="h-3 w-3" />
+            <Icon name="statusNegative" className="h-3 w-3" />
             {language === "es" ? "Fallados" : "Misses"} ({totalAttempts - totalMakes})
           </button>
         </div>
@@ -261,7 +261,7 @@ export function ShotChart({
             </span>
           </div>
           <div className="flex items-center gap-1 font-mono font-bold text-orange-400">
-            <Crosshair className="h-3.5 w-3.5 text-orange-400" />
+            <Icon name="precision" className="h-3.5 w-3.5 text-orange-400" />
             <span>{hoveredShot?.shot_distance ? `${hoveredShot.shot_distance} ft` : "—"}</span>
           </div>
         </div>

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { User } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 interface PlayerAvatarProps {
   playerId?: number | string;
@@ -58,7 +58,7 @@ export function PlayerAvatar({
             {initials}
           </span>
         ) : (
-          <User className="text-slate-400" style={{ width: size * 0.4, height: size * 0.4 }} />
+          <Icon name="player" className="text-slate-400" style={{ width: size * 0.4, height: size * 0.4 }} />
         )}
       </div>
     );

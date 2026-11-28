@@ -2,7 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
-import { Plus, X, Star, Swords } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import type { LineupSlotDetail } from "@/lib/api";
 
 interface HorizontalCourtProps {
@@ -59,7 +59,7 @@ export function HorizontalCourt({
         </div>
 
         <div className="hidden sm:flex items-center gap-2 font-mono text-[11px] font-bold text-slate-500">
-          <Swords className="h-3.5 w-3.5 text-orange-500" />
+          <Icon name="versus" className="h-3.5 w-3.5 text-orange-500" />
           <span>CANCHA NBA • VISTA CENITAL OFICIAL</span>
         </div>
 
@@ -296,7 +296,7 @@ export function HorizontalCourt({
                     </span>
                     {slot.is_best_season && (
                       <span className="absolute top-0.5 right-0.5 rounded bg-amber-500 p-0.5 text-white shadow-xs" title="Peak Season">
-                        <Star className="h-2.5 w-2.5 fill-white" />
+                        <Icon name="star" className="h-2.5 w-2.5 fill-white" />
                       </span>
                     )}
                   </div>
@@ -320,7 +320,7 @@ export function HorizontalCourt({
                     className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-white shadow-md hover:bg-rose-700 transition"
                     title={isEs ? "Quitar jugador" : "Remove player"}
                   >
-                    <X className="h-3 w-3" />
+                    <Icon name="close" className="h-3 w-3" />
                   </button>
                 </div>
               ) : (
@@ -330,7 +330,7 @@ export function HorizontalCourt({
                   className="group flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-orange-400/80 bg-orange-50/70 p-2 text-center shadow-xs backdrop-blur-xs transition hover:border-orange-600 hover:bg-white hover:scale-105 active:scale-95"
                 >
                   <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-orange-100 text-orange-700 transition group-hover:bg-orange-600 group-hover:text-white">
-                    <Plus className="h-5 w-5" />
+                    <Icon name="plus" className="h-5 w-5" />
                   </div>
                   <span className="mt-0.5 text-[11px] font-mono font-black text-orange-950">
                     {p.pos}
@@ -373,7 +373,7 @@ export function HorizontalCourt({
                     </span>
                     {slot.is_best_season && (
                       <span className="absolute top-0.5 right-0.5 rounded bg-amber-500 p-0.5 text-white shadow-xs" title="Peak Season">
-                        <Star className="h-2.5 w-2.5 fill-white" />
+                        <Icon name="star" className="h-2.5 w-2.5 fill-white" />
                       </span>
                     )}
                   </div>
@@ -397,7 +397,7 @@ export function HorizontalCourt({
                     className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-white shadow-md hover:bg-rose-700 transition"
                     title={isEs ? "Quitar jugador" : "Remove player"}
                   >
-                    <X className="h-3 w-3" />
+                    <Icon name="close" className="h-3 w-3" />
                   </button>
                 </div>
               ) : (
@@ -407,7 +407,7 @@ export function HorizontalCourt({
                   className="group flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-400/80 bg-blue-50/70 p-2 text-center shadow-xs backdrop-blur-xs transition hover:border-blue-600 hover:bg-white hover:scale-105 active:scale-95"
                 >
                   <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-700 transition group-hover:bg-blue-600 group-hover:text-white">
-                    <Plus className="h-5 w-5" />
+                    <Icon name="plus" className="h-5 w-5" />
                   </div>
                   <span className="mt-0.5 text-[11px] font-mono font-black text-blue-950">
                     {p.pos}

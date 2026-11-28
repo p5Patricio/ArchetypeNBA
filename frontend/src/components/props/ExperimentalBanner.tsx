@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { FlaskConical } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { usePreferences } from "@/context/PreferencesContext";
 import type { PropsShadowSummaryResponse } from "@/lib/api";
 
@@ -60,7 +60,7 @@ export function ExperimentalBanner({ shadow, loading = false }: ExperimentalBann
     >
       <div className="flex items-start gap-3">
         <div className="h-10 w-10 shrink-0 rounded-2xl bg-amber-500 text-white flex items-center justify-center">
-          <FlaskConical className="h-5 w-5" />
+          <Icon name="experimental" className="h-5 w-5" />
         </div>
         <div className="space-y-2 min-w-0">
           <h2 id="props-experimental-heading" className="text-sm sm:text-base font-black text-amber-950">

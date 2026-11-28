@@ -4,15 +4,7 @@ import React from "react";
 import { type ChallengerResponse } from "@/lib/api";
 import { GainVisualizer } from "./GainVisualizer";
 import { usePreferences } from "@/context/PreferencesContext";
-import {
-  GitCompare,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  Target,
-  Activity,
-  Lock,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 interface ChallengerCardProps {
   challenger: ChallengerResponse;
@@ -32,33 +24,32 @@ export function ChallengerCard({ challenger }: ChallengerCardProps) {
         return {
           label: isEs ? "Promovido a Campeón" : "Promoted to Champion",
           styles: "bg-emerald-100 text-emerald-900 border-emerald-300",
-          icon: CheckCircle2,
+          icon: "statusOk" as const,
         };
       case "retired":
         return {
           label: isEs ? "Retirado / Descartado" : "Retired / Discarded",
           styles: "bg-rose-100 text-rose-900 border-rose-300",
-          icon: XCircle,
+          icon: "statusNegative" as const,
         };
       case "keep_shadow":
         return {
           label: isEs ? "Mantener en Shadow" : "Keep in Shadow",
           styles: "bg-blue-100 text-blue-900 border-blue-300",
-          icon: Activity,
+          icon: "scout" as const,
         };
       case "insufficient_data":
       default:
         return {
           label: isEs ? "Datos Insuficientes" : "Insufficient Data",
           styles: "bg-slate-100 text-slate-800 border-slate-300",
-          icon: Clock,
+          icon: "clock" as const,
         };
     }
   };
 
   const decisionBadge = getDecisionBadge(challenger.decision || challenger.last_decision || "insufficient_data");
-  const DecisionIcon = decisionBadge.icon;
-
+  
   const marginNllMean = challenger.margin_nll_gain?.mean ?? null;
   const marketBrierGap = challenger.market_brier_gap ?? null;
 
@@ -76,7 +67,7 @@ export function ChallengerCard({ challenger }: ChallengerCardProps) {
             </span>
           </div>
           <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-            <GitCompare className="h-5 w-5 text-orange-500" />
+            <Icon name="compare" className="h-5 w-5 text-orange-500" />
             <span>{challenger.label}</span>
           </h3>
         </div>
@@ -86,7 +77,7 @@ export function ChallengerCard({ challenger }: ChallengerCardProps) {
           <div
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl border text-xs font-black shadow-2xs ${decisionBadge.styles}`}
           >
-            <DecisionIcon className="h-4 w-4 shrink-0" />
+            <Icon name={decisionBadge.icon} className="h-4 w-4 shrink-0" />
             <span>{decisionBadge.label}</span>
           </div>
         </div>
@@ -96,7 +87,7 @@ export function ChallengerCard({ challenger }: ChallengerCardProps) {
       <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 space-y-2">
         <div className="flex items-center justify-between text-xs">
           <span className="font-bold text-slate-700 flex items-center gap-1.5">
-            <Target className="h-4 w-4 text-orange-600" />
+            <Icon name="goal" className="h-4 w-4 text-orange-600" />
             <span>{isEs ? "Muestra Evaluada en Pares:" : "Paired Games Evaluated:"}</span>
           </span>
           <span className="font-mono font-black text-slate-900">
@@ -210,7 +201,7 @@ export function ChallengerCard({ challenger }: ChallengerCardProps) {
       {/* Promotion Gate Status in Plain Words */}
       <div className="rounded-2xl bg-slate-50/80 border border-slate-200 p-4 text-xs space-y-1.5">
         <div className="flex items-center gap-2 font-bold text-slate-800">
-          <Lock className="h-4 w-4 text-orange-600 shrink-0" />
+          <Icon name="lock" className="h-4 w-4 text-orange-600 shrink-0" />
           <span>{isEs ? "Estado de las Compuertas de Promoción:" : "Promotion Gate Evaluation:"}</span>
         </div>
         <p className="text-slate-600 leading-relaxed font-mono text-[11px] bg-white p-3 rounded-xl border border-slate-200">

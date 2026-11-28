@@ -5,7 +5,7 @@ import { usePreferences } from "@/context/PreferencesContext";
 import { Navbar } from "@/components/Navbar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
-import { DollarSign, Layers, ArrowLeft, TrendingUp, ShieldAlert, Award, Star } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import Link from "next/link";
 import { API_BASE } from "@/lib/api";
 
@@ -107,7 +107,7 @@ export default function ContractsPage() {
           href="/"
           className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-wider"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <Icon name="arrowLeft" className="h-4 w-4" />
           {t("nav_scouting_hub")}
         </Link>
 
@@ -115,7 +115,7 @@ export default function ContractsPage() {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200/80 pb-6">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md shadow-emerald-600/20">
-              <DollarSign className="h-5 w-5" />
+              <Icon name="salary" className="h-5 w-5" />
             </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 flex items-center gap-2">

@@ -3,21 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Activity,
-  Zap,
-  Shield,
-  Target,
-  Sparkles,
-  BarChart3,
-  Flame,
-  Layers,
-  Gauge,
-  PieChart,
-  Crosshair,
-  Users,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { Navbar } from "@/components/Navbar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { RadarChart } from "@/components/RadarChart";
@@ -139,7 +125,7 @@ export default function PlayerPage() {
             href="/"
             className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-wider"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <Icon name="arrowLeft" className="h-4 w-4" />
             {t("nav_scouting_hub")}
           </Link>
 
@@ -176,7 +162,7 @@ export default function PlayerPage() {
                 </h1>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="inline-flex items-center gap-1.5 rounded-lg bg-purple-50 border border-purple-200 px-2.5 py-1 text-xs font-bold text-purple-700">
-                    <Sparkles className="h-3.5 w-3.5" />
+                    <Icon name="sparkle" className="h-3.5 w-3.5" />
                     {analysis?.role_name || "—"}
                   </span>
                 </div>
@@ -248,7 +234,7 @@ export default function PlayerPage() {
                 : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200"
             }`}
           >
-            <Layers className="h-4 w-4" />
+            <Icon name="layers" className="h-4 w-4" />
             {language === "es" ? "Arquetipo & Radares" : "Archetypes & Radars"}
           </button>
 
@@ -260,7 +246,7 @@ export default function PlayerPage() {
                 : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200"
             }`}
           >
-            <PieChart className="h-4 w-4" />
+            <Icon name="pie" className="h-4 w-4" />
             {language === "es" ? "Pizza Percentiles (FBref)" : "FBref Pizza Chart"}
           </button>
 
@@ -272,7 +258,7 @@ export default function PlayerPage() {
                 : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200"
             }`}
           >
-            <Crosshair className="h-4 w-4" />
+            <Icon name="precision" className="h-4 w-4" />
             {language === "es" ? "Mapa de Tiros Real" : "NBA Shot Chart"}
           </button>
 
@@ -284,7 +270,7 @@ export default function PlayerPage() {
                 : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200"
             }`}
           >
-            <Users className="h-4 w-4" />
+            <Icon name="players" className="h-4 w-4" />
             {language === "es" ? "Clones Históricos" : "Doppelgängers"}
           </button>
         </div>
@@ -298,7 +284,7 @@ export default function PlayerPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
                   <div>
                     <h2 className="text-base font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
-                      <Layers className="h-4 w-4 text-purple-600" />
+                      <Icon name="layers" className="h-4 w-4 text-purple-600" />
                       {t("soft_clustering_title")}
                     </h2>
                     <p className="text-xs font-medium text-slate-500 mt-0.5">
@@ -382,7 +368,7 @@ export default function PlayerPage() {
               <div className="lg:col-span-7 space-y-5">
                 <div>
                   <h2 className="text-lg font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
-                    <Target className="h-5 w-5 text-orange-600" />
+                    <Icon name="goal" className="h-5 w-5 text-orange-600" />
                     {t("radar_title")}
                   </h2>
                   <p className="text-xs font-medium text-slate-500 mt-0.5">
@@ -407,7 +393,7 @@ export default function PlayerPage() {
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-600">
-                    <Zap className="h-4 w-4" />
+                    <Icon name="energy" className="h-4 w-4" />
                     {t("diagnostic_title")}
                   </div>
                   <p className="mt-2 text-xs text-slate-700 leading-relaxed font-medium">
@@ -428,7 +414,7 @@ export default function PlayerPage() {
               <div className="lg:col-span-5 space-y-5">
                 <div>
                   <h2 className="text-lg font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
-                    <BarChart3 className="h-5 w-5 text-sky-600" />
+                    <Icon name="barChart" className="h-5 w-5 text-sky-600" />
                     {t("advanced_metrics_title")}
                   </h2>
                   <p className="text-xs font-medium text-slate-500 mt-0.5">

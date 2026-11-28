@@ -5,7 +5,7 @@ import { usePreferences } from "@/context/PreferencesContext";
 import { Navbar } from "@/components/Navbar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
-import { Users, Search, Sparkles, Trophy, ArrowRight, Activity, ArrowLeft } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import Link from "next/link";
 import { API_BASE } from "@/lib/api";
 
@@ -106,7 +106,7 @@ export default function DoppelgangersPage() {
           href="/"
           className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-wider"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <Icon name="arrowLeft" className="h-4 w-4" />
           {t("nav_scouting_hub")}
         </Link>
 
@@ -114,7 +114,7 @@ export default function DoppelgangersPage() {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200/80 pb-6">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-600 text-white shadow-md shadow-purple-600/20">
-              <Users className="h-5 w-5" />
+              <Icon name="players" className="h-5 w-5" />
             </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 flex items-center gap-2">
@@ -136,7 +136,7 @@ export default function DoppelgangersPage() {
         <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-              <Search className="h-4 w-4" />
+              <Icon name="search" className="h-4 w-4" />
             </div>
             <input
               type="text"
@@ -241,7 +241,7 @@ export default function DoppelgangersPage() {
 
               <div className="bg-purple-50/60 border border-purple-100 rounded-2xl p-4 max-w-md">
                 <div className="text-[10px] uppercase font-bold text-purple-800 tracking-wider flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 text-purple-600" />
+                  <Icon name="sparkle" className="h-3.5 w-3.5 text-purple-600" />
                   {language === "es" ? "Diagnóstico de Scouting" : "Scouting Takeaway"}
                 </div>
                 <p className="text-xs text-slate-700 mt-1.5 leading-relaxed font-medium">

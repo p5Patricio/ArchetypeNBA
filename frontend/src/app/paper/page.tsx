@@ -16,13 +16,7 @@ import { StrategyKpis } from "@/components/paper/StrategyKpis";
 import { EvidenceCard } from "@/components/paper/EvidenceCard";
 import { BankrollChart } from "@/components/paper/BankrollChart";
 import { BetsTable } from "@/components/paper/BetsTable";
-import {
-  Banknote,
-  ShieldAlert,
-  RefreshCw,
-  Clock,
-  AlertCircle,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 export default function PaperTradingPage() {
   const { language } = usePreferences();
@@ -179,7 +173,7 @@ export default function PaperTradingPage() {
                 {/* STRICT PAPER TRADING BADGE */}
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 py-1 text-xs font-black text-emerald-800 shadow-2xs">
-                    <Banknote className="h-3.5 w-3.5 text-emerald-600" />
+                    <Icon name="paper" className="h-3.5 w-3.5 text-emerald-600" />
                     <span>
                       {isEs
                         ? "SIMULACIÓN PAPER TRADING • CAPITAL FICTICIO"
@@ -188,7 +182,7 @@ export default function PaperTradingPage() {
                   </div>
 
                   <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 shadow-2xs">
-                    <ShieldAlert className="h-3.5 w-3.5 text-amber-600" />
+                    <Icon name="risk" className="h-3.5 w-3.5 text-amber-600" />
                     <span>
                       {isEs
                         ? "Sin dinero real • Fines de investigación cuantitativa"
@@ -218,7 +212,7 @@ export default function PaperTradingPage() {
                     className="flex items-center gap-1.5 text-xs text-slate-500 bg-white border border-slate-200 px-3 py-2 rounded-2xl shadow-2xs font-mono"
                     aria-live="polite"
                   >
-                    <Clock className="h-3.5 w-3.5 text-slate-400" />
+                    <Icon name="clock" className="h-3.5 w-3.5 text-slate-400" />
                     <span>
                       {isEs ? "Actualizado:" : "Updated:"} {lastUpdated}
                     </span>
@@ -233,7 +227,7 @@ export default function PaperTradingPage() {
                   aria-label={isEs ? "Actualizar datos de paper trading" : "Refresh paper trading data"}
                   className="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-2xs hover:border-orange-300 hover:bg-orange-50/40 transition-all inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer focus-visible:ring-2 focus-visible:ring-orange-500 outline-none"
                 >
-                  <RefreshCw
+                  <Icon name="refresh"
                     className={`h-3.5 w-3.5 text-slate-600 ${refreshing ? "animate-spin text-orange-600" : ""}`}
                   />
                   <span>
@@ -256,7 +250,7 @@ export default function PaperTradingPage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6">
             <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 shadow-sm flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 text-xs sm:text-sm font-bold text-rose-950">
-                <AlertCircle className="h-5 w-5 text-rose-600 shrink-0" />
+                <Icon name="statusError" className="h-5 w-5 text-rose-600 shrink-0" />
                 <span>{error}</span>
               </div>
               <button

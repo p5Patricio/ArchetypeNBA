@@ -12,16 +12,7 @@ import {
   type TodayPropsResponse,
   type PropsShadowSummaryResponse,
 } from "@/lib/api";
-import {
-  RefreshCw,
-  AlertCircle,
-  CheckCircle2,
-  Zap,
-  Clock,
-  Cpu,
-  Layers,
-  Flame,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 import { PropsHeader } from "@/components/props/PropsHeader";
 import {
@@ -413,7 +404,7 @@ function PropsPageContent() {
               className="rounded-2xl border border-emerald-200 bg-emerald-50/95 p-4 shadow-xs flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2"
             >
               <div className="flex items-center gap-3 text-xs sm:text-sm font-bold text-emerald-950">
-                <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+                <Icon name="statusOk" className="h-5 w-5 text-emerald-600 shrink-0" />
                 <span>{toastMessage}</span>
               </div>
               <button
@@ -449,7 +440,7 @@ function PropsPageContent() {
             >
               <div className="flex items-center gap-4">
                 <div className="h-12 w-12 rounded-2xl bg-orange-600 text-white flex items-center justify-center shadow-md shadow-orange-600/20 shrink-0 animate-pulse">
-                  <Zap className="h-6 w-6 text-amber-200 fill-amber-200" />
+                  <Icon name="energy" className="h-6 w-6 text-amber-200 fill-amber-200" />
                 </div>
                 <div className="space-y-1">
                   <h3 className="text-sm sm:text-base font-black text-slate-900">
@@ -465,7 +456,7 @@ function PropsPageContent() {
                 </div>
               </div>
               <div className="flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-white/90 border border-orange-200 text-xs font-bold text-orange-800 shrink-0 shadow-2xs">
-                <RefreshCw className="h-4 w-4 animate-spin text-orange-600" />
+                <Icon name="refresh" className="h-4 w-4 animate-spin text-orange-600" />
                 <span>{isEs ? "Calculando distribuciones..." : "Computing distributions..."}</span>
               </div>
             </div>
@@ -484,7 +475,7 @@ function PropsPageContent() {
             >
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-1">
-                  <Clock className="h-3.5 w-3.5 text-slate-400" />
+                  <Icon name="clock" className="h-3.5 w-3.5 text-slate-400" />
                   <span>{isEs ? "Fecha del Slate" : "Slate Date"}</span>
                 </div>
                 <div className="text-base font-black text-slate-900 tabular-nums">
@@ -494,7 +485,7 @@ function PropsPageContent() {
 
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-1">
-                  <Cpu className="h-3.5 w-3.5 text-orange-500" />
+                  <Icon name="engine" className="h-3.5 w-3.5 text-orange-500" />
                   <span>{isEs ? "Motor de Simulación" : "Simulation Engine"}</span>
                 </div>
                 <div className="text-sm font-black text-orange-700 truncate">
@@ -504,7 +495,7 @@ function PropsPageContent() {
 
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-1">
-                  <Layers className="h-3.5 w-3.5 text-blue-500" />
+                  <Icon name="layers" className="h-3.5 w-3.5 text-blue-500" />
                   <span>{isEs ? "Props Analizados" : "Analyzed Props"}</span>
                 </div>
                 <div className="text-base font-black text-slate-900 tabular-nums">
@@ -514,7 +505,7 @@ function PropsPageContent() {
 
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-xs">
                 <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 mb-1">
-                  <Flame className="h-3.5 w-3.5 text-emerald-600" />
+                  <Icon name="hot" className="h-3.5 w-3.5 text-emerald-600" />
                   <span>{isEs ? "EV del modelo > 0 (sin validar)" : "Model EV > 0 (unvalidated)"}</span>
                 </div>
                 <div className="text-base font-black text-emerald-700 flex items-center gap-1.5 tabular-nums">
@@ -552,7 +543,7 @@ function PropsPageContent() {
               className="rounded-3xl border border-rose-200 bg-rose-50/80 p-8 text-center space-y-4 max-w-lg mx-auto shadow-xs"
             >
               <div className="h-14 w-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
-                <AlertCircle className="h-7 w-7" />
+                <Icon name="statusError" className="h-7 w-7" />
               </div>
               <div className="space-y-1.5">
                 <h3 className="text-base sm:text-lg font-black text-rose-950">
@@ -565,7 +556,7 @@ function PropsPageContent() {
                 onClick={() => loadPropsData(true)}
                 className="px-5 py-2.5 rounded-2xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition-colors inline-flex items-center gap-2 shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
               >
-                <RefreshCw className="h-3.5 w-3.5" />
+                <Icon name="refresh" className="h-3.5 w-3.5" />
                 <span>{isEs ? "Reintentar carga" : "Retry load"}</span>
               </button>
             </div>

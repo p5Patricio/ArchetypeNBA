@@ -7,22 +7,11 @@ import { CommandPalette } from "@/components/CommandPalette";
 import { usePreferences } from "@/context/PreferencesContext";
 import { getPaperSummary, type PaperSummaryResponse } from "@/lib/api";
 import { MODE_ROUTES, type Bilingual } from "@/lib/modes";
-import {
-  Banknote,
-  ShieldAlert,
-  ArrowRight,
-  Calendar,
-  Trophy,
-  TrendingUp,
-  FlaskConical,
-  RefreshCw,
-  Scale,
-  type LucideIcon,
-} from "lucide-react";
+import { Icon, type IconName } from "@/components/icons/registry";
 
 interface HubCard {
   href: string;
-  icon: LucideIcon;
+  icon: IconName;
   title: Bilingual;
   desc: Bilingual;
   experimental?: boolean;
@@ -32,7 +21,7 @@ interface HubCard {
 const HUB_CARDS: HubCard[] = [
   {
     href: "/week",
-    icon: Calendar,
+    icon: "schedule",
     title: { es: "Semana", en: "Week" },
     desc: {
       es: "Partidos de los próximos días con probabilidades del modelo, líneas del mercado y candidatos de apuesta simulada.",
@@ -41,7 +30,7 @@ const HUB_CARDS: HubCard[] = [
   },
   {
     href: "/paper",
-    icon: Banknote,
+    icon: "paper",
     title: { es: "Paper Trading", en: "Paper Trading" },
     desc: {
       es: "Apuestas simuladas, bankroll virtual, CLV contra Pinnacle y Brier contra el mercado.",
@@ -50,7 +39,7 @@ const HUB_CARDS: HubCard[] = [
   },
   {
     href: "/league",
-    icon: Trophy,
+    icon: "league",
     title: { es: "Model League", en: "Model League" },
     desc: {
       es: "Campeón y retadores en sombra: qué modelo predice mejor y cuándo podría ser promovido.",
@@ -59,7 +48,7 @@ const HUB_CARDS: HubCard[] = [
   },
   {
     href: "/props",
-    icon: TrendingUp,
+    icon: "props",
     title: { es: "Player Props", en: "Player Props" },
     desc: {
       es: "Proyecciones de puntos, rebotes y asistencias por jugador. Experimental: el modelo no está validado.",
@@ -161,7 +150,7 @@ export default function BettingHubPage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 py-1 text-xs font-black text-emerald-800 shadow-2xs">
-                <Banknote className="h-3.5 w-3.5 text-emerald-600" />
+                <Icon name="paper" className="h-3.5 w-3.5 text-emerald-600" />
                 <span>
                   {isEs ? "APUESTAS • PAPER TRADING • CAPITAL FICTICIO" : "BETTING • PAPER TRADING • VIRTUAL FUNDS"}
                 </span>
@@ -189,7 +178,7 @@ export default function BettingHubPage() {
               id="betting-notice-heading"
               className="flex items-center gap-2 text-sm sm:text-base font-black text-amber-950"
             >
-              <ShieldAlert className="h-5 w-5 text-amber-600 shrink-0" />
+              <Icon name="risk" className="h-5 w-5 text-amber-600 shrink-0" />
               {isEs ? "Léelo antes de interpretar nada" : "Read this before interpreting anything"}
             </h2>
             <ul className="mt-3 space-y-2 text-xs sm:text-sm text-amber-950/90 leading-relaxed list-disc pl-5">
@@ -224,7 +213,7 @@ export default function BettingHubPage() {
                 aria-label={isEs ? "Actualizar cifras" : "Refresh numbers"}
                 className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs hover:border-emerald-300 hover:bg-emerald-50/40 transition disabled:opacity-50 cursor-pointer focus-visible:ring-2 focus-visible:ring-emerald-500 outline-none"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-emerald-600" : ""}`} />
+                <Icon name="refresh" className={`h-3.5 w-3.5 ${loading ? "animate-spin text-emerald-600" : ""}`} />
                 <span>{isEs ? "Actualizar" : "Refresh"}</span>
               </button>
             </div>
@@ -253,7 +242,7 @@ export default function BettingHubPage() {
               ))}
             </div>
             <p className="flex items-start gap-1.5 text-[11px] text-slate-500">
-              <Scale className="h-3.5 w-3.5 mt-0.5 shrink-0 text-slate-400" />
+              <Icon name="fairness" className="h-3.5 w-3.5 mt-0.5 shrink-0 text-slate-400" />
               <span>
                 {isEs
                   ? "Fuente: resumen de paper trading en vivo (GET /api/v1/paper/summary). Muestras pequeñas: tómalas como ruido hasta que el CLV tenga significancia."
@@ -269,8 +258,7 @@ export default function BettingHubPage() {
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {HUB_CARDS.filter((c) => MODE_ROUTES.some((r) => r.href === c.href && r.mode === "betting")).map((card) => {
-                const Icon = card.icon;
-                return (
+                                return (
                   <Link
                     key={card.href}
                     href={card.href}
@@ -279,12 +267,12 @@ export default function BettingHubPage() {
                     <div className="space-y-2">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-2xl border border-emerald-200 bg-emerald-50 flex items-center justify-center">
-                          <Icon className="h-5 w-5 text-emerald-600" />
+                          <Icon name={card.icon} className="h-5 w-5 text-emerald-600" />
                         </div>
                         <h3 className="text-base font-black text-slate-900">{card.title[language]}</h3>
                         {card.experimental && (
                           <span className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[9px] font-black text-amber-800">
-                            <FlaskConical className="h-3 w-3" />
+                            <Icon name="experimental" className="h-3 w-3" />
                             {isEs ? "EXPERIMENTAL" : "EXPERIMENTAL"}
                           </span>
                         )}
@@ -293,7 +281,7 @@ export default function BettingHubPage() {
                     </div>
                     <span className="inline-flex items-center gap-1.5 text-xs font-black text-emerald-700">
                       {isEs ? "Abrir" : "Open"}
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                      <Icon name="arrowRight" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                     </span>
                   </Link>
                 );

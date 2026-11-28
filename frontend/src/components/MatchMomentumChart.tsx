@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { usePreferences } from "@/context/PreferencesContext";
-import { Activity } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 export interface MatchMomentumPoint {
   minute: number;
@@ -71,7 +71,7 @@ export const MatchMomentumChart: React.FC<MatchMomentumChartProps> = ({ timeline
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-orange-600 border border-orange-200">
-            <Activity className="h-4 w-4" />
+            <Icon name="momentum" className="h-4 w-4" />
           </div>
           <div>
             <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-900">

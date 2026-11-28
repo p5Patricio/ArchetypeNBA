@@ -5,14 +5,7 @@ import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { TeamLogo } from "@/components/TeamLogo";
 import { usePreferences } from "@/context/PreferencesContext";
 import type { PropItem } from "@/lib/api";
-import {
-  ArrowUpRight,
-  ArrowDownRight,
-  ShieldCheck,
-  ChevronDown,
-  ChevronUp,
-  Sparkles,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { formatOdds, getSideView } from "./PropCard";
 
 interface PropTableRowProps {
@@ -45,25 +38,24 @@ export function PropTableRow({ prop }: PropTableRowProps) {
       return {
         bg: "bg-emerald-50 border-emerald-200 text-emerald-800",
         text: `OVER (${strength})`,
-        icon: ArrowUpRight,
+        icon: "trendUp" as const,
       };
     }
     if (r.includes("UNDER")) {
       return {
         bg: "bg-rose-50 border-rose-200 text-rose-800",
         text: `UNDER (${strength})`,
-        icon: ArrowDownRight,
+        icon: "trendDown" as const,
       };
     }
     return {
       bg: "bg-slate-100 border-slate-200 text-slate-600",
       text: "PASS",
-      icon: ShieldCheck,
+      icon: "verified" as const,
     };
   };
   const rec = getRecBadge(prop.recommendation);
-  const RecIcon = rec.icon;
-
+  
   return (
     <>
       <tr
@@ -153,7 +145,7 @@ export function PropTableRow({ prop }: PropTableRowProps) {
           <div
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black tracking-wide border shadow-2xs ${rec.bg}`}
           >
-            <RecIcon className="h-3 w-3 shrink-0" />
+            <Icon name={rec.icon} className="h-3 w-3 shrink-0" />
             <span>{rec.text}</span>
           </div>
         </td>
@@ -167,7 +159,7 @@ export function PropTableRow({ prop }: PropTableRowProps) {
             aria-label={`${isEs ? "Ver detalles de" : "View details for"} ${prop.player_name}`}
             className="rounded-lg p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 cursor-pointer"
           >
-            {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            {isExpanded ? <Icon name="chevronUp" className="h-4 w-4" /> : <Icon name="chevronDown" className="h-4 w-4" />}
           </button>
         </td>
       </tr>
@@ -201,7 +193,7 @@ export function PropTableRow({ prop }: PropTableRowProps) {
 
               <div className="space-y-1">
                 <span className="text-[10px] font-black text-orange-800 inline-flex items-center gap-1">
-                  <Sparkles className="h-3 w-3 text-orange-600" />
+                  <Icon name="sparkle" className="h-3 w-3 text-orange-600" />
                   <span>Gemini AI Context ({isEs ? "Riesgo:" : "Risk:"} {prop.risk_level})</span>
                 </span>
                 <p className="text-[11px] text-slate-600 leading-relaxed font-normal">

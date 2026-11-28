@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Search, ArrowRight, X } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { getPlayers, type PlayerListItem } from "@/lib/api";
 import { PlayerAvatar } from "./PlayerAvatar";
 import { usePreferences } from "@/context/PreferencesContext";
@@ -117,7 +117,7 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
       >
         {/* Search Bar */}
         <div className="relative flex items-center border-b border-slate-100 px-4 py-3.5 bg-slate-50/50">
-          <Search className="h-5 w-5 text-orange-500 mr-3 shrink-0" />
+          <Icon name="search" className="h-5 w-5 text-orange-500 mr-3 shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -131,7 +131,7 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
               onClick={() => setQuery("")}
               className="rounded-lg p-1 text-slate-400 hover:text-slate-600"
             >
-              <X className="h-4 w-4" />
+              <Icon name="close" className="h-4 w-4" />
             </button>
           )}
         </div>
@@ -152,18 +152,17 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
                   </span>
                 </div>
                 {group.routes.map((route) => {
-                  const Icon = route.icon;
-                  return (
+                                    return (
                     <button
                       key={route.href}
                       onClick={() => handleSelectPage(route.href)}
                       className={`group flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition ${theme.hoverRow}`}
                     >
                       <span className="flex items-center gap-3">
-                        <Icon className={`h-4 w-4 ${theme.accentText}`} />
+                        <Icon name={route.icon} className={`h-4 w-4 ${theme.accentText}`} />
                         <span className="text-sm font-bold text-slate-900">{route.label[language]}</span>
                       </span>
-                      <ArrowRight className="h-4 w-4 text-slate-300 transition group-hover:text-slate-500" />
+                      <Icon name="arrowRight" className="h-4 w-4 text-slate-300 transition group-hover:text-slate-500" />
                     </button>
                   );
                 })}
@@ -225,7 +224,7 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
                       <span className="text-slate-900 font-bold">{player.pts ? player.pts.toFixed(1) : 0}</span>{" "}
                       <span className="text-slate-400 font-semibold">PPG</span>
                     </div>
-                    <ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-orange-500 transition" />
+                    <Icon name="arrowRight" className="h-4 w-4 text-slate-300 group-hover:text-orange-500 transition" />
                   </div>
                 </button>
                 ))}

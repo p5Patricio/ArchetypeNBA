@@ -11,24 +11,7 @@ import {
   type SideMarketView,
   type TeamInjuryEntry,
 } from "@/lib/api";
-import {
-  Calendar,
-  CalendarDays,
-  Clock,
-  AlertCircle,
-  AlertTriangle,
-  RefreshCw,
-  Search,
-  CheckCircle2,
-  XCircle,
-  Activity,
-  ChevronDown,
-  ChevronUp,
-  Info,
-  ShieldAlert,
-  Percent,
-  Sparkles,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 export default function WeekViewPage() {
   const { language } = usePreferences();
@@ -239,7 +222,7 @@ export default function WeekViewPage() {
               <div className="space-y-3">
                 {/* Pill Badge */}
                 <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1 text-xs font-black text-blue-800 shadow-2xs">
-                  <CalendarDays className="h-3.5 w-3.5 text-blue-600" />
+                  <Icon name="date" className="h-3.5 w-3.5 text-blue-600" />
                   <span>
                     {isEs
                       ? "VISTA SEMANAL • PREDICCIONES & PAPER TRADING"
@@ -262,7 +245,7 @@ export default function WeekViewPage() {
               <div className="flex flex-wrap items-center gap-3">
                 {lastUpdated && (
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-                    <Clock className="h-3.5 w-3.5" />
+                    <Icon name="clock" className="h-3.5 w-3.5" />
                     <span>{lastUpdated}</span>
                   </div>
                 )}
@@ -273,7 +256,7 @@ export default function WeekViewPage() {
                   aria-label={isEs ? "Actualizar datos semanales" : "Refresh week data"}
                   className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-2xs transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
                 >
-                  <RefreshCw
+                  <Icon name="refresh"
                     className={`h-3.5 w-3.5 text-slate-500 ${refreshing ? "animate-spin" : ""}`}
                   />
                   <span>{refreshing ? (isEs ? "Cargando..." : "Refreshing...") : isEs ? "Actualizar" : "Refresh"}</span>
@@ -292,9 +275,9 @@ export default function WeekViewPage() {
                   }`}
                 >
                   {injuryMeta.isStale ? (
-                    <AlertTriangle className="h-4 w-4 text-amber-600" />
+                    <Icon name="statusWarn" className="h-4 w-4 text-amber-600" />
                   ) : (
-                    <Activity className="h-4 w-4 text-emerald-600" />
+                    <Icon name="metric" className="h-4 w-4 text-emerald-600" />
                   )}
                   <span>
                     {isEs ? "Reporte de Lesiones: " : "Injury Report: "}
@@ -313,14 +296,14 @@ export default function WeekViewPage() {
                 </div>
               ) : (
                 <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600">
-                  <AlertCircle className="h-4 w-4 text-slate-400" />
+                  <Icon name="info" className="h-4 w-4 text-slate-400" />
                   <span>{isEs ? "Sin reporte de lesiones cargado" : "No injury report available"}</span>
                 </div>
               )}
 
               {/* Informative Note Badge */}
               <div className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50/70 px-3 py-1.5 text-xs text-blue-950 shadow-2xs">
-                <Info className="h-4 w-4 text-blue-600 shrink-0" />
+                <Icon name="info" className="h-4 w-4 text-blue-600 shrink-0" />
                 <span>
                   {isEs
                     ? "Análisis paper trading: Las cuotas de juegos a días futuros son capturas de apertura y se moverán al acercarse el partido."
@@ -368,7 +351,7 @@ export default function WeekViewPage() {
                       : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                   }`}
                 >
-                  <Sparkles
+                  <Icon name="sparkle"
                     className={`h-3.5 w-3.5 ${
                       onlyCandidates ? "text-emerald-600" : "text-slate-400"
                     }`}
@@ -381,7 +364,7 @@ export default function WeekViewPage() {
 
               {/* Right: Team search input */}
               <div className="relative w-full md:w-64">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <Icon name="search" className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                 <input
                   type="text"
                   value={teamSearch}
@@ -436,7 +419,7 @@ export default function WeekViewPage() {
           {/* Error State */}
           {error && (
             <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center space-y-3">
-              <AlertCircle className="mx-auto h-8 w-8 text-rose-500" />
+              <Icon name="statusError" className="mx-auto h-8 w-8 text-rose-500" />
               <p className="text-sm font-bold text-rose-800">{error}</p>
               <button
                 type="button"
@@ -470,7 +453,7 @@ export default function WeekViewPage() {
           {/* Empty State */}
           {!loading && !error && Object.keys(groupedByDay).length === 0 && (
             <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-2xs space-y-4">
-              <Calendar className="mx-auto h-12 w-12 text-slate-300" />
+              <Icon name="schedule" className="mx-auto h-12 w-12 text-slate-300" />
               <h3 className="text-lg font-bold text-slate-800">
                 {isEs ? "No se encontraron partidos" : "No scheduled games found"}
               </h3>
@@ -508,7 +491,7 @@ export default function WeekViewPage() {
                   <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                     <div className="flex items-center gap-3">
                       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-700 font-bold">
-                        <Calendar className="h-4 w-4" />
+                        <Icon name="schedule" className="h-4 w-4" />
                       </div>
                       <div>
                         <h2 className="text-base sm:text-lg font-black text-slate-900">
@@ -604,7 +587,7 @@ function GameCard({
       {/* Top Header: Tip-off + Badges */}
       <div className="flex items-center justify-between border-b border-slate-100 pb-3 gap-2">
         <div className="flex items-center gap-2 text-xs font-bold text-slate-500">
-          <Clock className="h-3.5 w-3.5 text-slate-400" />
+          <Icon name="clock" className="h-3.5 w-3.5 text-slate-400" />
           <span>{game.local_time} CST</span>
           {champion_prediction && (
             <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-extrabold text-blue-700">
@@ -622,9 +605,9 @@ function GameCard({
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-black shadow-2xs ${badgeClass}`}
           >
             {isCandidate ? (
-              <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+              <Icon name="statusOk" className="h-3 w-3 text-emerald-600" />
             ) : (
-              <XCircle className="h-3 w-3 text-slate-400" />
+              <Icon name="statusNegative" className="h-3 w-3 text-slate-400" />
             )}
             <span>{badgeLabel}</span>
           </span>
@@ -773,16 +756,16 @@ function GameCard({
             className="flex-1 inline-flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 transition"
           >
             <div className="flex items-center gap-1.5 truncate">
-              <ShieldAlert className="h-3.5 w-3.5 text-rose-500 shrink-0" />
+              <Icon name="risk" className="h-3.5 w-3.5 text-rose-500 shrink-0" />
               <span className="truncate">
                 {away_team.abbreviation}: {away_team.injuries.entries.length}{" "}
                 {isEs ? "bajas" : "out"}
               </span>
             </div>
             {expanded.away ? (
-              <ChevronUp className="h-3.5 w-3.5 text-slate-400" />
+              <Icon name="chevronUp" className="h-3.5 w-3.5 text-slate-400" />
             ) : (
-              <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+              <Icon name="chevronDown" className="h-3.5 w-3.5 text-slate-400" />
             )}
           </button>
 
@@ -794,16 +777,16 @@ function GameCard({
             className="flex-1 inline-flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 transition"
           >
             <div className="flex items-center gap-1.5 truncate">
-              <ShieldAlert className="h-3.5 w-3.5 text-rose-500 shrink-0" />
+              <Icon name="risk" className="h-3.5 w-3.5 text-rose-500 shrink-0" />
               <span className="truncate">
                 {home_team.abbreviation}: {home_team.injuries.entries.length}{" "}
                 {isEs ? "bajas" : "out"}
               </span>
             </div>
             {expanded.home ? (
-              <ChevronUp className="h-3.5 w-3.5 text-slate-400" />
+              <Icon name="chevronUp" className="h-3.5 w-3.5 text-slate-400" />
             ) : (
-              <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+              <Icon name="chevronDown" className="h-3.5 w-3.5 text-slate-400" />
             )}
           </button>
         </div>
@@ -817,16 +800,16 @@ function GameCard({
             className="w-full inline-flex items-center justify-between rounded-xl border border-violet-200 bg-violet-50/50 px-3 py-1 text-[11px] font-bold text-violet-800 hover:bg-violet-100/50 transition"
           >
             <span className="flex items-center gap-1.5">
-              <Percent className="h-3.5 w-3.5 text-violet-600" />
+              <Icon name="percent" className="h-3.5 w-3.5 text-violet-600" />
               <span>
                 {isEs ? "Modelos Retadores en Shadow" : "Shadow Challenger Models"} (
                 {challenger_predictions.length})
               </span>
             </span>
             {expanded.challengers ? (
-              <ChevronUp className="h-3.5 w-3.5 text-violet-400" />
+              <Icon name="chevronUp" className="h-3.5 w-3.5 text-violet-400" />
             ) : (
-              <ChevronDown className="h-3.5 w-3.5 text-violet-400" />
+              <Icon name="chevronDown" className="h-3.5 w-3.5 text-violet-400" />
             )}
           </button>
         )}

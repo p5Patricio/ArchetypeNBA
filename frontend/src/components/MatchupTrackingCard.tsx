@@ -2,20 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import {
-  ShieldAlert,
-  Target,
-  Zap,
-  TrendingDown,
-  TrendingUp,
-  Minus,
-  ChevronDown,
-  ChevronUp,
-  Layers,
-  Sparkles,
-  Activity,
-  Flame,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import {
   PlayerMatchupAnalysisResponse,
 } from "@/lib/api";
@@ -57,7 +44,7 @@ export function MatchupTrackingCard({
     if (Math.abs(delta) < 0.1) {
       return (
         <span className="inline-flex items-center gap-0.5 text-[11px] font-mono text-slate-400 font-semibold">
-          <Minus className="w-3 h-3" /> 0.0{suffix}
+          <Icon name="neutral" className="w-3 h-3" /> 0.0{suffix}
         </span>
       );
     }
@@ -72,14 +59,14 @@ export function MatchupTrackingCard({
       ? "text-emerald-700 bg-emerald-50 border-emerald-200"
       : "text-rose-700 bg-rose-50 border-rose-200";
 
-    const Icon = isPositive ? TrendingUp : TrendingDown;
+    const trendIcon = isPositive ? "trendUp" : "trendDown";
     const formatted = Math.abs(delta).toFixed(1);
 
     return (
       <span
         className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold border ${colorClass}`}
       >
-        <Icon className="w-3 h-3 stroke-[2.5]" />
+        <Icon name={trendIcon} className="w-3 h-3 stroke-[2.5]" />
         {formatted}
         {suffix}
       </span>
@@ -109,7 +96,7 @@ export function MatchupTrackingCard({
 
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-0.5 text-xs font-bold text-orange-700 shadow-2xs mb-1.5">
-                <Flame className="w-3.5 h-3.5 text-orange-600" />
+                <Icon name="hot" className="w-3.5 h-3.5 text-orange-600" />
                 ¿Quién lo para? • Scouting 1v1
               </div>
               <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 uppercase">
@@ -168,7 +155,7 @@ export function MatchupTrackingCard({
                   : "text-purple-700 hover:bg-purple-50"
               }`}
             >
-              <ShieldAlert className="w-3.5 h-3.5" />
+              <Icon name="defense" className="w-3.5 h-3.5" />
               Kryptonita ({top_stoppers.length})
             </button>
 
@@ -180,7 +167,7 @@ export function MatchupTrackingCard({
                   : "text-orange-700 hover:bg-orange-50"
               }`}
             >
-              <Target className="w-3.5 h-3.5" />
+              <Icon name="goal" className="w-3.5 h-3.5" />
               Mismatches ({top_targets.length})
             </button>
 
@@ -192,7 +179,7 @@ export function MatchupTrackingCard({
                   : "text-sky-700 hover:bg-sky-50"
               }`}
             >
-              <Zap className="w-3.5 h-3.5" />
+              <Icon name="energy" className="w-3.5 h-3.5" />
               Generadores
             </button>
           </div>
@@ -238,7 +225,7 @@ export function MatchupTrackingCard({
               {displayedMatchups.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-slate-400 font-medium">
-                    <Activity className="w-8 h-8 mx-auto mb-2 opacity-30 animate-pulse" />
+                    <Icon name="metric" className="w-8 h-8 mx-auto mb-2 opacity-30 animate-pulse" />
                     No se encontraron defensores con los filtros seleccionados.
                   </td>
                 </tr>
@@ -346,9 +333,9 @@ export function MatchupTrackingCard({
                             className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
                           >
                             {isExpanded ? (
-                              <ChevronUp className="w-5 h-5" />
+                              <Icon name="chevronUp" className="w-5 h-5" />
                             ) : (
-                              <ChevronDown className="w-5 h-5" />
+                              <Icon name="chevronDown" className="w-5 h-5" />
                             )}
                           </button>
                         </td>
@@ -362,7 +349,7 @@ export function MatchupTrackingCard({
                               {/* Shooting Splits */}
                               <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
                                 <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
-                                  <Layers className="w-3.5 h-3.5 text-orange-500" />
+                                  <Icon name="layers" className="w-3.5 h-3.5 text-orange-500" />
                                   Desglose de Tiro
                                 </h4>
                                 <div className="space-y-2 text-xs">
@@ -396,7 +383,7 @@ export function MatchupTrackingCard({
                               {/* Playmaking & Fouls */}
                               <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
                                 <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
-                                  <Activity className="w-3.5 h-3.5 text-sky-500" />
+                                  <Icon name="metric" className="w-3.5 h-3.5 text-sky-500" />
                                   Creación y Faltas
                                 </h4>
                                 <div className="space-y-2 text-xs">
@@ -430,7 +417,7 @@ export function MatchupTrackingCard({
                               {/* Tactical Verdict */}
                               <div className="p-4 bg-slate-900 text-white rounded-2xl shadow-xs">
                                 <h4 className="text-xs font-black uppercase tracking-wider text-orange-400 mb-2 flex items-center gap-1.5">
-                                  <Sparkles className="w-3.5 h-3.5 text-orange-400" />
+                                  <Icon name="sparkle" className="w-3.5 h-3.5 text-orange-400" />
                                   Veredicto Táctico
                                 </h4>
                                 <p className="text-xs text-slate-300 leading-relaxed">

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { HelpCircle, X } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { usePreferences } from "@/context/PreferencesContext";
 
 export type HelpTopic = "EV" | "EDGE" | "MONTE_CARLO" | "DEVIGGED";
@@ -128,7 +128,7 @@ export function HelpPopover({ topic, title, className = "" }: HelpPopoverProps) 
         aria-label={`${isEs ? "Explicación de" : "Help for"} ${heading}`}
         className="rounded-full p-0.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-1 cursor-pointer"
       >
-        <HelpCircle className="h-3.5 w-3.5" />
+        <Icon name="help" className="h-3.5 w-3.5" />
       </button>
 
       {isOpen && (
@@ -153,7 +153,7 @@ export function HelpPopover({ topic, title, className = "" }: HelpPopoverProps) 
               aria-label={isEs ? "Cerrar ayuda" : "Close help"}
               className="rounded-lg p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 cursor-pointer"
             >
-              <X className="h-3.5 w-3.5" />
+              <Icon name="close" className="h-3.5 w-3.5" />
             </button>
           </div>
 

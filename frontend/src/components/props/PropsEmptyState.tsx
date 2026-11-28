@@ -1,15 +1,7 @@
 "use client";
 
 import React from "react";
-import {
-  Database,
-  Search,
-  Zap,
-  AlertCircle,
-  RotateCcw,
-  RefreshCw,
-  ShieldAlert,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { usePreferences } from "@/context/PreferencesContext";
 
 export type EmptyStateType =
@@ -51,11 +43,11 @@ export function PropsEmptyState({
         className={`rounded-3xl border border-slate-200 bg-white p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-5 shadow-xs ${className}`}
       >
         <div className="h-16 w-16 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center mx-auto shadow-2xs">
-          <Database className="h-8 w-8" />
+          <Icon name="database" className="h-8 w-8" />
         </div>
         <div className="space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">
-            <ShieldAlert className="h-3.5 w-3.5 text-amber-600" />
+            <Icon name="risk" className="h-3.5 w-3.5 text-amber-600" />
             <span>{isEs ? "Regla de Honestidad de Datos" : "Data Honesty Rule"}</span>
           </div>
           <h3 className="text-xl sm:text-2xl font-black text-slate-900">
@@ -88,7 +80,7 @@ export function PropsEmptyState({
             disabled={isAnalyzing}
             className="rounded-2xl border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 transition-all inline-flex items-center gap-2 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${isAnalyzing ? "animate-spin text-orange-600" : ""}`} />
+            <Icon name="refresh" className={`h-3.5 w-3.5 ${isAnalyzing ? "animate-spin text-orange-600" : ""}`} />
             <span>{isEs ? "Comprobar de nuevo" : "Check again"}</span>
           </button>
         )}
@@ -103,7 +95,7 @@ export function PropsEmptyState({
         className={`rounded-3xl border border-slate-200 bg-white p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-5 shadow-xs ${className}`}
       >
         <div className="h-16 w-16 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
-          <AlertCircle className="h-8 w-8" />
+          <Icon name="statusError" className="h-8 w-8" />
         </div>
         <div className="space-y-2">
           <h3 className="text-xl sm:text-2xl font-black text-slate-900">
@@ -123,7 +115,7 @@ export function PropsEmptyState({
             disabled={isAnalyzing}
             className="rounded-2xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 shadow-2xs hover:border-orange-300 hover:bg-orange-50/40 transition-all inline-flex items-center gap-2 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-slate-500 ${isAnalyzing ? "animate-spin text-orange-600" : ""}`} />
+            <Icon name="refresh" className={`h-3.5 w-3.5 text-slate-500 ${isAnalyzing ? "animate-spin text-orange-600" : ""}`} />
             <span>{isEs ? "Reintentar consulta de cuotas" : "Retry fetching odds"}</span>
           </button>
         )}
@@ -138,7 +130,7 @@ export function PropsEmptyState({
         className={`rounded-3xl border-2 border-dashed border-orange-200 bg-gradient-to-b from-orange-50/40 via-white to-white p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-6 shadow-xs ${className}`}
       >
         <div className="h-16 w-16 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center mx-auto shadow-inner">
-          <Zap className="h-8 w-8 text-orange-600" />
+          <Icon name="energy" className="h-8 w-8 text-orange-600" />
         </div>
 
         <div className="space-y-2">
@@ -162,9 +154,9 @@ export function PropsEmptyState({
               className="w-full sm:w-auto rounded-2xl bg-gradient-to-r from-orange-600 via-orange-500 to-amber-600 px-6 py-3.5 text-sm font-black text-white shadow-md hover:from-orange-500 hover:to-amber-500 hover:shadow-orange-500/25 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
             >
               {isAnalyzing ? (
-                <RefreshCw className="h-4 w-4 animate-spin text-white" />
+                <Icon name="refresh" className="h-4 w-4 animate-spin text-white" />
               ) : (
-                <Zap className="h-4 w-4 text-amber-200 fill-amber-200" />
+                <Icon name="energy" className="h-4 w-4 text-amber-200 fill-amber-200" />
               )}
               <span>
                 {isAnalyzing
@@ -213,7 +205,7 @@ export function PropsEmptyState({
       className={`rounded-3xl border border-slate-200 bg-white p-8 sm:p-12 text-center max-w-md mx-auto space-y-5 shadow-xs ${className}`}
     >
       <div className="h-14 w-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-        <Search className="h-7 w-7" />
+        <Icon name="search" className="h-7 w-7" />
       </div>
 
       <div className="space-y-2">
@@ -246,7 +238,7 @@ export function PropsEmptyState({
           onClick={onClearFilters}
           className="rounded-2xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-xs font-bold transition-all shadow-xs inline-flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
         >
-          <RotateCcw className="h-3.5 w-3.5" />
+          <Icon name="reset" className="h-3.5 w-3.5" />
           <span>{isEs ? "Restablecer todos los filtros" : "Clear all filters"}</span>
         </button>
       )}

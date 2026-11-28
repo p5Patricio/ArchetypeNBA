@@ -10,13 +10,7 @@ import { ChallengerCard } from "@/components/league/ChallengerCard";
 import { RoleHistoryTable } from "@/components/league/RoleHistoryTable";
 import { ProposalInfoCard } from "@/components/league/ProposalInfoCard";
 import { HowToReadPanel } from "@/components/league/HowToReadPanel";
-import {
-  Trophy,
-  RefreshCw,
-  Clock,
-  AlertCircle,
-  GitCompare,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 export default function ModelLeaguePage() {
   const { language } = usePreferences();
@@ -107,7 +101,7 @@ export default function ModelLeaguePage() {
               <div className="space-y-3">
                 {/* Pill Badge */}
                 <div className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3.5 py-1 text-xs font-black text-violet-800 shadow-2xs">
-                  <Trophy className="h-3.5 w-3.5 text-violet-600" />
+                  <Icon name="league" className="h-3.5 w-3.5 text-violet-600" />
                   <span>
                     {isEs
                       ? "LIGA CUANTITATIVA DE MODELOS • GOBERNANZA ESTADÍSTICA"
@@ -135,7 +129,7 @@ export default function ModelLeaguePage() {
                     className="flex items-center gap-1.5 text-xs text-slate-500 bg-white border border-slate-200 px-3 py-2 rounded-2xl shadow-2xs font-mono"
                     aria-live="polite"
                   >
-                    <Clock className="h-3.5 w-3.5 text-slate-400" />
+                    <Icon name="clock" className="h-3.5 w-3.5 text-slate-400" />
                     <span>
                       {isEs ? "Actualizado:" : "Updated:"} {lastUpdated}
                     </span>
@@ -149,7 +143,7 @@ export default function ModelLeaguePage() {
                   aria-label={isEs ? "Actualizar liga de modelos" : "Refresh model league"}
                   className="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-2xs hover:border-orange-300 hover:bg-orange-50/40 transition-all inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer focus-visible:ring-2 focus-visible:ring-orange-500 outline-none"
                 >
-                  <RefreshCw
+                  <Icon name="refresh"
                     className={`h-3.5 w-3.5 text-slate-600 ${refreshing ? "animate-spin text-orange-600" : ""}`}
                   />
                   <span>
@@ -172,7 +166,7 @@ export default function ModelLeaguePage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6">
             <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 shadow-sm flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 text-xs sm:text-sm font-bold text-rose-950">
-                <AlertCircle className="h-5 w-5 text-rose-600 shrink-0" />
+                <Icon name="statusError" className="h-5 w-5 text-rose-600 shrink-0" />
                 <span>{error}</span>
               </div>
               <button
@@ -228,7 +222,7 @@ export default function ModelLeaguePage() {
               </div>
             ) : !data?.challengers || data.challengers.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center">
-                <GitCompare className="mx-auto h-8 w-8 text-slate-400 mb-2" />
+                <Icon name="compare" className="mx-auto h-8 w-8 text-slate-400 mb-2" />
                 <p className="text-sm font-semibold text-slate-700">
                   {isEs ? "No hay retadores en sombra activos" : "No active shadow challengers"}
                 </p>

@@ -3,7 +3,7 @@
 import React from "react";
 import { type MoreyballMetricsResponse } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
-import { Gauge, TrendingUp, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 interface MoreyballWidgetProps {
   data: MoreyballMetricsResponse;
@@ -28,7 +28,7 @@ export function MoreyballWidget({ data, className = "" }: MoreyballWidgetProps) 
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600">
-              <Gauge className="h-4 w-4" />
+              <Icon name="efficiency" className="h-4 w-4" />
             </span>
             <h3 className="text-base font-extrabold tracking-tight text-slate-900">
               {language === "es" ? "Índice de Moreyball & Optimización de Tiro" : "Moreyball Shot Optimization Index"}

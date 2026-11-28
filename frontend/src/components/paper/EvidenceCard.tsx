@@ -7,16 +7,7 @@ import {
   type PropsShadowSummaryResponse,
 } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
-import {
-  ShieldCheck,
-  Scale,
-  AlertTriangle,
-  Info,
-  TrendingUp,
-  Activity,
-  CheckCircle2,
-  XCircle,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 interface EvidenceCardProps {
   pinnacleClv?: PinnacleClvSummaryResponse | null;
@@ -99,7 +90,7 @@ export function EvidenceCard({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-5 mb-6">
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-0.5 text-[11px] font-black text-orange-800 mb-2">
-            <Scale className="h-3 w-3 text-orange-600" />
+            <Icon name="fairness" className="h-3 w-3 text-orange-600" />
             <span>{isEs ? "EVIDENCIA ESTADÍSTICA • NO ROI" : "STATISTICAL EVIDENCE • NOT ROI"}</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
@@ -119,10 +110,10 @@ export function EvidenceCard({
               {isEs ? "Veredicto Matemático" : "Statistical Verdict"}
             </span>
             <span className="text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 mt-0.5">
-              {verdictStatus === "positive" && <CheckCircle2 className="h-4 w-4 text-emerald-600" />}
-              {verdictStatus === "warning" && <AlertTriangle className="h-4 w-4 text-amber-600" />}
-              {verdictStatus === "negative" && <XCircle className="h-4 w-4 text-rose-600" />}
-              {verdictStatus === "neutral" && <Info className="h-4 w-4 text-slate-500" />}
+              {verdictStatus === "positive" && <Icon name="statusOk" className="h-4 w-4 text-emerald-600" />}
+              {verdictStatus === "warning" && <Icon name="statusWarn" className="h-4 w-4 text-amber-600" />}
+              {verdictStatus === "negative" && <Icon name="statusNegative" className="h-4 w-4 text-rose-600" />}
+              {verdictStatus === "neutral" && <Icon name="info" className="h-4 w-4 text-slate-500" />}
               <span>{verdictText}</span>
             </span>
           </div>
@@ -136,7 +127,7 @@ export function EvidenceCard({
           <div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-sky-600" />
+                <Icon name="verified" className="h-4 w-4 text-sky-600" />
                 <span>{isEs ? "CLV vs Cierre Pinnacle" : "CLV vs Pinnacle Close"}</span>
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
@@ -204,7 +195,7 @@ export function EvidenceCard({
           <div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <TrendingUp className="h-4 w-4 text-amber-600" />
+                <Icon name="trendUp" className="h-4 w-4 text-amber-600" />
                 <span>{isEs ? "CLV Same-Book (Misma Casa)" : "Same-Book CLV"}</span>
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
@@ -260,7 +251,7 @@ export function EvidenceCard({
           <div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <Activity className="h-4 w-4 text-purple-600" />
+                <Icon name="metric" className="h-4 w-4 text-purple-600" />
                 <span>{isEs ? "Brier Score vs Mercado" : "Brier Score vs Market"}</span>
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
@@ -331,7 +322,7 @@ export function EvidenceCard({
           <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
               <span className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <Activity className="h-4 w-4 text-indigo-600" />
+                <Icon name="metric" className="h-4 w-4 text-indigo-600" />
                 <span>{isEs ? "Modelo Shadow Props (props_nb) vs Cierre de Casas" : "Props Shadow Model (props_nb) vs Book Close"}</span>
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">

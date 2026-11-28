@@ -6,7 +6,7 @@ import { CommandPalette } from "@/components/CommandPalette";
 import { GalaxyMap } from "@/components/GalaxyMap";
 import { getGalaxyMap, type GalaxyPlayerPoint } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
-import { Sparkles, Compass, Zap, Target } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 export default function GalaxyPage() {
   const { language, seasonId, seasonLabel } = usePreferences();
@@ -54,7 +54,7 @@ export default function GalaxyPage() {
           
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-2.5">
             <div className="p-2 rounded-xl bg-purple-50 border border-purple-200 text-purple-600 w-fit">
-              <Sparkles className="h-4 w-4" />
+              <Icon name="sparkle" className="h-4 w-4" />
             </div>
             <h3 className="text-sm font-extrabold text-slate-900">
               {language === "es" ? "¿Cómo funciona el Mapa Galaxia?" : "How does the Galaxy Map work?"}
@@ -68,7 +68,7 @@ export default function GalaxyPage() {
 
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-2.5">
             <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 w-fit">
-              <Zap className="h-4 w-4" />
+              <Icon name="energy" className="h-4 w-4" />
             </div>
             <h3 className="text-sm font-extrabold text-slate-900">
               {language === "es" ? "Clustering Blando (GMM Probabilístico)" : "Soft Clustering (Probabilistic GMM)"}
@@ -82,7 +82,7 @@ export default function GalaxyPage() {
 
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-2.5">
             <div className="p-2 rounded-xl bg-orange-50 border border-orange-200 text-orange-600 w-fit">
-              <Target className="h-4 w-4" />
+              <Icon name="goal" className="h-4 w-4" />
             </div>
             <h3 className="text-sm font-extrabold text-slate-900">
               {language === "es" ? "Filtrado por Arquetipo & Búsqueda" : "Archetype Filtering & Search"}

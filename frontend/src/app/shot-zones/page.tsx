@@ -8,7 +8,7 @@ import {
   getParallelShotZones,
   type ParallelShotZonesResponse,
 } from "@/lib/api";
-import { Target, AlertCircle, RefreshCw } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { usePreferences } from "@/context/PreferencesContext";
 
 export default function ShotZonesPage() {
@@ -67,7 +67,7 @@ export default function ShotZonesPage() {
             <div className="flex flex-col items-center text-center space-y-4">
               {/* Pill Badge */}
               <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-4 py-1 text-xs font-black text-orange-800 shadow-2xs">
-                <Target className="h-3.5 w-3.5 text-orange-600" />
+                <Icon name="shotZones" className="h-3.5 w-3.5 text-orange-600" />
                 <span>
                   {isEs
                     ? "SCOUTING MULTIVARIABLE • COORDENADAS PARALELAS"
@@ -99,7 +99,7 @@ export default function ShotZonesPage() {
           {/* Loading State */}
           {loading && (
             <div className="flex flex-col items-center justify-center py-24 space-y-4">
-              <RefreshCw className="h-10 w-10 text-orange-500 animate-spin" />
+              <Icon name="refresh" className="h-10 w-10 text-orange-500 animate-spin" />
               <p className="text-sm font-bold text-slate-500">
                 {isEs
                   ? `Calculando splines y percentiles de la cohorte para la temporada ${season}...`
@@ -111,7 +111,7 @@ export default function ShotZonesPage() {
           {/* Error State */}
           {error && !loading && (
             <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-6 text-center space-y-3">
-              <AlertCircle className="h-8 w-8 text-rose-500 mx-auto" />
+              <Icon name="statusError" className="h-8 w-8 text-rose-500 mx-auto" />
               <div className="text-base font-bold text-rose-900">
                 {isEs ? "Error al cargar datos" : "Error loading data"}
               </div>
@@ -120,7 +120,7 @@ export default function ShotZonesPage() {
                 onClick={() => setSeason((prev) => prev)}
                 className="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition-colors inline-flex items-center gap-1.5"
               >
-                <RefreshCw className="h-3.5 w-3.5" />
+                <Icon name="refresh" className="h-3.5 w-3.5" />
                 {isEs ? "Reintentar" : "Retry"}
               </button>
             </div>

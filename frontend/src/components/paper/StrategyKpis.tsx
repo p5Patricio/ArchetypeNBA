@@ -3,14 +3,7 @@
 import React from "react";
 import { type StrategySummary } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
-import {
-  ArrowUpRight,
-  ArrowDownRight,
-  Minus,
-  Coins,
-  Percent,
-  CheckCircle2,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 interface StrategyKpisProps {
   strategies: StrategySummary[];
@@ -110,7 +103,7 @@ export function StrategyKpis({ strategies, loading }: StrategyKpisProps) {
   if (!strategies || strategies.length === 0) {
     return (
       <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center">
-        <Coins className="mx-auto h-8 w-8 text-slate-400 mb-2" />
+        <Icon name="cash" className="mx-auto h-8 w-8 text-slate-400 mb-2" />
         <p className="text-sm font-semibold text-slate-700">
           {isEs ? "No hay estrategias registradas todavía" : "No registered strategies yet"}
         </p>
@@ -142,7 +135,7 @@ export function StrategyKpis({ strategies, loading }: StrategyKpisProps) {
               {/* Header: Name + Badge */}
               <div className="flex items-center justify-between gap-2 mb-3">
                 <h3 className="font-bold text-sm text-slate-900 tracking-tight flex items-center gap-1.5">
-                  <Coins className="h-4 w-4 text-orange-500 shrink-0" />
+                  <Icon name="cash" className="h-4 w-4 text-orange-500 shrink-0" />
                   <span>{meta.title}</span>
                 </h3>
                 <span
@@ -183,11 +176,11 @@ export function StrategyKpis({ strategies, loading }: StrategyKpisProps) {
                     }`}
                   >
                     {isProfit ? (
-                      <ArrowUpRight className="h-4 w-4 shrink-0 text-emerald-600" />
+                      <Icon name="trendUp" className="h-4 w-4 shrink-0 text-emerald-600" />
                     ) : isLoss ? (
-                      <ArrowDownRight className="h-4 w-4 shrink-0 text-rose-600" />
+                      <Icon name="trendDown" className="h-4 w-4 shrink-0 text-rose-600" />
                     ) : (
-                      <Minus className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                      <Icon name="neutral" className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                     )}
                     <span>
                       {pnl > 0 ? `+${pnl.toFixed(2)}` : pnl.toFixed(2)} u
@@ -219,7 +212,7 @@ export function StrategyKpis({ strategies, loading }: StrategyKpisProps) {
               <div className="space-y-1.5 text-xs text-slate-600 border-t border-slate-100 pt-3 mb-4">
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500 flex items-center gap-1">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-slate-400" />
+                    <Icon name="statusOk" className="h-3.5 w-3.5 text-slate-400" />
                     {isEs ? "Cerradas / Pendientes:" : "Settled / Pending:"}
                   </span>
                   <span className="font-bold text-slate-800 tabular-nums">
@@ -230,7 +223,7 @@ export function StrategyKpis({ strategies, loading }: StrategyKpisProps) {
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500 flex items-center gap-1">
-                    <Percent className="h-3.5 w-3.5 text-slate-400" />
+                    <Icon name="percent" className="h-3.5 w-3.5 text-slate-400" />
                     {isEs ? "Tasa de Acierto (Win):" : "Win Rate:"}
                   </span>
                   <span className="font-bold text-slate-800 tabular-nums">

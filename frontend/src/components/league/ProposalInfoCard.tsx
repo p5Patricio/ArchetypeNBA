@@ -2,7 +2,7 @@
 
 import React from "react";
 import { usePreferences } from "@/context/PreferencesContext";
-import { FlaskConical, Calendar, Cpu } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 interface ProposalInfoCardProps {
   lastProposal?: string | null;
@@ -21,7 +21,7 @@ export function ProposalInfoCard({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-100 text-orange-600 shrink-0">
-            <FlaskConical className="h-5 w-5" />
+            <Icon name="experimental" className="h-5 w-5" />
           </div>
           <div>
             <h3 className="text-base sm:text-lg font-black text-slate-900">
@@ -37,7 +37,7 @@ export function ProposalInfoCard({
 
         {lastProposal && (
           <div className="flex items-center gap-1.5 text-xs text-slate-500 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl font-mono">
-            <Calendar className="h-3.5 w-3.5 text-slate-400" />
+            <Icon name="date" className="h-3.5 w-3.5 text-slate-400" />
             <span>
               {isEs ? "Última propuesta:" : "Last proposal:"}{" "}
               {new Date(lastProposal).toLocaleDateString(isEs ? "es-MX" : "en-US", {
@@ -52,7 +52,7 @@ export function ProposalInfoCard({
 
       <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4 text-xs text-slate-600 leading-relaxed space-y-2">
         <div className="font-semibold text-slate-800 flex items-center gap-1.5">
-          <Cpu className="h-4 w-4 text-orange-600" />
+          <Icon name="engine" className="h-4 w-4 text-orange-600" />
           <span>{isEs ? "Metodología Walk-Forward Time-Split:" : "Walk-Forward Time-Split Protocol:"}</span>
         </div>
         <p>

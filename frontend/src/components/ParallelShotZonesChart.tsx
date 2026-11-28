@@ -7,18 +7,7 @@ import {
   type LeagueAveragesMap,
   type ShotZonePreset,
 } from "@/lib/api";
-import {
-  Search,
-  X,
-  SlidersHorizontal,
-  Info,
-  Layers,
-  Flame,
-  Award,
-  BarChart3,
-  Target,
-  Sparkles,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 interface ParallelShotZonesChartProps {
   players: ParallelPlayerItem[];
@@ -179,7 +168,7 @@ export function ParallelShotZonesChart({
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-500 text-white shadow-md shadow-orange-500/20 shrink-0">
-            <Target className="h-5 w-5" />
+            <Icon name="goal" className="h-5 w-5" />
           </div>
           <div>
             <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 flex items-center gap-2">
@@ -246,7 +235,7 @@ export function ParallelShotZonesChart({
                 : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
             }`}
           >
-            <Layers className="h-3.5 w-3.5" />
+            <Icon name="layers" className="h-3.5 w-3.5" />
             300 Jugadores
           </button>
 
@@ -259,7 +248,7 @@ export function ParallelShotZonesChart({
                 : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
             }`}
           >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <Icon name="filters" className="h-3.5 w-3.5" />
             Media de Liga
           </button>
         </div>
@@ -269,7 +258,7 @@ export function ParallelShotZonesChart({
       {presets.length > 0 && (
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-2.5">
           <div className="flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-slate-500">
-            <Flame className="h-3.5 w-3.5 text-orange-500" />
+            <Icon name="hot" className="h-3.5 w-3.5 text-orange-500" />
             Duelos Tácticos & Comparaciones Destacadas:
           </div>
           <div className="flex flex-wrap gap-2">
@@ -324,7 +313,7 @@ export function ParallelShotZonesChart({
                 className="ml-1 rounded-full p-0.5 hover:bg-black/10 text-slate-400 hover:text-rose-600 transition"
                 aria-label={`Eliminar ${player.name}`}
               >
-                <X className="h-3 w-3" />
+                <Icon name="close" className="h-3 w-3" />
               </button>
             </div>
           ))}
@@ -339,7 +328,7 @@ export function ParallelShotZonesChart({
         {/* Live Search Autocomplete */}
         <div className="relative w-full sm:w-72">
           <div className="relative flex items-center rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-1.5 focus-within:border-orange-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-orange-500/10 transition">
-            <Search className="h-4 w-4 text-slate-400 shrink-0 mr-2" />
+            <Icon name="search" className="h-4 w-4 text-slate-400 shrink-0 mr-2" />
             <input
               type="text"
               placeholder="Buscar y añadir jugador..."
@@ -356,7 +345,7 @@ export function ParallelShotZonesChart({
                 onClick={() => setSearchQuery("")}
                 className="text-slate-400 hover:text-slate-600"
               >
-                <X className="h-3.5 w-3.5" />
+                <Icon name="close" className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
@@ -647,7 +636,7 @@ export function ParallelShotZonesChart({
         {/* Caption */}
         <div className="flex flex-wrap items-center justify-between text-[11px] font-medium text-slate-500 pt-3 border-t border-slate-100">
           <div className="flex items-center gap-1.5">
-            <Info className="h-3.5 w-3.5 text-slate-400" />
+            <Icon name="info" className="h-3.5 w-3.5 text-slate-400" />
             <span>
               Eje vertical: <strong>Percentil 100 (#1)</strong> en el tope hasta <strong>Percentil 0 (#300)</strong> en la base.
             </span>
@@ -662,7 +651,7 @@ export function ParallelShotZonesChart({
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <h3 className="text-sm font-black tracking-tight text-slate-900 flex items-center gap-2">
-            <Award className="h-4 w-4 text-orange-600" />
+            <Icon name="achievement" className="h-4 w-4 text-orange-600" />
             Detalle de Anotación por Jugador ({selectedPlayersWithColor.length})
           </h3>
           <span className="text-xs font-semibold text-slate-500">
@@ -724,7 +713,7 @@ export function ParallelShotZonesChart({
                     className="p-1 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-rose-600 transition"
                     title="Remover de la gráfica"
                   >
-                    <X className="h-4 w-4" />
+                    <Icon name="close" className="h-4 w-4" />
                   </button>
                 </div>
 

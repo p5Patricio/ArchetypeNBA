@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Info, ShieldCheck } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { usePreferences } from "@/context/PreferencesContext";
 
 interface InjuryNoticeBannerProps {
@@ -33,7 +33,7 @@ export function InjuryNoticeBanner({
     >
       <div className="flex items-start gap-3">
         <div className="rounded-xl bg-sky-100 p-2 text-sky-700 shrink-0 mt-0.5">
-          <Info className="h-4 w-4" />
+          <Icon name="info" className="h-4 w-4" />
         </div>
         <div className="space-y-1 text-xs">
           <div className="flex flex-wrap items-center gap-2">
@@ -43,7 +43,7 @@ export function InjuryNoticeBanner({
                 : "Official injury report not in use"}
             </span>
             <span className="inline-flex items-center gap-1 rounded-md bg-sky-100/80 px-2 py-0.5 text-[10px] font-bold text-sky-800">
-              <ShieldCheck className="h-3 w-3 text-sky-600" />
+              <Icon name="verified" className="h-3 w-3 text-sky-600" />
               <span>{isEs ? "Integridad de datos" : "Data integrity"}</span>
             </span>
           </div>

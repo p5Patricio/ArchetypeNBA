@@ -3,29 +3,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Dumbbell,
-  Target,
-  TrendingUp,
-  Zap,
-  Shield,
-  Flame,
-  Sparkles,
-  Activity,
-  CheckCircle2,
-  AlertTriangle,
-  Search,
-  ChevronDown,
-  Layers,
-  Award,
-  Clock,
-  Check,
-  BarChart3,
-  ArrowUpRight,
-  ArrowDownRight,
-  Minus,
-  Sparkle,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { Navbar } from "@/components/Navbar";
 import { TrainingTriRadar } from "@/components/TrainingTriRadar";
 import {
@@ -180,31 +158,31 @@ export default function TrainingCampPage() {
         return {
           label: language === "es" ? "Élite (+40%)" : "Elite (+40%)",
           classes: "border-purple-200 bg-purple-50 text-purple-700",
-          icon: Sparkles,
+          icon: "sparkle" as const,
         };
       case "strength":
         return {
           label: language === "es" ? "Fortaleza" : "Strength",
           classes: "border-emerald-200 bg-emerald-50 text-emerald-700",
-          icon: ArrowUpRight,
+          icon: "trendUp" as const,
         };
       case "average":
         return {
           label: language === "es" ? "En la Media" : "Average",
           classes: "border-slate-200 bg-slate-50 text-slate-600",
-          icon: Minus,
+          icon: "neutral" as const,
         };
       case "weakness":
         return {
           label: language === "es" ? "Punto Débil" : "Weakness",
           classes: "border-amber-200 bg-amber-50 text-amber-700",
-          icon: ArrowDownRight,
+          icon: "trendDown" as const,
         };
       case "critical_deficit":
         return {
           label: language === "es" ? "Déficit Crítico" : "Critical Gap",
           classes: "border-rose-200 bg-rose-50 text-rose-700 font-bold",
-          icon: AlertTriangle,
+          icon: "statusWarn" as const,
         };
     }
   };
@@ -220,7 +198,7 @@ export default function TrainingCampPage() {
           <div>
             <div className="flex items-center gap-2.5">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-cyan-600 text-white shadow-md shadow-cyan-600/20">
-                <Dumbbell className="h-5 w-5" />
+                <Icon name="training" className="h-5 w-5" />
               </div>
               <div>
                 <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 flex items-center gap-2">
@@ -345,7 +323,7 @@ export default function TrainingCampPage() {
           <div className="relative pt-2" ref={searchContainerRef}>
 
             <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-              <Search className="h-4 w-4 text-slate-400" />
+              <Icon name="search" className="h-4 w-4 text-slate-400" />
               <input
                 type="text"
                 placeholder={t("nav_search_placeholder") || "Buscar otro jugador de la NBA..."}
@@ -408,7 +386,7 @@ export default function TrainingCampPage() {
 
         {error && !loading && (
           <div className="rounded-3xl border border-rose-200 bg-rose-50 p-8 text-center text-rose-800">
-            <AlertTriangle className="mx-auto h-8 w-8 text-rose-600 mb-2" />
+            <Icon name="statusError" className="mx-auto h-8 w-8 text-rose-600 mb-2" />
             <h3 className="text-base font-bold">Error en el análisis de entrenamiento</h3>
             <p className="text-xs mt-1">{error}</p>
           </div>
@@ -496,7 +474,7 @@ export default function TrainingCampPage() {
                 <div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Award className="h-5 w-5 text-cyan-600" />
+                      <Icon name="achievement" className="h-5 w-5 text-cyan-600" />
                       <h3 className="text-base font-extrabold text-slate-900">
                         {t("training_role_assessment") || "Diagnóstico de Cumplimiento de Rol"}
                       </h3>
@@ -551,7 +529,7 @@ export default function TrainingCampPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                   <div className="space-y-2">
                     <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700">
-                      <CheckCircle2 className="h-4 w-4" />
+                      <Icon name="statusOk" className="h-4 w-4" />
                       <span>{language === "es" ? "Fortalezas en su Posición" : "Positional Strengths"}</span>
                     </div>
                     <ul className="space-y-1.5">
@@ -572,7 +550,7 @@ export default function TrainingCampPage() {
 
                   <div className="space-y-2">
                     <div className="flex items-center gap-1.5 text-xs font-bold text-amber-700">
-                      <AlertTriangle className="h-4 w-4" />
+                      <Icon name="statusWarn" className="h-4 w-4" />
                       <span>{language === "es" ? "Áreas Críticas por Desarrollar" : "Primary Deficits to Address"}</span>
                     </div>
                     <ul className="space-y-1.5">
@@ -604,7 +582,7 @@ export default function TrainingCampPage() {
                 <div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Layers className="h-5 w-5 text-cyan-600" />
+                      <Icon name="layers" className="h-5 w-5 text-cyan-600" />
                       <h3 className="text-base font-extrabold text-slate-900">
                         {t("training_radar_title") || "Radar Tri-Dimensional de Rendimiento"}
                       </h3>
@@ -652,7 +630,7 @@ export default function TrainingCampPage() {
                 <div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <BarChart3 className="h-5 w-5 text-cyan-600" />
+                      <Icon name="barChart" className="h-5 w-5 text-cyan-600" />
                       <h3 className="text-base font-extrabold text-slate-900">
                         {t("training_gaps_title") || "Matriz de Brechas Estadísticas"}
                       </h3>
@@ -682,8 +660,7 @@ export default function TrainingCampPage() {
                     <tbody className="divide-y divide-slate-100 font-medium">
                       {analysis.stat_gaps.map((gap) => {
                         const statusBadge = getStatusBadge(gap.status);
-                        const Icon = statusBadge.icon;
-                        const isGapSelected = highlightedStat === gap.stat_key;
+                                                const isGapSelected = highlightedStat === gap.stat_key;
                         return (
                           <tr
                             key={gap.stat_key}
@@ -726,7 +703,7 @@ export default function TrainingCampPage() {
                               <span
                                 className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold ${statusBadge.classes}`}
                               >
-                                <Icon className="h-3 w-3" />
+                                <Icon name={statusBadge.icon} className="h-3 w-3" />
                                 <span>{statusBadge.label}</span>
                               </span>
                             </td>
@@ -748,7 +725,7 @@ export default function TrainingCampPage() {
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 pb-5">
                 <div>
                   <div className="flex items-center gap-2">
-                    <Target className="h-5 w-5 text-cyan-600" />
+                    <Icon name="goal" className="h-5 w-5 text-cyan-600" />
                     <h3 className="text-lg font-black text-slate-900">
                       {t("training_plans_title") || "Prescripción de Entrenamiento Personalizado"}
                     </h3>
@@ -773,10 +750,10 @@ export default function TrainingCampPage() {
                             : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-slate-100"
                         }`}
                       >
-                        {regime.regime_id === "balanced" && <Sparkles className="h-3.5 w-3.5" />}
-                        {regime.regime_id === "shooting_focus" && <Flame className="h-3.5 w-3.5" />}
-                        {regime.regime_id === "defensive_lockdown" && <Shield className="h-3.5 w-3.5" />}
-                        {regime.regime_id === "playmaking_mastery" && <Zap className="h-3.5 w-3.5" />}
+                        {regime.regime_id === "balanced" && <Icon name="sparkle" className="h-3.5 w-3.5" />}
+                        {regime.regime_id === "shooting_focus" && <Icon name="hot" className="h-3.5 w-3.5" />}
+                        {regime.regime_id === "defensive_lockdown" && <Icon name="defense" className="h-3.5 w-3.5" />}
+                        {regime.regime_id === "playmaking_mastery" && <Icon name="energy" className="h-3.5 w-3.5" />}
                         <span>{language === "es" ? regime.title_es : regime.title_en}</span>
                       </button>
                     );
@@ -854,11 +831,11 @@ export default function TrainingCampPage() {
 
                         <div className="space-y-2 pt-3 border-t border-slate-100">
                           <div className="flex items-center gap-1.5 text-xs text-slate-700 font-semibold">
-                            <Clock className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                            <Icon name="clock" className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                             <span className="truncate">{drill.sets_and_reps}</span>
                           </div>
                           <div className="flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800">
-                            <Zap className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                            <Icon name="energy" className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                             <span className="truncate">
                               {language === "es" ? drill.projected_impact_es : drill.projected_impact_en}
                             </span>

@@ -17,7 +17,7 @@ import {
 import { Line } from "react-chartjs-2";
 import { type PaperBankrollResponse } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
-import { LineChart, ArrowUpRight, ArrowDownRight, Layers } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 // Register ChartJS modules
 ChartJS.register(
@@ -329,7 +329,7 @@ export function BankrollChart({ data, loading }: BankrollChartProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-0.5 text-[11px] font-black text-orange-800 mb-2">
-            <LineChart className="h-3 w-3 text-orange-600" />
+            <Icon name="series" className="h-3 w-3 text-orange-600" />
             <span>{isEs ? "TRAYECTORIA DE CAPITAL" : "CAPITAL TRAJECTORY"}</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
@@ -346,7 +346,7 @@ export function BankrollChart({ data, loading }: BankrollChartProps) {
       {/* Chart Canvas Area */}
       {!hasData || !chartData ? (
         <div className="flex flex-col items-center justify-center h-64 rounded-2xl border border-dashed border-slate-300 bg-slate-50/50 p-6 text-center">
-          <Layers className="h-8 w-8 text-slate-400 mb-2" />
+          <Icon name="empty" className="h-8 w-8 text-slate-400 mb-2" />
           <p className="text-sm font-semibold text-slate-700">
             {isEs ? "Aún no hay apuestas finalizadas para graficar" : "No settled bets to chart yet"}
           </p>
@@ -433,8 +433,8 @@ export function BankrollChart({ data, loading }: BankrollChartProps) {
                               isUp ? "text-emerald-600" : isDown ? "text-rose-600" : "text-slate-600"
                             }`}
                           >
-                            {isUp && <ArrowUpRight className="h-3.5 w-3.5" />}
-                            {isDown && <ArrowDownRight className="h-3.5 w-3.5" />}
+                            {isUp && <Icon name="trendUp" className="h-3.5 w-3.5" />}
+                            {isDown && <Icon name="trendDown" className="h-3.5 w-3.5" />}
                             <span>
                               {s.pnl > 0 ? `+${s.pnl.toFixed(2)}` : s.pnl.toFixed(2)} u ({s.roi > 0 ? "+" : ""}
                               {s.roi.toFixed(1)}%)

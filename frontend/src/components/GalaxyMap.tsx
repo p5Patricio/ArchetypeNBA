@@ -5,22 +5,7 @@ import { useRouter } from "next/navigation";
 import { type GalaxyPlayerPoint } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
 import { PlayerAvatar } from "./PlayerAvatar";
-import {
-  Sparkles,
-  Search,
-  Compass,
-  ArrowUpRight,
-  ArrowUp,
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  Shield,
-  Zap,
-  Target,
-  Activity,
-  Flame,
-  UserCheck,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 interface GalaxyMapProps {
   players: GalaxyPlayerPoint[];
@@ -102,7 +87,7 @@ export function GalaxyMap({
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-xl bg-purple-50 border border-purple-200 text-purple-600">
-              <Sparkles className="h-4 w-4" />
+              <Icon name="sparkle" className="h-4 w-4" />
             </span>
             <h2 className="text-xl font-extrabold tracking-tight text-slate-900">
               {language === "es" ? "Mapa Galaxia Táctica UMAP (2D Manifold)" : "Tactical Galaxy Map (2D UMAP Manifold)"}
@@ -125,13 +110,13 @@ export function GalaxyMap({
                 : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
             }`}
           >
-            <Compass className="h-3.5 w-3.5" />
+            <Icon name="guide" className="h-3.5 w-3.5" />
             {language === "es" ? "Guía de Ejes" : "Axis Guide"}
           </button>
 
           {/* Live Search Input */}
           <div className="relative flex items-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 w-full md:w-72 focus-within:border-purple-500 focus-within:bg-white transition">
-            <Search className="h-3.5 w-3.5 text-slate-400 mr-2 shrink-0" />
+            <Icon name="search" className="h-3.5 w-3.5 text-slate-400 mr-2 shrink-0" />
             <input
               type="text"
               value={searchQuery}
@@ -190,7 +175,7 @@ export function GalaxyMap({
           {/* Top Axis Label */}
           <div className="flex justify-center">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-4 py-1 text-xs font-bold text-orange-700 shadow-2xs">
-              <ArrowUp className="h-3.5 w-3.5 text-orange-600" />
+              <Icon name="arrowUp" className="h-3.5 w-3.5 text-orange-600" />
               <span>{language === "es" ? "ALTO USO & CREACIÓN HELIOCÉNTRICA" : "HIGH USAGE & HELIOCENTRIC SCORING"}</span>
             </div>
           </div>
@@ -200,7 +185,7 @@ export function GalaxyMap({
             
             {/* Left Axis Label */}
             <div className="hidden sm:flex flex-col items-center justify-center rounded-2xl border border-blue-200 bg-blue-50/80 p-2.5 text-center shadow-2xs max-w-[76px] shrink-0">
-              <ArrowLeft className="h-4 w-4 text-blue-600 mb-1" />
+              <Icon name="arrowLeft" className="h-4 w-4 text-blue-600 mb-1" />
               <span className="text-[9px] font-black uppercase text-blue-900 leading-tight">
                 {language === "es" ? "DOMINIO INTERIOR" : "INTERIOR RIM"}
               </span>
@@ -308,7 +293,7 @@ export function GalaxyMap({
 
             {/* Right Axis Label */}
             <div className="hidden sm:flex flex-col items-center justify-center rounded-2xl border border-cyan-200 bg-cyan-50/80 p-2.5 text-center shadow-2xs max-w-[76px] shrink-0">
-              <ArrowRight className="h-4 w-4 text-cyan-600 mb-1" />
+              <Icon name="arrowRight" className="h-4 w-4 text-cyan-600 mb-1" />
               <span className="text-[9px] font-black uppercase text-cyan-900 leading-tight">
                 {language === "es" ? "TRIPLES & ESPACIO" : "3-POINT SPACE"}
               </span>
@@ -322,7 +307,7 @@ export function GalaxyMap({
           {/* Bottom Axis Label */}
           <div className="flex justify-center">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-4 py-1 text-xs font-bold text-slate-700 shadow-2xs">
-              <ArrowDown className="h-3.5 w-3.5 text-slate-500" />
+              <Icon name="arrowDown" className="h-3.5 w-3.5 text-slate-500" />
               <span>{language === "es" ? "ROLES COMPLEMENTARIOS & ESPECIALISTAS (3&D / Conectores)" : "COMPLEMENTARY & DEFENSIVE SPECIALISTS (3&D / Connectors)"}</span>
             </div>
           </div>
@@ -335,7 +320,7 @@ export function GalaxyMap({
             
             <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
               <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
-                <UserCheck className="h-4 w-4 text-purple-600" />
+                <Icon name="userCheck" className="h-4 w-4 text-purple-600" />
                 <span>{language === "es" ? "Inspector de Jugador" : "Player Inspector"}</span>
               </div>
               {activeInspectorPlayer && (
@@ -431,7 +416,7 @@ export function GalaxyMap({
                   className="w-full flex items-center justify-center gap-2 rounded-2xl bg-slate-900 py-3.5 text-xs font-bold text-white shadow-xs hover:bg-orange-600 transition cursor-pointer"
                 >
                   <span>{language === "es" ? "Abrir Scouting Lab Completo" : "Open Full Scouting Lab"}</span>
-                  <ArrowUpRight className="h-4 w-4" />
+                  <Icon name="arrowRight" className="h-4 w-4" />
                 </button>
               </div>
             ) : (
@@ -450,7 +435,7 @@ export function GalaxyMap({
         <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-3 transition-all">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-              <Compass className="h-4 w-4 text-purple-600" />
+              <Icon name="guide" className="h-4 w-4 text-purple-600" />
               <span>{language === "es" ? "Guía Táctica de los 4 Cuadrantes Espaciales" : "4-Quadrant Tactical Orientation Guide"}</span>
             </div>
             <span className="text-[11px] font-mono font-semibold text-slate-400">PCA Vector Space</span>
@@ -462,7 +447,7 @@ export function GalaxyMap({
             <div className="rounded-xl border border-orange-200 bg-white p-3.5 shadow-2xs space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="font-black text-orange-600">↗ Cuadrante I (Arriba-Derecha)</span>
-                <Zap className="h-3.5 w-3.5 text-orange-500" />
+                <Icon name="energy" className="h-3.5 w-3.5 text-orange-500" />
               </div>
               <div className="font-bold text-slate-900">Motores Heliocéntricos & Estrellas</div>
               <p className="text-[11px] text-slate-600 leading-tight">
@@ -474,7 +459,7 @@ export function GalaxyMap({
             <div className="rounded-xl border border-purple-200 bg-white p-3.5 shadow-2xs space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="font-black text-purple-600">↖ Cuadrante II (Arriba-Izquierda)</span>
-                <Activity className="h-3.5 w-3.5 text-purple-500" />
+                <Icon name="metric" className="h-3.5 w-3.5 text-purple-500" />
               </div>
               <div className="font-bold text-slate-900">Unicornios & Interiores Creadores</div>
               <p className="text-[11px] text-slate-600 leading-tight">
@@ -486,7 +471,7 @@ export function GalaxyMap({
             <div className="rounded-xl border border-blue-200 bg-white p-3.5 shadow-2xs space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="font-black text-blue-600">↙ Cuadrante III (Abajo-Izquierda)</span>
-                <Shield className="h-3.5 w-3.5 text-blue-500" />
+                <Icon name="defense" className="h-3.5 w-3.5 text-blue-500" />
               </div>
               <div className="font-bold text-slate-900">Protectores de Aro Tradicionales</div>
               <p className="text-[11px] text-slate-600 leading-tight">
@@ -498,7 +483,7 @@ export function GalaxyMap({
             <div className="rounded-xl border border-cyan-200 bg-white p-3.5 shadow-2xs space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="font-black text-cyan-600">↘ Cuadrante IV (Abajo-Derecha)</span>
-                <Target className="h-3.5 w-3.5 text-cyan-500" />
+                <Icon name="goal" className="h-3.5 w-3.5 text-cyan-500" />
               </div>
               <div className="font-bold text-slate-900">Especialistas 3&D & Conectores</div>
               <p className="text-[11px] text-slate-600 leading-tight">

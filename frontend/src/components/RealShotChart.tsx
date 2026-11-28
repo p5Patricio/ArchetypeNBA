@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { usePreferences } from "@/context/PreferencesContext";
-import { Target } from "lucide-react";
 
 export interface ShotCoordinate {
   id: number;

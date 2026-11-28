@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { usePreferences } from "@/context/PreferencesContext";
-import { PieChart, Sparkles } from "lucide-react";
 
 export interface PizzaMetric {
   key: string;

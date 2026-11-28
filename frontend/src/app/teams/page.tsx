@@ -8,16 +8,7 @@ import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { TeamLogo } from "@/components/TeamLogo";
 import { getTeams, getPlayers, type Team, type PlayerListItem } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
-import {
-  Shield,
-  Search,
-  Users,
-  Award,
-  ArrowUpRight,
-  TrendingUp,
-  MapPin,
-  Flame,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 export default function TeamsPage() {
   const { t, language, seasonId, seasonLabel } = usePreferences();
@@ -87,7 +78,7 @@ export default function TeamsPage() {
           <div>
             <div className="flex items-center gap-2">
               <span className="p-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-600">
-                <Shield className="h-4 w-4" />
+                <Icon name="teams" className="h-4 w-4" />
               </span>
               <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
                 {t("teams_title")}
@@ -101,7 +92,7 @@ export default function TeamsPage() {
           <div className="flex flex-wrap items-center gap-3">
             {/* Team Search Input */}
             <div className="relative flex items-center rounded-xl border border-slate-200 bg-white px-3 py-1.5 w-full sm:w-56 focus-within:border-sky-500 transition shadow-2xs">
-              <Search className="h-3.5 w-3.5 text-slate-400 mr-2 shrink-0" />
+              <Icon name="search" className="h-3.5 w-3.5 text-slate-400 mr-2 shrink-0" />
               <input
                 type="text"
                 value={searchTeam}
@@ -292,7 +283,7 @@ export default function TeamsPage() {
                               {p.ast ? p.ast.toFixed(1) : 0}
                             </div>
                           </div>
-                          <ArrowUpRight className="h-3.5 w-3.5 text-slate-300 group-hover:text-orange-600 transition-colors ml-1" />
+                          <Icon name="arrowRight" className="h-3.5 w-3.5 text-slate-300 group-hover:text-orange-600 transition-colors ml-1" />
                         </div>
                       </Link>
                     ))
