@@ -24,6 +24,7 @@ What to build next and why, in priority order. Each item states the reason, how 
 | 10 | Legacy cleanup (done) | M | Dead code and confusing duplicates |
 | 11 | Fix `props_engine.load_baselines_from_db` (done) | S | It reads a SQLite file that does not exist |
 | 12 | Weekly view: predictions, injuries and candidate paper bets for next 7-14 days (done) | M | Visibility over upcoming week games, model edges and injury context |
+| 13 | Architectural audit backlog (lazy-import cycles, layering leaks, god files, unused/dead code — branch `fix/audit-2026-11-28`) | M | Structural debt found by the 2026-11-28 audit; no behaviour change |
 
 Small fixes found while writing these docs are listed at the end ([hygiene](#hygiene-fixes)).
 
@@ -188,13 +189,13 @@ Props quotes and shadow evaluation are completed under WP-S2:
 
 ## 9. CI that runs the test suite (done)
 
-**Why.** There is no CI; every pull request relies on someone running `pytest` by hand and saying so. The suite is offline and deterministic (757 tests, about 2 minutes), so it fits a hosted runner.
+**Why.** There is no CI; every pull request relies on someone running `pytest` by hand and saying so. The suite is offline and deterministic (~1,090 tests, about 2 minutes), so it fits a hosted runner.
 
 **Acceptance criteria.**
 
 - [x] A GitHub Actions workflow on pull requests and pushes to `main`: Python 3.12, install `backend/requirements.txt`, `cd backend && python -m pytest -q`.
 - [x] Optionally `npx tsc --noEmit` in `frontend/`.
-- [x] Decide the runner: on Linux the four PowerShell tests skip; on `windows-latest` all 757 run.
+- [x] Decide the runner: on Linux the four PowerShell tests skip; on `windows-latest` all ~1,090 run.
 
 **Risks.** Dependency drift (the requirements pin only lower bounds); minutes.
 
@@ -228,6 +229,24 @@ Props quotes and shadow evaluation are completed under WP-S2:
 **Risks.** The props UI changes behavior (fewer players) once the fabricated baselines go.
 
 **First step.** Write the failing test against an in-memory database, then replace the SQLite access.
+
+## 13. Architectural audit backlog (branch `fix/audit-2026-11-28`)
+
+**Why.** The 2026-11-28 audit (`odd/tasks/audit-fixes-2026-11-28.md`) found structural debt while the fabrication and quota-guard fixes in the same branch were applied. These are layering/import problems, not behaviour bugs.
+
+- Two lazy-import cycles: `model_registry` ↔ `elo_service`, and `odds_api_service` ↔ `odds_snapshot` (each imports the other only inside a function to avoid a hard cycle at module load).
+- Layering leaks: a repository importing a service, and `analytics` (meant to be pure, no I/O) importing the database.
+- God files: `frontend/src/lib/api.ts` (1565 lines), `backend/app/services/injury_report_service.py` (1456), `backend/app/models.py` (1252).
+- Unused `frontend/src/components/reactbits/*` (6 files: `BorderBeam`, `CountUp`, `DecryptedText`, `GridPattern`, `ShinyText`, `SpotlightCard`) and test-only `backend/app/services/elo.py` + `services/similarity.py` (imported only by `tests/`).
+
+**Acceptance criteria.**
+
+- [ ] Each import cycle broken by moving the shared code to a lower-level module.
+- [ ] `analytics/` is pure again (no DB import); repositories no longer import services.
+- [ ] The god files split along feature boundaries.
+- [ ] Unused and test-only files deleted (after confirming no non-test importer).
+
+**First step.** Break the two cycles first (they are the riskiest), then delete the dead files with an importer check.
 
 ## Hygiene fixes
 
@@ -271,4 +290,4 @@ Small items found while documenting (2026-10-26). Each is a few lines.
 
 ## Next step
 
-Start item 1 with the question to the user above.
+Start item 13 (the architectural audit backlog) in branch `fix/audit-2026-11-28`: break the two import cycles first, then delete the unused/dead files with an importer check.

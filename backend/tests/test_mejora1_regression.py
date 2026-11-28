@@ -46,6 +46,7 @@ from app.services.odds_snapshot import (
     gaussian_clv_adjustment,
 )
 from app.services.settlement import fill_clv
+from tests.fixtures.props_baselines import get_standard_star_baselines
 
 TIPOFF = datetime(2026, 10, 21, 23, 30, tzinfo=timezone.utc)
 NOW = TIPOFF + timedelta(hours=4)
@@ -663,7 +664,7 @@ def isolated_props(monkeypatch, tmp_path):
         lambda self, items: SlateAnalysisResult(modifiers=[], slate_summary="Test slate."),
     )
     monkeypatch.setattr(
-        PropsEngine, "load_baselines_from_db", lambda self, *a, **k: self.get_standard_star_baselines()
+        PropsEngine, "load_baselines_from_db", lambda self, *a, **k: get_standard_star_baselines()
     )
     return monkeypatch
 

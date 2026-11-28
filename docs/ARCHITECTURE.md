@@ -220,7 +220,7 @@ Table count: the models define 20 tables (11 platform, 9 quant: `sportsbook`, `g
 
 ### Migration chain
 
-`001` -> `ad04e02dc85c` (game logs, shots, advanced stats, similarity, Elo table) -> `4125a71b06bf` (contracts, matchups) -> `9c3e5a7d1f42` (quant schema and views) -> `b7d41e9a2c85` (capture markers) -> `c4e8a1d63f27` (unique bet per prediction and strategy) -> `d7a2f5b81c39` (roles, `model_evaluation`, per-model Elo) -> `e3f8b1a4c9d2` (add kelly_shrunk and market_edge staking strategies) -> `f1a9c3d7e5b2` (odds capture presence) -> `a2c4e6f8b1d3` (benchmark role) -> `b3d5f7a9c1e4` (shadow role) -> `c5e7a9b1d3f6` (injury and lineup snapshots) -> `d6f8b0c2e4a7` (SGO daily capture, consensus snapshot) -> `a8c2e4f6b0d1` (`calibrated` strategy and `simulated_bet.blend_weight`) -> `e9b1d3f5a7c2` (`historical_game_line`, archived pre-game lines; **head**). The migrations are hand-written for PostgreSQL; `alembic current` must print the head after every deploy.
+`001` -> `ad04e02dc85c` (game logs, shots, advanced stats, similarity, Elo table) -> `4125a71b06bf` (contracts, matchups) -> `9c3e5a7d1f42` (quant schema and views) -> `b7d41e9a2c85` (capture markers) -> `c4e8a1d63f27` (unique bet per prediction and strategy) -> `d7a2f5b81c39` (roles, `model_evaluation`, per-model Elo) -> `e3f8b1a4c9d2` (add kelly_shrunk and market_edge staking strategies) -> `f1a9c3d7e5b2` (odds capture presence) -> `a2c4e6f8b1d3` (benchmark role) -> `b3d5f7a9c1e4` (shadow role) -> `c5e7a9b1d3f6` (injury and lineup snapshots) -> `d6f8b0c2e4a7` (SGO daily capture, consensus snapshot) -> `a8c2e4f6b0d1` (`calibrated` strategy and `simulated_bet.blend_weight`) -> `e9b1d3f5a7c2` (`historical_game_line`, archived pre-game lines) -> `f3c5e7a9b2d4` (OddsPapi tables) -> `a4d6f8b0c3e5` (injury backfill slot ledger) -> `c7e9a1b3d5f8` (`line_move` strategy) -> `e2a5c9d3f7b1` (`clv_line_adjusted_pct`; **head**). The migrations are hand-written for PostgreSQL; `alembic current` must print the head after every deploy.
 
 ## 4. Module map
 
@@ -254,7 +254,7 @@ Table count: the models define 20 tables (11 platform, 9 quant: `sportsbook`, `g
 | `league_report.py` | Data and text of the "Model league" section |
 | `paper_report.py` | Data and text of the paper-trading report |
 
-Adjacent, not part of the loop: `injury_scraper.py` (broken, fabricates data: see [`ROADMAP.md`](ROADMAP.md) item 1), `gemini_analyzer.py` and `telegram_service.py` (props pipeline), and `db_transfer.py` (the export, verify and import logic behind `scripts/db_transfer.py`, see [`DB_TRANSFER.md`](DB_TRANSFER.md)).
+Adjacent, not part of the loop: `injury_scraper.py` (reads stored `injury_report_snapshot` rows for the props pipeline — no fabricated fallback, see [`DECISIONS.md`](DECISIONS.md) D-62), `gemini_analyzer.py` and `telegram_service.py` (props pipeline), and `db_transfer.py` (the export, verify and import logic behind `scripts/db_transfer.py`, see [`DB_TRANSFER.md`](DB_TRANSFER.md)).
 
 Platform services (not documented here): `cache`, `clustering`, `data_update`, `doppelgangers`, `elo` (a legacy, unrelated `EloService`), `financial`, `historical`, `lineup`, `matchup_service`, `parallel_zones`, `pizza_chart`, `player`, `real_shotchart`, `report` (and `scouting_report/`), `similarity`, `team`, `training`, `versus`.
 
@@ -277,7 +277,7 @@ Platform services (not documented here): `cache`, `clustering`, `data_update`, `
 
 ### Tests
 
-`backend/tests` (offline, deterministic, seeded). `tests/synthetic_league.py` generates fake leagues for the lab and the leak checks; tests marked `simulation` are Monte Carlo checks of the statistical rules (seconds, not milliseconds). 757 tests passed on 2026-10-26.
+`backend/tests` (offline, deterministic, seeded). `tests/synthetic_league.py` generates fake leagues for the lab and the leak checks; tests marked `simulation` are Monte Carlo checks of the statistical rules (seconds, not milliseconds). ~1,090 tests passed on 2026-11-28.
 
 ## 5. API surface touching the quant parts
 
@@ -285,8 +285,8 @@ Platform services (not documented here): `cache`, `clustering`, `data_update`, `
 |----------|-------------|-----------------|
 | `GET /api/v1/health` | Status and `db_connected` | Used by `start_services.ps1` to wait for readiness |
 | `GET /api/v1/seasons` | Seasons; hides seasons that have no player stats unless they are active | Protects the frontend from the empty 2026-27 row |
-| `GET /api/v1/props/today` | Cached Monte Carlo player props | Reads a 1 h in-memory cache, then the on-disk cache file (no age check); `refresh=true` recomputes |
-| `POST /api/v1/props/run-analysis` | Recompute the props slate now | **Spends The Odds API credits** (up to 2 events x 3 markets = 6) and Gemini quota, outside the tick's credit guard |
+| `GET /api/v1/props/today` | Cached Monte Carlo player props | Reads a 1 h in-memory cache, then the on-disk cache file; the response reports cache freshness (`stale`, `age_seconds`); `refresh=true` recomputes |
+| `POST /api/v1/props/run-analysis` | Recompute the props slate now | **Spends The Odds API credits** (up to 2 events x 3 markets = 6) and Gemini quota, guarded by `PROPS_MIN_REMAINING = 35`; returns HTTP 429 below the floor |
 | `POST /api/v1/system/shutdown` | Stops both web services through `scripts/delayed_stop.ps1` | Windows only; **no CSRF or origin guard** (see [`ROADMAP.md`](ROADMAP.md)) |
 
 There is no endpoint for odds, predictions, bets, evaluations or the model league.

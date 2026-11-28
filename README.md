@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/TypeScript-5.0+-3178C6?style=flat-square&logo=typescript" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-4.0-38B2AC?style=flat-square&logo=tailwind-css" alt="Tailwind CSS" />
   <img src="https://img.shields.io/badge/scikit--learn-ML_Engine-F7931E?style=flat-square&logo=scikit-learn" alt="scikit-learn" />
-  <img src="https://img.shields.io/badge/Tests-757%20Passed-emerald?style=flat-square" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-~1,090%20passed-emerald?style=flat-square" alt="~1,090 tests" />
   <img src="https://img.shields.io/badge/License-not%20specified-lightgrey?style=flat-square" alt="License" />
 </p>
 
@@ -52,7 +52,7 @@ flowchart LR
 | Champion | A FiveThirtyEight-style Elo (`elo_538` 1.1); challengers such as a 12-feature `margin_features` model run in shadow and never bet |
 | Judged by | Closing-line value and Brier against Pinnacle's de-vigged close, not ROI |
 | Safety | Free tiers only (500 odds credits a month, guarded), no fabricated data, every decision written to an audit table, a kill switch for automatic promotion |
-| Status (2026-10-26) | Live since the 2026-10-20 opener. Samples are tiny: the market is still better than the baseline, as expected |
+| Status (2026-11-28) | Live since the 2026-10-20 opener. There is still no evidence of edge: the market remains better than the baseline and the system does not generate profit, as expected |
 | Operated through | Command-line tools (`scripts/paper_report.py`, `scripts/model_league.py`); there is no web page for it yet |
 
 Read next: [methodology](docs/QUANT_MODULE.md) · [architecture](docs/ARCHITECTURE.md) · [operations runbook](docs/OPERATIONS.md) · [moving machines](docs/DB_TRANSFER.md) · [decision log](docs/DECISIONS.md) · [roadmap](docs/ROADMAP.md).
@@ -122,9 +122,9 @@ ArchetypeNBA/
 │   │   ├── schemas.py       # Pydantic v2 request/response models
 │   │   ├── services/        # Business logic, Monte Carlo simulators, odds capture, tick, model league, scouting report
 │   │   └── deps.py          # Database sessions & connection pooling
-│   ├── alembic/             # Hand-written PostgreSQL migrations (head: e3f8b1a4c9d2)
+│   ├── alembic/             # Hand-written PostgreSQL migrations (head: e2a5c9d3f7b1)
 │   ├── scripts/             # CLIs: run_tick, paper_report, model_league, model_lab, backfill_elo, db_transfer, ...
-│   └── tests/               # Pytest suite, offline and deterministic (757 tests passing on 2026-10-26)
+│   └── tests/               # Pytest suite, offline and deterministic (~1,090 tests)
 │
 ├── frontend/                 # Next.js 16 (App Router + Turbopack)
 │   ├── src/
@@ -211,10 +211,10 @@ python -m pytest -q
 ```
 
 ```
-757 passed, 1 warning in 140.60s (0:02:20)
+~1,090 passed in about 2 minutes
 ```
 
-(2026-10-26, Windows, Python 3.12. Without PowerShell installed, four tests of the Windows task registration are skipped.)
+(2026-11-28. Without PowerShell installed, four tests of the Windows task registration are skipped.)
 
 ---
 

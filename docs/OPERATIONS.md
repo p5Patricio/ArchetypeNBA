@@ -102,14 +102,14 @@ In Task Scheduler, `LastTaskResult` mirrors the Python exit code. `267009` (0x41
 
 ## 2. Credit budget
 
-The Odds API plan has **500 credits per month**, reset on the 1st (balance on 2026-10-26: 371). `/events` is free and returns the balance in its response headers.
+The Odds API plan has **500 credits per month**, reset on the 1st (balance on 2026-11-28: 26 — at the 25 floor, so opening aborts and no new bets have been placed since 2026-11-12). `/events` is free and returns the balance in its response headers.
 
 | Call | Cost |
 |------|------|
 | Opening, whole slate (`h2h`, `spreads`, `totals`, up to 10 bookmakers) | 3 credits, at most once per local day |
 | Closing, game lines for every game inside the window that lacks a marker | 3 credits per cluster of games |
 | Closing, player props for one event | 1 credit (one market, `player_points`), one event per run |
-| On-demand `POST /props/run-analysis` from the web page | Up to 6 credits (2 events x 3 markets), **outside the guard** |
+| On-demand `POST /props/run-analysis` from the web page | Up to 6 credits (2 events x 3 markets), guarded by `PROPS_MIN_REMAINING = 35` (returns HTTP 429 below the floor) |
 
 Monthly arithmetic (from `odds_snapshot.py`), assuming about 3 tip-off clusters per game day and 28 game days:
 
@@ -130,7 +130,7 @@ Raising the props events per run from 1 to 3 would cost up to 3 + 3 x (3 + 3 x 2
 
 An integrated second odds feed from SportsGameOdds (https://sportsgameodds.com) provides game lines (moneyline, spreads, totals) and player props (points, rebounds, assists, pra) across additional US bookmakers (Caesars, ESPN BET, BetMGM, DraftKings, FanDuel, Bovada, Unibet, PointsBet, William Hill). The client and parser have been validated against official documentation example responses (`tests/test_sgo_docs_validation.py`) and live responses via `scripts/sgo_probe.py`.
 
-The daily capture is wired as step `sgo` in the scheduled tick (`app/services/tick.py`). It runs once per machine-local day directly after the `opening` capture succeeds, when `SPORTSGAMEODDS_API_KEY` is configured and `SGO_CAPTURE_ENABLED=true`.
+The daily capture is wired as step `sgo` in the tick (`app/services/tick.py`). It runs once per machine-local day in the `maintenance` tick (or in `--mode all`, directly after the `opening` capture succeeds), when `SPORTSGAMEODDS_API_KEY` is configured and `SGO_CAPTURE_ENABLED=true`.
 
 ### Quota and Budget Math
 - **Amateur Quota**: 2,500 objects/month, 10 requests/minute. In SportsGameOdds pricing, 1 "object" is an entire game/event containing its full tree of odds across all bookmakers and markets.
@@ -168,7 +168,7 @@ The daily capture is wired as step `sgo` in the scheduled tick (`app/services/ti
 
 ## 2.2 OddsPapi: Pinnacle price paths of finished games (off by default, D-70)
 
-OddsPapi (https://oddspapi.io, free plan on the owner's account) supplies **timestamped Pinnacle paths** of finished games. The tick step `oddspapi` (after `results`, once per machine-local day) recovers Pinnacle's close of games the tick missed and stores open-to-close paths for the line-movement test ([`QUANT_MODULE.md`](QUANT_MODULE.md) section 15).
+OddsPapi (https://oddspapi.io, free plan on the owner's account) supplies **timestamped Pinnacle paths** of finished games. The tick step `oddspapi` (in the `maintenance` tick, once per machine-local day) recovers Pinnacle's close of games the tick missed and stores open-to-close paths for the line-movement test ([`QUANT_MODULE.md`](QUANT_MODULE.md) section 15).
 
 ### Budget (verified 2026-11-07)
 
@@ -217,7 +217,7 @@ The line-move model bets Pinnacle's line where it predicts the close will move, 
 | Check | Command | What good looks like |
 |-------|---------|----------------------|
 | League | `cd backend; python scripts/model_league.py status` | A "last candidate proposal" within the last 7 days; challenger `paired n` growing; no promotion or retirement you did not expect |
-| Schema | `cd backend; python -m alembic current` | Equals the head (`e9b1d3f5a7c2` once the historical-odds migration is deployed; `a8c2e4f6b0d1` before) |
+| Schema | `cd backend; python -m alembic current` | Equals the head (`e2a5c9d3f7b1`) |
 | Backup | `cd backend; python scripts/db_transfer.py export` ([section 9](#9-backups)) | A new `.dump` and `.manifest.json` pair that `verify` accepts, copied off the machine |
 | Code | `git status` and `git log -1` in the production checkout | Clean tree, on `main`, no unmerged work |
 | Disk | Size of `logs\` | A few MB (rotation caps `tick.log`; `backend.log` and `frontend.log` grow without rotation) |
@@ -253,6 +253,8 @@ Migration `c7e9a1b3d5f8` (`line_move`, D-71; down_revision `a4d6f8b0c3e5`, the i
 Migration `f3c5e7a9b2d4` (OddsPapi, D-70) adds three tables and the `closing_oddspapi` capture kind. With the step disabled the new code only reads tables that already exist (the paper report finds no `closing_oddspapi` marker), but the `oddspapi` step and `scripts/oddspapi_backfill.py` need the migration: migrate in this order before setting `ODDSPAPI_ENABLED=true`. Its downgrade deletes `closing_oddspapi` markers (the `op_pinnacle` rows stay).
 
 Migration `a8c2e4f6b0d1` (the `calibrated` strategy: enum value plus `simulated_bet.blend_weight`) needs exactly this order: the new recorder writes the column and the enum value, so un-migrated schemas make the `record` step fail. After step 4, `python scripts/blend_weight.py` should print `w_used=0.000` or the fitted weight without error.
+
+Migration `e2a5c9d3f7b1` (`clv_line_adjusted_pct`, Mejora 1; down_revision `c7e9a1b3d5f8`) adds the nullable `simulated_bet.clv_line_adjusted_pct` column. The `settle`/`fill_clv` stages write it for spreads and totals, so an un-migrated schema makes the tick's settle/clv stage fail with `UndefinedColumn` and crashes `paper_report.py`: migrate in step 4 before resuming the tick.
 
 A change without a migration still follows steps 2, 3, 6 and 7. Downgrades exist for every migration (`alembic downgrade -1`), but `d7a2f5b81c39` deletes the rating rows of every model except the legacy one when it is downgraded.
 
@@ -417,11 +419,25 @@ Notes:
 
 ## 7. Linux and macOS
 
-The project only runs in production on Windows. These equivalents are **unverified** here (nothing was run on Linux or macOS), but the tick is a plain command, stateless and protected by its own lock file, so any scheduler works.
+The project runs in production on WSL2 Ubuntu with **systemd user units** from `scripts/systemd/` (see [`WSL.md`](WSL.md)). This section documents the generic Linux/macOS alternatives for a plain server. The tick is a plain command, stateless and protected by its own lock file, so any scheduler works.
 
 Requirements for any scheduler: run `python backend/scripts/run_tick.py` every 15 minutes with `backend/` as the working directory, with the virtualenv's interpreter, and with the time zone set explicitly (the tick decides "today" with the machine's local zone; the project assumes `America/Mexico_City`).
 
-### cron
+`run_tick.py --mode {fast|maintenance|all}` (default `all`) selects the steps. `fast` = opening, closing, results, record; `maintenance` = the SportsGameOdds daily capture, OddsPapi and learn; `all` = everything. `maintenance` uses its own lock file (`logs/tick-maintenance.lock`), so it can run in parallel with `fast`.
+
+### Production: systemd user units (WSL)
+
+The production PC runs five `systemctl --user` units, installed from `scripts/systemd/` into `~/.config/systemd/user/` (copy the files, `systemctl --user daemon-reload`, `systemctl --user enable --now <unit>`, and `loginctl enable-linger $USER` — full commands in [`WSL.md`](WSL.md); the unit files use `%h`-relative paths):
+
+| Unit | Timer | Runs |
+|------|-------|------|
+| `nba-tick` | every 15 min | `run_tick.py --mode fast` |
+| `nba-maintenance` | daily 06:00 | `run_tick.py --mode maintenance` |
+| `nba-injuries` | every 30 min | `scripts/fetch_injuries.py` |
+| `nba-lineups` | every 10 min | `scripts/log_lineups.py` |
+| `nba-backup` | daily 03:30 | `scripts/backup_db_wsl.sh` |
+
+### cron (generic Linux server)
 
 ```
 TZ=America/Mexico_City
@@ -430,7 +446,9 @@ TZ=America/Mexico_City
 
 The tick writes `logs/tick.log` itself; stderr is kept only for crashes before logging starts. Some cron implementations ignore a `TZ=` line; if so, prefix the command with `TZ=America/Mexico_City` or set the system zone.
 
-### systemd timer
+### systemd timer (system-wide, generic Linux server)
+
+> This `/etc/systemd/system` + `sudo` form is the generic Linux-server variant. The production PC does **not** use it: it runs the `scripts/systemd/` **user** units above (no `sudo`, `%h` paths). The cron example above runs `run_tick.py` with no `--mode`, so it defaults to `all` (every step, every 15 minutes); the production WSL setup instead splits fast vs maintenance across two timers — a generic server that wants the same split needs a second timer for `--mode maintenance`.
 
 `/etc/systemd/system/nba-tick.service`:
 

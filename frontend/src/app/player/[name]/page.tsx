@@ -109,8 +109,11 @@ export default function PlayerPage() {
       else setHistMatches(null);
 
       if (pizzaRes.status === "fulfilled" && pizzaRes.value) setPizzaData(pizzaRes.value);
+      else setPizzaData(null);
       if (realShotRes.status === "fulfilled" && realShotRes.value) setRealShotData(realShotRes.value);
+      else setRealShotData(null);
       if (doppelRes.status === "fulfilled" && doppelRes.value) setDoppelData(doppelRes.value);
+      else setDoppelData(null);
 
       setLoading(false);
     });
@@ -119,6 +122,10 @@ export default function PlayerPage() {
   const pStats = analysis?.player_stats || {};
   const cStats = analysis?.cluster_mean || {};
   const roleBreakdown = analysis?.role_breakdown || [];
+  const hasAnalysisStats = Object.keys(pStats).length > 0;
+  const hasClusterStats = Object.keys(cStats).length > 0;
+  const formatNumber = (value?: number | null) => value == null ? "—" : value.toFixed(1);
+  const formatPercentage = (value?: number | null) => value == null ? "—" : `${(value * 100).toFixed(1)}%`;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-20">
@@ -158,10 +165,10 @@ export default function PlayerPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-700">
-                    {profile?.position || "G/F"}
+                    {profile?.position || "—"}
                   </span>
                   <span className="text-xs font-medium text-slate-500">
-                    {profile?.team_name || "NBA"}
+                    {profile?.team_name || "—"}
                   </span>
                 </div>
                 <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 mt-1">
@@ -170,7 +177,7 @@ export default function PlayerPage() {
                 <div className="flex items-center gap-2 mt-1">
                   <span className="inline-flex items-center gap-1.5 rounded-lg bg-purple-50 border border-purple-200 px-2.5 py-1 text-xs font-bold text-purple-700">
                     <Sparkles className="h-3.5 w-3.5" />
-                    {analysis?.role_name || "Archetype"}
+                    {analysis?.role_name || "—"}
                   </span>
                 </div>
               </div>
@@ -189,39 +196,47 @@ export default function PlayerPage() {
             <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 text-center">
               <div className="text-[10px] uppercase font-bold text-slate-400">{t("pts_label")} ({t("ppg_label")})</div>
               <div className="font-mono text-2xl font-black text-slate-900">
-                {pStats.pts ? pStats.pts.toFixed(1) : "0.0"}
+                {formatNumber(pStats.pts)}
               </div>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 text-center">
               <div className="text-[10px] uppercase font-bold text-slate-400">{t("reb_label")} ({t("rpg_label")})</div>
               <div className="font-mono text-2xl font-black text-slate-900">
-                {pStats.reb ? pStats.reb.toFixed(1) : "0.0"}
+                {formatNumber(pStats.reb)}
               </div>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 text-center">
               <div className="text-[10px] uppercase font-bold text-slate-400">{t("ast_label")} ({t("apg_label")})</div>
               <div className="font-mono text-2xl font-black text-slate-900">
-                {pStats.ast ? pStats.ast.toFixed(1) : "0.0"}
+                {formatNumber(pStats.ast)}
               </div>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 text-center">
               <div className="text-[10px] uppercase font-bold text-slate-400">{t("fg_label")}</div>
               <div className="font-mono text-2xl font-black text-orange-600">
-                {pStats.fg_pct ? (pStats.fg_pct * 100).toFixed(1) + "%" : "0.0%"}
+                {formatPercentage(pStats.fg_pct)}
               </div>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 text-center col-span-2 sm:col-span-1">
               <div className="text-[10px] uppercase font-bold text-slate-400">{t("mpg_label")}</div>
               <div className="font-mono text-2xl font-black text-sky-700">
-                {pStats.min ? pStats.min.toFixed(1) : "0.0"}
+                {formatNumber(pStats.min)}
               </div>
             </div>
           </div>
         </div>
+
+        {!loading && !hasAnalysisStats && (
+          <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-900">
+            {language === "es"
+              ? "Las estadísticas de este jugador no están disponibles para la temporada seleccionada."
+              : "Player statistics are unavailable for the selected season."}
+          </div>
+        )}
 
         {/* Tactical Expansion Tabs Switcher */}
         <div className="flex items-center gap-2 border-b border-slate-200 pb-3 overflow-x-auto">
@@ -351,10 +366,14 @@ export default function PlayerPage() {
             )}
 
             {/* Moreyball Optimization Widget */}
-            {moreyball && (
+            {moreyball ? (
               <section className="space-y-4">
                 <MoreyballWidget data={moreyball} />
               </section>
+            ) : !loading && (
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center text-sm text-slate-500">
+                {language === "es" ? "Métricas Moreyball no disponibles." : "Moreyball metrics are unavailable."}
+              </div>
             )}
 
             {/* Dual Scouting Lab Grid */}
@@ -368,17 +387,23 @@ export default function PlayerPage() {
                   </h2>
                   <p className="text-xs font-medium text-slate-500 mt-0.5">
                     {t("radar_subtitle", {
-                      role: analysis?.role_name || "Archetype",
+                      role: analysis?.role_name || "—",
                     })}
                   </p>
                 </div>
 
-                <RadarChart
-                  playerStats={pStats}
-                  clusterStats={cStats}
-                  playerName={decodedName}
-                  clusterName={analysis?.role_name || t("radar_benchmark")}
-                />
+                {hasAnalysisStats && hasClusterStats ? (
+                  <RadarChart
+                    playerStats={pStats}
+                    clusterStats={cStats}
+                    playerName={decodedName}
+                    clusterName={analysis?.role_name || t("radar_benchmark")}
+                  />
+                ) : (
+                  <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+                    {language === "es" ? "Radar no disponible." : "Radar data is unavailable."}
+                  </div>
+                )}
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-600">
@@ -386,13 +411,15 @@ export default function PlayerPage() {
                     {t("diagnostic_title")}
                   </div>
                   <p className="mt-2 text-xs text-slate-700 leading-relaxed font-medium">
-                    {t("diagnostic_text", {
+                    {hasAnalysisStats ? t("diagnostic_text", {
                       name: decodedName,
-                      role: analysis?.role_name || "Main Role",
-                      pts: pStats.pts ? pStats.pts.toFixed(1) : 0,
-                      ast: pStats.ast ? pStats.ast.toFixed(1) : 0,
+                      role: analysis?.role_name || "—",
+                      pts: formatNumber(pStats.pts),
+                      ast: formatNumber(pStats.ast),
                       season: seasonLabel,
-                    })}
+                    }) : (
+                      language === "es" ? "Diagnóstico no disponible." : "Diagnostic data is unavailable."
+                    )}
                   </p>
                 </div>
               </div>
@@ -414,13 +441,13 @@ export default function PlayerPage() {
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-slate-700">{t("metric_ts")}</span>
                       <span className="font-mono font-extrabold text-orange-600">
-                        {advanced?.ts_pct ? (advanced.ts_pct * 100).toFixed(1) + "%" : "56.5%"}
+                        {formatPercentage(advanced?.ts_pct)}
                       </span>
                     </div>
                     <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                       <div
                         className="h-full rounded-full bg-orange-500 transition-all duration-700"
-                        style={{ width: `${Math.min((advanced?.ts_pct || 0.565) * 130, 100)}%` }}
+                        style={{ width: `${advanced?.ts_pct == null ? 0 : Math.min(advanced.ts_pct * 130, 100)}%` }}
                       />
                     </div>
                   </div>
@@ -429,13 +456,13 @@ export default function PlayerPage() {
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-slate-700">{t("metric_usg")}</span>
                       <span className="font-mono font-extrabold text-sky-700">
-                        {advanced?.usg_pct ? (advanced.usg_pct * 100).toFixed(1) + "%" : "24.0%"}
+                        {formatPercentage(advanced?.usg_pct)}
                       </span>
                     </div>
                     <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                       <div
                         className="h-full rounded-full bg-sky-500 transition-all duration-700"
-                        style={{ width: `${Math.min((advanced?.usg_pct || 0.24) * 260, 100)}%` }}
+                        style={{ width: `${advanced?.usg_pct == null ? 0 : Math.min(advanced.usg_pct * 260, 100)}%` }}
                       />
                     </div>
                   </div>
@@ -444,13 +471,13 @@ export default function PlayerPage() {
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-slate-700">{t("metric_per")}</span>
                       <span className="font-mono font-extrabold text-emerald-700">
-                        {advanced?.per ? advanced.per.toFixed(1) : "18.5"}
+                        {formatNumber(advanced?.per)}
                       </span>
                     </div>
                     <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                       <div
                         className="h-full rounded-full bg-emerald-500 transition-all duration-700"
-                        style={{ width: `${Math.min(((advanced?.per || 18.5) / 32) * 100, 100)}%` }}
+                        style={{ width: `${advanced?.per == null ? 0 : Math.min((advanced.per / 32) * 100, 100)}%` }}
                       />
                     </div>
                   </div>
@@ -459,13 +486,13 @@ export default function PlayerPage() {
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-slate-700">{t("metric_bpm")}</span>
                       <span className="font-mono font-extrabold text-indigo-700">
-                        {advanced?.bpm ? (advanced.bpm > 0 ? `+${advanced.bpm.toFixed(1)}` : advanced.bpm.toFixed(1)) : "+3.2"}
+                        {advanced?.bpm == null ? "—" : `${advanced.bpm > 0 ? "+" : ""}${advanced.bpm.toFixed(1)}`}
                       </span>
                     </div>
                     <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                       <div
                         className="h-full rounded-full bg-indigo-500 transition-all duration-700"
-                        style={{ width: `${Math.max(Math.min(((advanced?.bpm || 3.2) + 5) * 10, 100), 10)}%` }}
+                        style={{ width: `${advanced?.bpm == null ? 0 : Math.max(Math.min((advanced.bpm + 5) * 10, 100), 10)}%` }}
                       />
                     </div>
                   </div>
@@ -482,7 +509,9 @@ export default function PlayerPage() {
               <PercentilePizzaChart data={pizzaData} />
             ) : (
               <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500">
-                {language === "es" ? "Cargando datos del gráfico de pizza..." : "Loading pizza chart metrics..."}
+                {loading
+                  ? (language === "es" ? "Cargando datos del gráfico de pizza..." : "Loading pizza chart metrics...")
+                  : (language === "es" ? "Métricas del gráfico de pizza no disponibles." : "Pizza chart metrics are unavailable.")}
               </div>
             )}
           </div>
@@ -495,7 +524,9 @@ export default function PlayerPage() {
               <RealShotChart data={realShotData} />
             ) : (
               <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500">
-                {language === "es" ? "Cargando mapa de tiros NBA..." : "Loading NBA spatial shot chart..."}
+                {loading
+                  ? (language === "es" ? "Cargando mapa de tiros NBA..." : "Loading NBA spatial shot chart...")
+                  : (language === "es" ? "Mapa de tiros no disponible." : "Shot chart data is unavailable.")}
               </div>
             )}
           </div>
@@ -531,7 +562,7 @@ export default function PlayerPage() {
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-bold text-slate-400">#{idx + 1} Match</span>
                             <span className="px-2.5 py-0.5 rounded-full text-xs font-black font-mono bg-purple-100 text-purple-700">
-                              {(m.similarity_pct || 90).toFixed(1)}% {language === "es" ? "Similitud" : "Similarity"}
+                              {m.similarity_pct == null ? "—" : `${m.similarity_pct.toFixed(1)}%`} {language === "es" ? "Similitud" : "Similarity"}
                             </span>
                           </div>
 
@@ -584,7 +615,9 @@ export default function PlayerPage() {
               </div>
             ) : (
               <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500">
-                {language === "es" ? "Cargando doppelgängers históricos..." : "Loading historical clones..."}
+                {loading
+                  ? (language === "es" ? "Cargando doppelgängers históricos..." : "Loading historical clones...")
+                  : (language === "es" ? "Clones históricos no disponibles." : "Historical clones are unavailable.")}
               </div>
             )}
           </div>

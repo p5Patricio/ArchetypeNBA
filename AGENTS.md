@@ -1,6 +1,6 @@
 # AGENTS.md — ArchetypeNBA
 
-Context for any AI coding agent (or human) picking this project up. **Snapshot date: 2026-10-26.** Numbers marked "as of" decay; re-measure before relying on them. Deep dives live in [`docs/`](docs/README.md); this file is the map and the rulebook.
+Context for any AI coding agent (or human) picking this project up. **Snapshot date: 2026-11-28.** Numbers marked "as of" decay; re-measure before relying on them. Deep dives live in [`docs/`](docs/README.md); this file is the map and the rulebook.
 
 ## 1. TL;DR
 
@@ -10,18 +10,18 @@ Context for any AI coding agent (or human) picking this project up. **Snapshot d
 | Goal of (b) | A closed loop: capture odds → predict → paper-bet → settle → measure (CLV = price taken vs the **same book's** closing quote; model skill = Brier vs **Pinnacle's de-vigged close**) → compare candidate models in shadow → promote only when statistics say so. |
 | Stack | Python 3.12, FastAPI, SQLModel/SQLAlchemy 2, Alembic, PostgreSQL 18 (tests: in-memory SQLite), NumPy/pandas/scikit-learn, `nba_api`; odds from The Odds API (live), SportsGameOdds (US books, daily) and OddsPapi (timestamped Pinnacle paths of finished games, D-70); Next.js 16 / React 19 / Tailwind 4 frontend. |
 | Repo | `github.com/p5Patricio/ArchetypeNBA` (`main` is the only long-lived branch; PRs #1–#19 merged as of this snapshot). |
-| Production | Since 2026-10-27 everything runs in **WSL2 Ubuntu** on the owner's Windows 11 PC: PostgreSQL 18 on port 5433, the web services on 38920/38921 and a systemd user timer (`nba-tick.timer`) that runs the tick every 15 minutes. **That checkout executes `main`**, so unmerged code must never live there. See [`docs/WSL.md`](docs/WSL.md). |
-| State | Pipeline live since the 2026-10-20 opener. Baseline Elo champion + one shadow challenger. Too little data to judge anything yet (see §9). |
-| Next task | Injuries/lineups as a model signal (see §10): the fabricated fallback is gone and the NBA PDF parser exists behind `INJURY_PDF_ENABLED=false`; it needs the owner's answer on the NBA terms. Meanwhile judge the system by the Pinnacle-referenced CLV in `paper_report.py` / `/paper` (research: `docs/RESEARCH_BETTING_IMPROVEMENTS.md`; plan: `odd/tasks/betting-improvements.md`). |
+| Production | Since 2026-10-27 everything runs in **WSL2 Ubuntu** on the owner's Windows 11 PC: PostgreSQL 18 on port 5433, the web services on 38920/38921 and five systemd user timers (`nba-tick`, `nba-maintenance`, `nba-injuries`, `nba-lineups`, `nba-backup`; see §5). **That checkout executes `main`**, so unmerged code must never live there. See [`docs/WSL.md`](docs/WSL.md). |
+| State | Pipeline live since the 2026-10-20 opener. As of 2026-11-28 there is still no evidence of edge and the system does not generate profit (see §9). |
+| Next task | The audit backlog from `odd/tasks/audit-fixes-2026-11-28.md` (branch `fix/audit-2026-11-28`): two lazy-import cycles, repository→service and analytics→DB layering leaks, god files, unused frontend components and test-only services (see §9 and [`docs/ROADMAP.md`](docs/ROADMAP.md)). |
 
 First five commands on a fresh machine (details in [`docs/SETUP.md`](docs/SETUP.md)):
 
 ```bash
-cd backend && python -m pytest tests -q                   # ~760 tests, all offline, ~2.5 min (NOT a bare `pytest`: it hangs in WSL, see docs/WSL.md)
+cd backend && python -m pytest tests -q                   # ~1,090 tests, all offline, ~2.5 min (NOT a bare `pytest`: it hangs in WSL, see docs/WSL.md)
 python scripts/run_tick.py --dry-run                      # what the scheduled tick would do (no network, no writes)
 python scripts/paper_report.py                            # performance, CLV, model skill, model league
 python scripts/model_league.py status                     # champion/challenger table
-python -m alembic current                                 # must equal the head (c7e9a1b3d5f8 once line_move is deployed; a4d6f8b0c3e5 / f3c5e7a9b2d4 before)
+python -m alembic current                                 # must equal the head (e2a5c9d3f7b1)
 ```
 
 ## 2. Non-negotiable rules
@@ -56,11 +56,11 @@ backend/
     analytics/         # pure math: elo.py, features.py, betting_policy.py, props_engine.py
     services/          # business logic (see §5); tick.py orchestrates the pipeline
     repositories/, etl/
-  alembic/versions/    # 001 → ad04e02dc85c → 4125a71b06bf → 9c3e5a7d1f42 → b7d41e9a2c85 → c4e8a1d63f27 → d7a2f5b81c39 → e3f8b1a4c9d2 → f1a9c3d7e5b2 → a2c4e6f8b1d3 → b3d5f7a9c1e4 → c5e7a9b1d3f6 → d6f8b0c2e4a7 → a8c2e4f6b0d1 → e9b1d3f5a7c2 → f3c5e7a9b2d4 (oddspapi tables) → a4d6f8b0c3e5 (injury backfill slots) → c7e9a1b3d5f8 (head: line_move strategy)
+  alembic/versions/    # 001 → ad04e02dc85c → 4125a71b06bf → 9c3e5a7d1f42 → b7d41e9a2c85 → c4e8a1d63f27 → d7a2f5b81c39 → e3f8b1a4c9d2 → f1a9c3d7e5b2 → a2c4e6f8b1d3 → b3d5f7a9c1e4 → c5e7a9b1d3f6 → d6f8b0c2e4a7 → a8c2e4f6b0d1 → e9b1d3f5a7c2 → f3c5e7a9b2d4 (oddspapi tables) → a4d6f8b0c3e5 (injury backfill slots) → c7e9a1b3d5f8 (line_move strategy) → e2a5c9d3f7b1 (head: clv_line_adjusted_pct)
   scripts/             # CLIs: run_tick, paper_report, model_league, model_lab, backfill_elo, record_predictions, capture_odds_snapshot, bulk_ingest_nba, ...
   tests/               # pytest suite (offline); tests/synthetic_league.py generates fake leagues
 frontend/              # Next.js app (props page, shutdown modal, scouting modules); npm run dev | build | start
-scripts/               # WSL ops: start_services_wsl.sh, stop_services_wsl.sh, backup_db_wsl.sh, systemd/ (tick + backup units), windows/NBAAnalyticsWSL.vbs (logon launcher)
+scripts/               # WSL ops: start_services_wsl.sh, stop_services_wsl.sh, backup_db_wsl.sh, systemd/ (tick, maintenance, injuries, lineups, backup units), windows/NBAAnalyticsWSL.vbs (logon launcher)
                        # Windows-only (previous setup): register_tick_task.ps1, start_services.ps1, stop_services.ps1, setup_windows_autostart.ps1
 odd/tasks/             # one markdown plan per feature (ODD workflow, see §7) — the best history of WHY things are as they are
 docs/                  # architecture, quant methodology, operations, setup, DB transfer, decisions, roadmap
@@ -73,8 +73,8 @@ Legacy prototype cleanup (ROADMAP item 10) was executed safely: `api.py`, `nba_d
 ## 5. How the quant system works
 
 ```
-every 15 min (systemd user timer nba-tick.timer in WSL; runs while the distro is alive, i.e. while the PC is on)
-  .venv/bin/python backend/scripts/run_tick.py   # on native Windows: Task Scheduler + pythonw.exe
+every 15 min (systemd user timer nba-tick.timer, `--mode fast`; runs while the distro is alive, i.e. while the PC is on)
+  .venv/bin/python backend/scripts/run_tick.py --mode fast   # on native Windows: Task Scheduler + pythonw.exe
     1 opening   once per LOCAL day: GET /odds (h2h, spreads, totals; 7 books incl. Pinnacle) → odds_history        3 credits
     2 closing   games tipping off within 30 min: GET /odds (+1 props event) → odds_history + closing marker       3–4 credits
     3 results   games started >3 h ago: nba_api PlayerGameLogs → player_game_log → game final → Elo update → settle bets → CLV
@@ -84,6 +84,8 @@ every 15 min (systemd user timer nba-tick.timer in WSL; runs while the distro is
     5 record    predictions for the champion AND shadow challengers; paper bets only from the champion; then the
                 `line_move` live test (D-71), own transaction and bankroll, once registered
 ```
+
+`run_tick.py --mode {fast|maintenance|all}` (default `all`) selects the steps. `fast` = opening, closing, results, record (steps 1–3 and 5); `maintenance` = the SportsGameOdds daily capture, OddsPapi and learn (steps 3b, 4 and SGO); `all` = everything. In production `nba-tick.timer` runs `--mode fast` every 15 minutes and `nba-maintenance.timer` runs `--mode maintenance` daily at 06:00 (its own lock file, so the two never block each other). `nba-injuries.timer` (30 min), `nba-lineups.timer` (10 min) and `nba-backup.timer` (daily 03:30) are the other three units — see `docs/WSL.md` for the install commands.
 
 Each step is isolated (a failure never blocks `record`); a lock file prevents overlap; the tick is stateless and decides from DB markers (`odds_snapshot_capture`).
 
@@ -95,7 +97,8 @@ Each step is isolated (a failure never blocks `record`); a lock file prevents ov
 | Betting policy | `analytics/betting_policy.py`, `services/prediction_recorder.py`, `services/blend_calibration.py` | Bet only if (p_model − p_fair_Pinnacle) ≥ 2 pp AND EV with blended p′ = 0.5·p_model + 0.5·p_fair ≥ 2% at the best price quoted at Pinnacle's line. Flat 1 u and ¼ Kelly (caps 2%/bet, 10%/day, 4%/game), one bet per strategy/game/market/side, horizon 20 h, quotes ≤ 6 h old, never at/after tip-off. Push is a refund on integer lines. A fifth strategy, `calibrated` (D-67), bets flat 1 u only when the model is within 6 pp of Pinnacle and the EV with a logit blend at a **fitted** model weight `w` (`services/blend_calibration.py`; `w = 0`, i.e. no bets, below 100 calibration games) clears 2%; the four above are the v1 control and must not change. `python scripts/blend_weight.py` prints `w_used`, `w_hat`, n. |
 | OddsPapi paths | `services/oddspapi_client.py`, `services/oddspapi.py`, `services/line_movement.py`, `scripts/oddspapi_backfill.py`, `scripts/line_movement_report.py` | Main-line Pinnacle path per finished game, cut at the real tip; `op_pinnacle` is **not** sharp; recovered closes (`closing_oddspapi`) appear only on labelled "incl. recovered" lines of Pinnacle CLV and Brier vs market. Older seasons go to `oddspapi_quote` (no `game` rows). |
 | Line-move live test | `services/line_movement.py`, `services/line_move_strategy.py`, `services/line_move_report.py`, `scripts/register_line_move.py` | D-71. The D-68 move ridge bets only at the **bettable instant** (both teams' previous games final + 30 min, a capture at or after it), features as of that instant; offline leak-safe CLV: spreads >= 0.25 +0.39 pts (n 400), totals >= 0.5 +1.07 (n 83), ROI at Pinnacle's price spans zero. Live: `model_version` `line_move` (role `shadow`), strategy `line_move`, one decision per game/market, flat 1 u at the best price at Pinnacle's line; excluded from the aggregate report lines, shown as LIVE TEST. |
-| Settlement and CLV | `services/settlement.py`, `results_sync.py` | h2h and spreads only. CLV only for games with a `closing` marker, same book/market/side/line; otherwise NULL. |
+| Settlement and CLV | `services/settlement.py`, `results_sync.py` | h2h, spreads and totals. CLV only for games with a `closing` marker, same book/market/side/line; otherwise NULL. |
+| Line-adjusted CLV | `services/settlement.py` (`_maybe_fill_line_adjusted_clv`) | `clv_line_adjusted_pct` (migration `e2a5c9d3f7b1`), spreads/totals only: Pinnacle's de-vigged close translated to the bet line with a Gaussian margin shift (`σ = 14.14`); NULL for h2h and non-Pinnacle books. |
 | Evaluation | `services/model_evaluation.py`, `league_report.py`, `paper_report.py` | Paired per-game log loss (primary), Brier, margin NLL, Brier vs Pinnacle's de-vigged close; seeded paired bootstrap. |
 | Promotion | `services/model_promotion.py`, `scripts/model_league.py` | Gates in §6. Audit trail in `model_evaluation`. Kill switch `LEARNING_AUTOPROMOTE`. |
 | Candidate lab | `services/model_lab.py`, `scripts/model_lab.py` | Time-split: select on seasons [T-9, T-2], hold-out [T-1, T]; Elo random search (40 configs, seed) + `margin_features`; historical gate: hold-out log-loss gain ≥ 0.0005 and materially different. |
@@ -128,7 +131,7 @@ Rejected/not done: paid odds feeds (OpticOdds ~$5k/mo), scraping ESPN/OddsPortal
 - **Delegation.** Work was done by bounded "writer" agents with a precise brief and verified by a separate read-only "verifier" agent that tried to break the claims (it found real bugs several times: a season-selection regression, challenger failures aborting the champion, repeated-looks inflation, last-Elo-model stall). Keep doing independent verification for anything that touches money-like logic, promotion, or production scheduling.
 - **RDD review ritual (`gentle-ai review ...`).** On the original PC the CLI asks for consent per candidate; the user has declined every time. If it appears, relay the consent envelope to the user verbatim and never answer for them.
 - **Worktree development.** `git worktree add ../ArchetypeNBA-worktrees/<name> -b <branch> origin/main`. Run Python from the worktree's `backend/`; check `python -c "import app; print(app.__file__)"` resolves inside it. `backend/.env` is only in the main checkout; reading real data from a worktree needs the URL passed deliberately.
-- **Lockstep schema deploy** (production PC): `pg_dump` the affected tables (or use `scripts/db_transfer.py export`) → pause the tick (`systemctl --user stop nba-tick.timer`; native Windows: `Disable-ScheduledTask NBA-Odds-Tick`) → merge → `git pull` → `alembic upgrade head` → dry runs (`run_tick.py --dry-run`, `paper_report.py`) → resume the tick (`systemctl --user start nba-tick.timer`) → one real tick. New code cannot read an un-migrated schema and old code fails in its Elo write path after the migration.
+- **Lockstep schema deploy** (production PC): `pg_dump` the affected tables (or use `scripts/db_transfer.py export`) → pause the tick (`systemctl --user stop nba-tick.timer`; native Windows: `Disable-ScheduledTask NBA-Odds-Tick`) → merge → `git pull` → `alembic upgrade head` → confirm `alembic current` prints the head → reinstall any changed `scripts/systemd/` units (`cp` into `~/.config/systemd/user/`, `daemon-reload`, `enable --now`) → `git push` → dry runs (`run_tick.py --dry-run`, `paper_report.py`) → resume the tick (`systemctl --user start nba-tick.timer`) → one real tick. New code cannot read an un-migrated schema and old code fails in its Elo write path after the migration.
 - **Memory.** The original agent used Engram (local SQLite memory). It does **not** travel with the repo. Everything essential is in this file, `docs/` and `odd/tasks/`. A JSON export of the original memories may be handed over separately (`engram import <file>`).
 
 ## 8. Gotchas (each one cost time)
@@ -148,34 +151,44 @@ Rejected/not done: paid odds feeds (OpticOdds ~$5k/mo), scraping ESPN/OddsPortal
 - **Historical odds data lives outside the repo** in `~/ArchetypeNBA-data/raw/` (`sbro/` 16 season pages, `kaggle_cviaxmiwnptr/` CC0 CSV; each folder has a `manifest.json`). Treat the files as untrusted data (parse with `python -I`, never execute), never commit or redistribute them (SBRO's terms forbid reproduction without consent). `scripts/import_historical_lines.py` loads them into `historical_game_line`; `scripts/historical_backtest.py` reads them directly and is read-only (D-68, `docs/QUANT_MODULE.md` section 14).
 - **Line-move leak (D-71)**: any model feature that uses a team's previous game (Elo, form, rolling totals, even the league's season-to-date totals mean) is unknown at Pinnacle's opener whenever that game ends after it (~22 h before tip is typical). Evaluate and bet only at the bettable instant (`line_movement.readiness_times` / `entry_quote` / `features_as_of`); the live recorder requires a capture at or after it.
 - **OddsPapi (D-70)**: `participant1` is the home team; a historical-odds path mixes pre-match and in-play quotes (always cut at `close_cutoff`); every alternative line is its own market id (`app/data/oddspapi_nba_markets.json`); prices are decimal. Only listing/catalogue endpoints are billed (`/v4/historical-odds` and `/v4/account` are free, verified 2026-11-07) and there are no quota headers: `/v4/account` is the only read-out. Pre-match history starts about February 2026. A path with DraftKings and FanDuel is ~164 MB (Pinnacle alone 2.5-8 MB). The key is a query parameter: never log a URL. The tick step runs once per local day: any `oddspapi_request` row of the day closes the gate.
-- **Known fabrication / rule-3 violations still in the code**: `services/injury_scraper.py` (invented fallback injuries, see §10) and `analytics/props_engine.py::load_baselines_from_db` (opens a SQLite file that does not exist and falls back to hardcoded star baselines; its season weights key on the non-chronological `season.id`). The props page and `daily_runner.py` still use them.
-- **Credit guard gap**: `POST /api/v1/props/run-analysis` and `GET /api/v1/props/today?refresh=true` call The Odds API (up to 6 credits: 2 events × 3 markets) plus Gemini, *outside* the tick's `--min-remaining` guard. The props cache file is served without checking its age.
+- **Fabrication fixed (branch `fix/audit-2026-11-28`, `odd/tasks/audit-fixes-2026-11-28.md`)**: `services/injury_scraper.py` now reads the latest stored `injury_report_snapshot` (< 36 h; older → `available=False` with reason `stale`, no snapshot → truthful unavailable, never invents) and `analytics/props_engine.py::load_baselines_from_db` queries the platform DB and returns `[]` on failure (no static star baselines). The same branch removes the lineup LeBron preset fallback (`services/lineup.py`), the randomized `hash()` ETL ids (`etl/pipeline.py`), frontend placeholder data (`frontend/src/lib/api.ts`) and the hardcoded star baselines.
+- **Props quota guard (fixed 2026-11-12, Mejora 1)**: `POST /api/v1/props/run-analysis` and `GET /api/v1/props/today?refresh=true` now use `PROPS_MIN_REMAINING = 35` (a floor more conservative than the tick's `--min-remaining 25`; props cost 2 events × 3 markets) and return HTTP 429 on `InsufficientQuotaError`; the cached slate reports its freshness (`stale`, `age_seconds`). **Remaining**: these routes still have no auth or throttling, so any caller can spend the quota down to the floor.
 - **Hardcoded interpreter paths**: `scripts/run_backend.bat` and `scripts/run_pipeline.bat` contain this PC's Python path. `scripts/register_tick_task.ps1` now discovers Python (`-PythonExe`, `backend/.venv`, `run_pipeline.bat` if the path exists, then PATH), but the `.bat` files still need editing on a new machine.
-- **Dependencies**: the code uses psycopg 3 (`postgresql+psycopg://`); `requirements.txt`/`pyproject.toml` were fixed to list `psycopg[binary]` (earlier they listed only `psycopg2-binary`, which would break a clean install). `ETL_BATCH_SIZE` in `config.py` is defined but unused. The README links a `LICENSE` file that does not exist; the licence holder is the owner's call.
+- **Dependencies**: the code uses psycopg 3 (`postgresql+psycopg://`); `requirements.txt`/`pyproject.toml` were fixed to list `psycopg[binary]` (earlier they listed only `psycopg2-binary`, which would break a clean install). `ETL_BATCH_SIZE` in `config.py` is defined but unused.
 - **Feature sets are frozen per model**: `MarginFeaturesModel` raises if the stored `feature_names` differ from the code's `FEATURE_NAMES`, so adding features in place would make challenger id 2 unloadable. Version the feature set in code (keep the old list loadable) before adding any.
 - **NBA injury report PDFs changed format twice** (D-69): a 2018-19 nine-column layout, a 2019-20..2022-23 seven-column layout and, from the 2023 playoffs, the same columns emitted bottom-up by `pypdf`. Three transition layouts (2019-11-15..12-17, with Previous Status / Previous Reason columns) sit between the first two and are parsed by column position. `parse_injury_report` detects the layout from the header and raises `InjuryReportLayoutError` (with `.header`) on anything else; check `Parse failures` after any backfill chunk. Backfill outcomes per slot live in `injury_backfill_slot`: missing and parse-failed slots are skipped on resume unless `--retry-missing` / `--retry-failed` / `--reparse-failed-only`. Hourly file names (`_05PM.pdf`, through 2025-12-21) are the **5:30 PM** report: trust the PDF title time, not the file name. Past-season index pages on official.nba.com redirect to the current one. For model features use only reports strictly before the game's tip (`latest_snapshot_before_tipoff`, `injury_entry_tipoff_utc`); report game times have no AM/PM (`01:00 (ET)` is a 1 PM matinee).
 - **Retained legacy data and ETL**: The three tracked `nba_active_player_stats_*.xlsx` files and `backend/app/etl/pipeline.py` are deliberately retained because `backend/scripts/seed_database.py` and `backend/app/services/data_update.py` actively read them. Dead prototype files (`api.py`, `nba_data_processor.py`, `nba_player_analyzer.py`, `nba_player_data.py`, `cluster_means_report.xlsx`) were removed under ROADMAP item 10, and report generation logic was moved to `backend/app/services/scouting_report/`.
+- **Deploy discipline incident (2026-11-12 → 11-28)**: Mejora 1 (`feat/clv-line-adjusted-api-guard`) and Mejora 3 (`feat/tick-segregation-shrinkage`) were merged into the local `main` checkout but (a) `alembic upgrade head` was never run, so the tick's `settle` and `clv` stages failed with `UndefinedColumn` for 16 days and `paper_report.py` crashed; (b) the new systemd units were never installed; (c) the merges were never pushed to `origin`. Rule: after merging anything to `main` on the production PC, run the full lockstep deploy of §7 — `alembic current` must equal the head, reinstall any changed `scripts/systemd/` units, and `git push` — not just `git pull`.
 
-## 9. State of the system (as of 2026-10-26)
+## 9. State of the system (as of 2026-11-28)
 
 | Metric | Value |
 |--------|-------|
-| Tests | 970 backend tests pass (2026-10-31, with injuries and lineups in the database, the SportsGameOdds daily capture and gemini-3.8-flash); frontend `tsc --noEmit` clean |
-| Database | PostgreSQL 18.4, 229 MB, Alembic head `a8c2e4f6b0d1` once the `calibrated` migration is deployed (`d6f8b0c2e4a7` before); 23 seasons of game logs (2003-04..2025-26), 59k Elo rows per model |
-| Capture | Since 2026-10-06 (opening lines) and 2026-10-20 (full tick); Odds API credits left: 371 (resets on the 1st of each month); task healthy, 0 failed ticks |
-| Paper trading (2026-10-20 → 10-26) | flat: 56 bets (49 settled), P/L −5.28 u, ROI −11.4%; ¼ Kelly: 44 bets, −13.34 u. Bankrolls 94.7 u / 86.7 u. **Tiny samples, not evidence of anything.** |
-| CLV | average +3.5% flat / +4.8% Kelly over 18 / 12 bets with a comparable close (35% coverage; survivorship toward unchanged lines) — treat as noise |
-| Skill vs market | Brier model 0.2495 vs Pinnacle close 0.2013 on 30 games: the market is better, as expected for a baseline |
-| League | champion `elo_538` 1.1; challenger `margin_features` 41/150 paired games, log-loss gain +0.005 (CI −0.017..+0.030). Earliest possible promotion mid-November. No promotion yet |
-| Open edges | shutdown endpoint has no CSRF/origin guard; postponed games cost one free nba_api call per tick for up to 14 days; totals/props bets are not settled; the frontend lacks a model-league page |
+| Tests | ~1,090 backend tests pass (offline, deterministic); frontend `tsc --noEmit` clean |
+| Database | PostgreSQL 18, 412 MB, Alembic head `e2a5c9d3f7b1` (upgraded 2026-11-28); 23 seasons of game logs (2003-04..2025-26) |
+| Capture | Odds API credits left: 26 on 2026-11-28 — at the 25 floor, so the opening step aborts and no fresh quotes mean no new bets since 2026-11-12; the quota resets 2026-12-01 |
+| Paper trading (2026-10-20 → 11-12) | flat 172 bets, P/L −29.13 u, ROI −18.1%; `kelly_fractional` 141 bets −35.86 u (−23.3%); `kelly_shrunk` 105 bets −6.99 u (−6.5%); `market_edge` 45 bets −11.32 u (−25.9%); `line_move` LIVE TEST 23 bets +4.32 u (tiny sample); `calibrated` 0 bets (`w = 0`) |
+| CLV | Pinnacle-referenced per-game CLV: 78 games mean +0.49%, SE 1.28% (not significant); the same-book average +3.7% flat is survivorship-biased (lines that did not move) |
+| Skill vs market | champion `elo_538` 1.1 Brier 0.2126 vs Pinnacle close 0.1908 over 206 games: the market is better |
+| League | challengers: `margin_features` n=270; `elo_538 lab-fcabc3` n=216 gain +0.0031 CI [−0.0033, +0.0099]; `elo_injury` n=184 gain −0.0010 — no promotion |
+| Open edges | shutdown endpoint has no CSRF/origin guard; postponed games cost one free nba_api call per tick for up to 14 days; props bets are not settled; the audit backlog (below) |
 
-Honest expectation: most challengers will end retired; real progress needs new *signal* (injuries/lineups, totals/props models, better priors), not more hyperparameter search.
+Honest expectation, now with data: no evidence of edge, and the system does not generate profit. The same-book CLV and the Pinnacle-referenced CLV both say the baseline does not beat the market; real progress needs new *signal* (injuries/lineups already added, totals/props models, better priors), not more hyperparameter search.
 
-## 10. Next task: free injuries and lineups as a model signal
+**Audit backlog (branch `fix/audit-2026-11-28`, `odd/tasks/audit-fixes-2026-11-28.md`)** — structural findings, not behaviour bugs:
+
+- Two lazy-import cycles: `model_registry` ↔ `elo_service`, and `odds_api_service` ↔ `odds_snapshot`.
+- Layering leaks: a repository importing a service, and `analytics` (meant to be pure, no I/O) importing the database.
+- God files: `frontend/src/lib/api.ts` (1565 lines), `backend/app/services/injury_report_service.py` (1456), `backend/app/models.py` (1252).
+- Unused `frontend/src/components/reactbits/*` (6 files) and test-only `backend/app/services/elo.py` + `services/similarity.py`.
+
+## 10. Injuries and lineups as a model signal (shipped)
+
+The signal shipped (WP-M): `elo_injury` runs as a shadow challenger, and the fabricated scraper is gone (see §8). This section keeps the historical evidence the original work relied on.
 
 Verified 2026-10-26:
 
-- `backend/app/services/injury_scraper.py` targets `https://official.nba.com/nba-injury-report-2024-25-season/` (a stale season URL) and parses a 6-column HTML table with a regex. The real page is a **list of links to PDFs**, so the parser never matches and `fetch_injury_report()` always returns `_get_fallback_sample_report()`: **invented injuries** that feed the Gemini layer in `props.py` / `daily_runner.py`. Remove the fabrication (rule 3).
+- The fabricated injury scraper was removed in branch `fix/audit-2026-11-28`: `services/injury_scraper.py` no longer targets the stale `2024-25-season` HTML page or returns invented injuries — it reads the latest stored `injury_report_snapshot` (< 36 h, else `available=False` with reason `stale`) and `analytics/props_engine.py::load_baselines_from_db` queries the platform DB and returns `[]` on failure.
 - The official report exists as PDFs at `https://ak-static.cms.nba.com/referee/injury/Injury-Report_YYYY-MM-DD_HH_MMAM|PM.pdf` (Eastern time), published roughly every 15 minutes (page: `https://official.nba.com/nba-injury-report-2026-27-season/`), with an hourly naming variant (`Injury-Report_YYYY-MM-DD_HHAM|PM.pdf`, holding the HH:30 report) from `2018-12-17` through `2025-12-21`. Teams must submit statuses by 5 pm local the day before and update on game day. Live fetching runs via `scripts/fetch_injuries.py` (D-62), and chunked historical backfill is implemented in `scripts/backfill_injuries.py` (D-69, `--max-requests 300`, `--delay 4`, pending owner go-ahead to run at scale).
 - **Terms**: the page footer states NBA.com content may not be duplicated, redistributed or manipulated. Low-frequency personal use for research is a gray area: **ask the user before adding automated downloads**, keep requests rare (a few per day, honest User-Agent), do not redistribute the PDFs or the derived raw data.
 - Lineups/starters: unverified. Candidates to evaluate: `nba_api` live/box score endpoints (starting five appear shortly before tip-off). Expect a short window before the tick's 30-minute closing window.
@@ -187,7 +200,7 @@ Modelling caveats the next agent must handle:
 3. **Evaluation.** First make the feature set versionable in code (see §8, "Feature sets are frozen per model"), then register the new set as a *new `margin_features` version*, run `scripts/model_lab.py` for the historical gate, and let it run in shadow; promotion is decided by `learn`, not by hand. Expect the historical gain to be small: a +0.0026 gain needs thousands of paired games to be detectable.
 4. Keep tests offline: store a few real PDFs/text fixtures, never fetch in tests.
 
-Other backlog (see [`docs/ROADMAP.md`](docs/ROADMAP.md)): totals and props models through the same registry; settle totals/props bets; frontend league page; promotion notifications; shutdown-endpoint hardening; second odds feed (SportsGameOdds free tier); CI; legacy cleanup (done).
+Other backlog (see [`docs/ROADMAP.md`](docs/ROADMAP.md)): the audit backlog from §9 (lazy-import cycles, layering leaks, god files, unused and test-only code) plus totals and props models through the same registry and settling props bets.
 
 ## 11. Moving to a new PC (checklist)
 

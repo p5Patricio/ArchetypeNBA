@@ -16,6 +16,7 @@ from app.schemas import (
     ClassicPresetLineup,
     VersusSeasonOption,
 )
+from app.services.player_lookup import resolve_player_id
 from app.services.versus import VersusService, ROLE_METADATA
 
 
@@ -497,10 +498,21 @@ class LineupService:
         """
         Returns pre-packaged legendary quintets ready to load into the court.
         """
-        def find_p_id(name: str) -> int:
-            from app.api.v1.versus import _resolve_player_id
-            pid = _resolve_player_id(self.session, name)
-            return pid or 2544  # Fallback to LeBron if not found
+        def build_slots(
+            *players: tuple[str, str, Optional[int]],
+        ) -> List[LineupSlotRequest]:
+            slots = []
+            for position, name, season_id in players:
+                player_id = resolve_player_id(self.session, name)
+                if player_id is not None:
+                    slots.append(
+                        LineupSlotRequest(
+                            position=position,
+                            player_id=player_id,
+                            season_id=season_id,
+                        )
+                    )
+            return slots
 
         seasons_all = self.session.exec(select(Season)).all()
         s_map = {s.season_label: s.id for s in seasons_all}
@@ -512,76 +524,76 @@ class LineupService:
         s24 = s_map.get("2023-24")
 
         # 1. 1995-96 Chicago Bulls (72-10 Championship)
-        bulls_slots = [
-            LineupSlotRequest(position="PG", player_id=find_p_id("Ron Harper"), season_id=s96),
-            LineupSlotRequest(position="SG", player_id=find_p_id("Michael Jordan"), season_id=s96),
-            LineupSlotRequest(position="SF", player_id=find_p_id("Scottie Pippen"), season_id=s96),
-            LineupSlotRequest(position="PF", player_id=find_p_id("Dennis Rodman"), season_id=s96),
-            LineupSlotRequest(position="C", player_id=find_p_id("Luc Longley"), season_id=s96),
-        ]
+        bulls_slots = build_slots(
+            ("PG", "Ron Harper", s96),
+            ("SG", "Michael Jordan", s96),
+            ("SF", "Scottie Pippen", s96),
+            ("PF", "Dennis Rodman", s96),
+            ("C", "Luc Longley", s96),
+        )
 
         # 2. 2016-17 Golden State Warriors (Death Lineup 16-1 Playoffs)
-        warriors_slots = [
-            LineupSlotRequest(position="PG", player_id=find_p_id("Stephen Curry"), season_id=s17),
-            LineupSlotRequest(position="SG", player_id=find_p_id("Klay Thompson"), season_id=s17),
-            LineupSlotRequest(position="SF", player_id=find_p_id("Kevin Durant"), season_id=s17),
-            LineupSlotRequest(position="PF", player_id=find_p_id("Draymond Green"), season_id=s17),
-            LineupSlotRequest(position="C", player_id=find_p_id("Zaza Pachulia"), season_id=s17),
-        ]
+        warriors_slots = build_slots(
+            ("PG", "Stephen Curry", s17),
+            ("SG", "Klay Thompson", s17),
+            ("SF", "Kevin Durant", s17),
+            ("PF", "Draymond Green", s17),
+            ("C", "Zaza Pachulia", s17),
+        )
 
         # 3. 2000-01 Los Angeles Lakers (15-1 Playoffs & Three-Peat)
-        lakers_slots = [
-            LineupSlotRequest(position="PG", player_id=find_p_id("Derek Fisher")),
-            LineupSlotRequest(position="SG", player_id=find_p_id("Kobe Bryant")),
-            LineupSlotRequest(position="SF", player_id=find_p_id("Rick Fox")),
-            LineupSlotRequest(position="PF", player_id=find_p_id("Horace Grant")),
-            LineupSlotRequest(position="C", player_id=find_p_id("Shaquille O'Neal")),
-        ]
+        lakers_slots = build_slots(
+            ("PG", "Derek Fisher", None),
+            ("SG", "Kobe Bryant", None),
+            ("SF", "Rick Fox", None),
+            ("PF", "Horace Grant", None),
+            ("C", "Shaquille O'Neal", None),
+        )
 
         # 4. 2013-14 San Antonio Spurs (The Beautiful Game)
-        spurs_slots = [
-            LineupSlotRequest(position="PG", player_id=find_p_id("Tony Parker"), season_id=s14),
-            LineupSlotRequest(position="SG", player_id=find_p_id("Danny Green"), season_id=s14),
-            LineupSlotRequest(position="SF", player_id=find_p_id("Kawhi Leonard"), season_id=s14),
-            LineupSlotRequest(position="PF", player_id=find_p_id("Tim Duncan"), season_id=s14),
-            LineupSlotRequest(position="C", player_id=find_p_id("Tiago Splitter"), season_id=s14),
-        ]
+        spurs_slots = build_slots(
+            ("PG", "Tony Parker", s14),
+            ("SG", "Danny Green", s14),
+            ("SF", "Kawhi Leonard", s14),
+            ("PF", "Tim Duncan", s14),
+            ("C", "Tiago Splitter", s14),
+        )
 
         # 5. 2012-13 Miami Heat (Big 3 & 27 Game Win Streak)
-        heat_slots = [
-            LineupSlotRequest(position="PG", player_id=find_p_id("Mario Chalmers"), season_id=s13),
-            LineupSlotRequest(position="SG", player_id=find_p_id("Dwyane Wade"), season_id=s13),
-            LineupSlotRequest(position="SF", player_id=find_p_id("LeBron James"), season_id=s13),
-            LineupSlotRequest(position="PF", player_id=find_p_id("Shane Battier"), season_id=s13),
-            LineupSlotRequest(position="C", player_id=find_p_id("Chris Bosh"), season_id=s13),
-        ]
+        heat_slots = build_slots(
+            ("PG", "Mario Chalmers", s13),
+            ("SG", "Dwyane Wade", s13),
+            ("SF", "LeBron James", s13),
+            ("PF", "Shane Battier", s13),
+            ("C", "Chris Bosh", s13),
+        )
 
         # 6. 2023-24 Boston Celtics (Modern 5-Out Champions)
-        celtics_slots = [
-            LineupSlotRequest(position="PG", player_id=find_p_id("Jrue Holiday"), season_id=s24),
-            LineupSlotRequest(position="SG", player_id=find_p_id("Derrick White"), season_id=s24),
-            LineupSlotRequest(position="SF", player_id=find_p_id("Jaylen Brown"), season_id=s24),
-            LineupSlotRequest(position="PF", player_id=find_p_id("Jayson Tatum"), season_id=s24),
-            LineupSlotRequest(position="C", player_id=find_p_id("Kristaps Porzingis"), season_id=s24),
-        ]
+        celtics_slots = build_slots(
+            ("PG", "Jrue Holiday", s24),
+            ("SG", "Derrick White", s24),
+            ("SF", "Jaylen Brown", s24),
+            ("PF", "Jayson Tatum", s24),
+            ("C", "Kristaps Porzingis", s24),
+        )
 
         # 7. All-Time USA Dream Team
-        usa_slots = [
-            LineupSlotRequest(position="PG", player_id=find_p_id("Stephen Curry")),
-            LineupSlotRequest(position="SG", player_id=find_p_id("Michael Jordan")),
-            LineupSlotRequest(position="SF", player_id=find_p_id("Kobe Bryant")),
-            LineupSlotRequest(position="PF", player_id=find_p_id("LeBron James")),
-            LineupSlotRequest(position="C", player_id=find_p_id("Shaquille O'Neal")),
-        ]
+        usa_slots = build_slots(
+            ("PG", "Stephen Curry", None),
+            ("SG", "Michael Jordan", None),
+            ("SF", "Kobe Bryant", None),
+            ("PF", "LeBron James", None),
+            ("C", "Shaquille O'Neal", None),
+        )
 
         # 8. All-Time International Dream Team
-        world_slots = [
-            LineupSlotRequest(position="PG", player_id=find_p_id("Luka Doncic")),
-            LineupSlotRequest(position="SG", player_id=find_p_id("Manu Ginobili")),
-            LineupSlotRequest(position="SF", player_id=find_p_id("Giannis Antetokounmpo")),
-            LineupSlotRequest(position="PF", player_id=find_p_id("Dirk Nowitzki")),
-            LineupSlotRequest(position="C", player_id=find_p_id("Nikola Jokic")),
-        ]
+        world_slots = build_slots(
+            ("PG", "Luka Doncic", None),
+            ("SG", "Manu Ginobili", None),
+            ("SF", "Giannis Antetokounmpo", None),
+            ("PF", "Dirk Nowitzki", None),
+            ("C", "Nikola Jokic", None),
+        )
 
         return [
             ClassicPresetLineup(

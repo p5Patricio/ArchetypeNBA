@@ -11,28 +11,45 @@ Since 2026-10-27 the whole project lives in WSL2 (Ubuntu 24.04) on the owner's W
 | PostgreSQL | native 18.x cluster `main`, port **5433** | Role `nba`, database `nba_platform`. Starts with the distro (systemd). |
 | Secrets | `.env` in the repo root | Git-ignored. `DATABASE_URL=postgresql://nba:PASSWORD@localhost:5433/nba_platform`. |
 | Backend / frontend | `127.0.0.1:38921` / `127.0.0.1:38920` | `scripts/start_services_wsl.sh`, `scripts/stop_services_wsl.sh`. |
-| Tick | `nba-tick.timer` (systemd **user** unit, every 15 min) | Logs to `logs/tick.log`. |
+| Tick | `nba-tick.timer` (systemd **user** unit, every 15 min, `--mode fast`) | Logs to `logs/tick.log`. |
+| Maintenance | `nba-maintenance.timer` (systemd **user** unit, daily 06:00, `--mode maintenance`) | SportsGameOdds, OddsPapi and learn; logs to `logs/tick.log`. |
 | Backups | `nba-backup.timer`, daily 03:30, to `~/ArchetypeNBA-backups` | Keeps the newest 7 automatic dumps. |
+| Injuries | `nba-injuries.timer` (systemd **user** unit, every 30 min) | `scripts/fetch_injuries.py`, downloads the official NBA injury report PDF (game days, ≤ 3/day). |
 | Lineups | `nba-lineups.timer` (systemd **user** unit, every 10 min) | Logs starters and inactives to `logs/lineups.jsonl`. |
-| Unit files | `scripts/systemd/` (copy into `~/.config/systemd/user/`) | Then `systemctl --user daemon-reload && systemctl --user enable --now nba-tick.timer nba-backup.timer` and `loginctl enable-linger $USER`. |
+| Unit files | `scripts/systemd/` (copy into `~/.config/systemd/user/`) | Five timers: `nba-tick`, `nba-maintenance`, `nba-injuries`, `nba-lineups`, `nba-backup`. See the install command in §3. |
 
 ## 2. What starts at boot
 
 1. Windows logon runs `NBAAnalyticsWSL.vbs` from the Startup folder (source: `scripts/windows/NBAAnalyticsWSL.vbs`; copy it to `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`). It waits 15 s, keeps the distro alive with a hidden `wsl.exe -- sleep infinity` (WSL stops an idle distro otherwise), runs `start_services_wsl.sh` and opens `http://localhost:38920/props`.
-2. systemd starts PostgreSQL and the two user timers. `Persistent=true` makes a timer that was missed while the PC was off fire once at start.
+2. systemd starts PostgreSQL and the five user timers. `Persistent=true` makes a timer that was missed while the PC was off fire once at start.
 
 The tick and the backups only run while the distro is alive, that is, while the PC is on and the launcher ran. Closing lines of games that tip off while the PC is off cannot be recovered (`missed closing lines` in the tick log).
 
 ## 3. Everyday commands
 
 ```bash
-systemctl --user list-timers nba-tick.timer nba-backup.timer   # next / last run
+systemctl --user list-timers nba-tick.timer nba-maintenance.timer nba-injuries.timer nba-lineups.timer nba-backup.timer   # next / last run
 systemctl --user stop nba-tick.timer                           # pause capture (resume with start)
 systemctl --user start nba-tick.service                        # run one tick now (spends credits)
 journalctl --user -u nba-tick.service -n 50                    # tick output seen by systemd
 bash scripts/backup_db_wsl.sh                                  # backup now
 bash scripts/stop_services_wsl.sh                              # same as the "Detener Servicios" buttons
 bash scripts/start_services_wsl.sh                             # start the web services
+```
+
+### Installing the timers
+
+All five timers ship as systemd **user** units in `scripts/systemd/`. Install them once (after any change to a unit file, re-copy and re-run):
+
+```bash
+mkdir -p ~/.config/systemd/user
+cp scripts/systemd/nba-tick.* scripts/systemd/nba-maintenance.* \
+   scripts/systemd/nba-injuries.* scripts/systemd/nba-lineups.* \
+   scripts/systemd/nba-backup.* ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now nba-tick.timer nba-maintenance.timer \
+  nba-injuries.timer nba-lineups.timer nba-backup.timer
+loginctl enable-linger $USER                                    # keep timers running after log out
 ```
 
 ### Enabling the lineup logger (research item 6)

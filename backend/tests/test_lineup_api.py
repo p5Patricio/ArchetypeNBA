@@ -1,6 +1,19 @@
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 from app.models import Player, Team, Season, PlayerSeasonStats, PlayerAdvancedStats
+from app.services.lineup import LineupService
+
+
+def test_classic_presets_omit_unresolved_players(db_session: Session):
+    lebron = Player(id=2544, full_name="LeBron James")
+    jordan = Player(id=23, full_name="Michael Jordan")
+    db_session.add_all([lebron, jordan])
+    db_session.commit()
+
+    presets = LineupService(db_session).get_classic_presets()
+    bulls = next(preset for preset in presets if preset.id == "bulls_1996")
+
+    assert [(slot.position, slot.player_id) for slot in bulls.slots] == [("SG", 23)]
 
 
 def test_lineup_endpoints(client: TestClient, db_session: Session):
