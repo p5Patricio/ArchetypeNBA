@@ -9,6 +9,7 @@ from app.main import app
 from app.services.gemini_analyzer import GeminiAnalyzerService, SlateAnalysisResult
 from app.services.injury_scraper import InjuryReport, InjuryScraperService
 from app.services.odds_api_service import OddsApiService
+from tests.fixtures.props_baselines import get_standard_star_baselines
 
 client = TestClient(app)
 
@@ -30,7 +31,7 @@ def isolated_props(monkeypatch, tmp_path):
         lambda self, items: SlateAnalysisResult(modifiers=[], slate_summary="Test slate."),
     )
     monkeypatch.setattr(
-        PropsEngine, "load_baselines_from_db", lambda self, *a, **k: self.get_standard_star_baselines()
+        PropsEngine, "load_baselines_from_db", lambda self, *a, **k: get_standard_star_baselines()
     )
 
 

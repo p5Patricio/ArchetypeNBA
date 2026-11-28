@@ -232,32 +232,16 @@ export async function getPlayers(team?: string, seasonId?: number): Promise<Play
     const qs = new URLSearchParams();
     if (team) qs.set("team", team);
     try {
-      const data = await getJson<PlayerListItem[]>(
+      return await getJson<PlayerListItem[]>(
         `${API_BASE}/players/season/${seasonId}${qs.toString() ? `?${qs.toString()}` : ""}`
       );
-      if (data && data.length > 0) {
-        return data;
-      }
     } catch (e) {
-      console.warn("Failed fetching season players summary, falling back to name list:", e);
+      console.warn("Failed fetching season players summary; returning an empty list:", e);
     }
   }
 
-  const qs = new URLSearchParams();
-  if (team) qs.set("team", team);
-  if (seasonId) qs.set("season_id", String(seasonId));
-  const rawNames = await getJson<string[]>(`${API_BASE}/players${qs.toString() ? `?${qs.toString()}` : ""}`);
-  
-  return rawNames.map((name, idx) => ({
-    player_id: idx + 1,
-    player_name: name,
-    team_name: team || "NBA",
-    archetype_name: "Jugador NBA",
-    pts: 0,
-    reb: 0,
-    ast: 0,
-    fg_pct: 0,
-  }));
+  // The name-only endpoint cannot produce PlayerListItem rows without inventing ids and stats.
+  return [];
 }
 
 export async function getPlayerAnalysis(name: string, seasonId?: number): Promise<PlayerAnalysisResponse> {
@@ -278,74 +262,30 @@ export async function getPlayerAnalysis(name: string, seasonId?: number): Promis
     res.role_name ||
     (typeof res.cluster_id === "number" && roles[res.cluster_id]
       ? roles[res.cluster_id]
-      : "Jugador Táctico NBA");
+      : null);
 
   return {
     ...res,
     role_name: roleName,
-    player_stats: res.player_stats || {
-      pts: 18.5,
-      reb: 5.2,
-      ast: 4.1,
-      stl: 1.1,
-      blk: 0.6,
-      fg3m: 2.1,
-      fg_pct: 0.46,
-      min: 32.0,
-    },
-    cluster_mean: res.cluster_mean || {
-      pts: 16.0,
-      reb: 4.8,
-      ast: 3.5,
-      stl: 0.9,
-      blk: 0.5,
-      fg3m: 1.8,
-      fg_pct: 0.45,
-      min: 28.0,
-    },
   };
 }
 
-function hashString(str: string): number {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = (hash << 5) - hash + str.charCodeAt(i);
-    hash |= 0;
-  }
-  return hash;
-}
-
-export async function getPlayerProfile(name: string) {
+export async function getPlayerProfile(name: string): Promise<PlayerProfileResponse | null> {
   try {
     return await getJson<PlayerProfileResponse>(`${API_BASE}/player/${encodeURIComponent(name)}/profile`);
   } catch {
-    const id = Math.abs(hashString(name)) % 1000000 + 1000;
-    return {
-      player_id: id,
-      full_name: name,
-      team_name: "NBA",
-      position: "G/F",
-      height: "6'6\"",
-      weight: "215",
-      age: 26,
-      headshot_url: `https://cdn.nba.com/headshots/nba/latest/1040x760/${id}.png`,
-    };
+    return null;
   }
 }
 
-export async function getPlayerAdvancedStats(name: string, seasonId: number) {
+export async function getPlayerAdvancedStats(
+  name: string,
+  seasonId: number,
+): Promise<PlayerAdvancedStatsResponse | null> {
   try {
     return await getJson<PlayerAdvancedStatsResponse>(`${API_BASE}/player/${encodeURIComponent(name)}/advanced?season_id=${seasonId}`);
   } catch {
-    return {
-      player_name: name,
-      season_id: seasonId,
-      per: 18.4,
-      ts_pct: 0.58,
-      usg_pct: 0.26,
-      bpm: 3.2,
-      vorp: 2.1,
-    };
+    return null;
   }
 }
 
@@ -399,19 +339,13 @@ export async function getHallOfFame(statusFilter?: string): Promise<HOFPlayerIte
   return getJson<HOFPlayerItem[]>(`${API_BASE}/hall-of-fame${qs.toString() ? `?${qs.toString()}` : ""}`);
 }
 
-export async function getPlayerShots(name: string, seasonId: number): Promise<PlayerShotsResponse> {
+export async function getPlayerShots(name: string, seasonId: number): Promise<PlayerShotsResponse | null> {
   try {
     return await getJson<PlayerShotsResponse>(
       `${API_BASE}/player/${encodeURIComponent(name)}/shots?season_id=${seasonId}`
     );
   } catch {
-    return {
-      player_name: name,
-      season_id: seasonId,
-      attempts: 0,
-      makes: 0,
-      shots: [],
-    };
+    return null;
   }
 }
 
@@ -456,25 +390,16 @@ export type MoreyballMetricsResponse = {
   shot_quality_index: number;
 };
 
-export async function getPlayerMoreyball(name: string, seasonId: number = 1): Promise<MoreyballMetricsResponse> {
+export async function getPlayerMoreyball(
+  name: string,
+  seasonId: number = 1,
+): Promise<MoreyballMetricsResponse | null> {
   try {
     return await getJson<MoreyballMetricsResponse>(
       `${API_BASE}/player/${encodeURIComponent(name)}/moreyball?season_id=${seasonId}`
     );
   } catch {
-    return {
-      player_name: name,
-      season_id: seasonId,
-      moreyball_index: 0.78,
-      moreyball_grade: "A (Moderno Perimetral)",
-      rim_frequency: 0.42,
-      midrange_frequency: 0.12,
-      three_frequency: 0.46,
-      corner_three_rate: 0.12,
-      expected_points_per_shot: 1.15,
-      nba_avg_points_per_shot: 1.08,
-      shot_quality_index: 84.5,
-    };
+    return null;
   }
 }
 
@@ -498,17 +423,16 @@ export type HistoricalMatchResponse = {
   matches: HistoricalMatchItem[];
 };
 
-export async function getHistoricalMatches(name: string, seasonId: number = 1): Promise<HistoricalMatchResponse> {
+export async function getHistoricalMatches(
+  name: string,
+  seasonId: number = 1,
+): Promise<HistoricalMatchResponse | null> {
   try {
     return await getJson<HistoricalMatchResponse>(
       `${API_BASE}/player/${encodeURIComponent(name)}/historical-matches?season_id=${seasonId}`
     );
   } catch {
-    return {
-      player_name: name,
-      current_season: "2023-24",
-      matches: [],
-    };
+    return null;
   }
 }
 

@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 from scipy.stats import nbinom
 
@@ -84,6 +85,24 @@ def _star() -> PlayerBaseline:
         player_id=3, name="Star Player", team="LAL", avg_minutes=35.0,
         pts_per_min=0.80, reb_per_min=0.20, ast_per_min=0.20, overdispersion_alpha=0.10,
     )
+
+
+def test_monte_carlo_is_reproducible_with_generator_and_default_global_rng():
+    prop = PropBetLine(stat_type="PTS", line=24.5, over_odds=-110)
+    first = PropsEngine(simulation_runs=500, rng=np.random.default_rng(42)).evaluate_prop(
+        player=_star(), prop=prop
+    )
+    second = PropsEngine(simulation_runs=500, rng=np.random.default_rng(42)).evaluate_prop(
+        player=_star(), prop=prop
+    )
+
+    assert first.model_dump() == second.model_dump()
+
+    np.random.seed(42)
+    default_first = PropsEngine(simulation_runs=500).evaluate_prop(player=_star(), prop=prop)
+    np.random.seed(42)
+    default_second = PropsEngine(simulation_runs=500).evaluate_prop(player=_star(), prop=prop)
+    assert default_first.model_dump() == default_second.model_dump()
 
 
 def test_devig_two_way_even_market():

@@ -1,3 +1,4 @@
+import logging
 import os
 import pandas as pd
 from typing import Optional, Dict, Any, List
@@ -6,6 +7,11 @@ from app.models import Player, Team, Season, PlayerSeasonStats
 
 
 BATCH_SIZE = 100
+logger = logging.getLogger(__name__)
+
+
+class UnresolvableRowError(ValueError):
+    """Raised when a row cannot be persisted without inventing an identity."""
 
 
 class ETLPipeline:
@@ -30,12 +36,15 @@ class ETLPipeline:
 
         season = self._get_or_create_season(season_label)
 
-        summary = {"inserted": 0, "updated": 0, "failed": 0}
+        summary = {"inserted": 0, "updated": 0, "failed": 0, "skipped": 0}
         batch_players: Dict[int, Player] = {}
         batch_teams: Dict[str, Team] = {}
 
         for idx, row in df.iterrows():
             try:
+                # Validate both identities before writing either parent row.
+                self._player_id_from_row(row)
+                self._team_id_from_row(row)
                 player = self._upsert_player(row, batch_players)
                 team = self._upsert_team(row, batch_teams)
                 stat = self._build_stats(row, player.id, team.id, season.id)
@@ -63,6 +72,10 @@ class ETLPipeline:
                     batch_players.clear()
                     batch_teams.clear()
 
+            except UnresolvableRowError as exc:
+                summary["skipped"] += 1
+                logger.warning("Skipping row %s: %s", idx, exc)
+                continue
             except Exception as e:
                 summary["failed"] += 1
                 print(f"Error processing row {idx}: {e}")
@@ -90,12 +103,47 @@ class ETLPipeline:
         self.session.refresh(season)
         return season
 
-    def _upsert_player(self, row: pd.Series, cache: Dict[int, Player]) -> Player:
-        player_id = int(row.get("PLAYER_ID", 0)) if pd.notna(row.get("PLAYER_ID")) else 0
-        name = str(row.get("PLAYER_NAME", ""))
-        if not player_id:
-            player_id = abs(hash(name)) % (10**9)
+    def _player_id_from_row(self, row: pd.Series) -> int:
+        raw_player_id = row.get("PLAYER_ID")
+        if pd.isna(raw_player_id):
+            raise UnresolvableRowError("missing PLAYER_ID")
+        try:
+            player_id = int(raw_player_id)
+        except (TypeError, ValueError) as exc:
+            raise UnresolvableRowError("invalid PLAYER_ID") from exc
+        if player_id <= 0:
+            raise UnresolvableRowError("PLAYER_ID must be positive")
+        return player_id
 
+    def _team_id_from_row(self, row: pd.Series) -> int:
+        raw_abbr = row.get("TEAM_ABBREVIATION")
+        if pd.isna(raw_abbr) or not str(raw_abbr).strip():
+            raise UnresolvableRowError("missing TEAM_ABBREVIATION")
+        abbr = str(raw_abbr).strip()
+
+        raw_team_id = row.get("TEAM_ID")
+        team_id: Optional[int] = None
+        if pd.notna(raw_team_id):
+            try:
+                team_id = int(raw_team_id)
+            except (TypeError, ValueError) as exc:
+                raise UnresolvableRowError("invalid TEAM_ID") from exc
+
+        # NBA aggregate rows for traded players legitimately use TOT and team id 0.
+        if abbr == "TOT" and team_id in (None, 0):
+            return 0
+        if team_id is not None and team_id > 0:
+            return team_id
+
+        existing = self.session.exec(
+            select(Team).where(Team.abbreviation == abbr)
+        ).first()
+        if existing and existing.id is not None:
+            return existing.id
+        raise UnresolvableRowError(f"missing TEAM_ID for new team {abbr}")
+
+    def _upsert_player(self, row: pd.Series, cache: Dict[int, Player]) -> Player:
+        player_id = self._player_id_from_row(row)
         if player_id in cache:
             return cache[player_id]
 
@@ -104,17 +152,18 @@ class ETLPipeline:
             cache[player_id] = existing
             return existing
 
-        player = Player(id=player_id, full_name=name)
+        raw_name = row.get("PLAYER_NAME")
+        if pd.isna(raw_name) or not str(raw_name).strip():
+            raise UnresolvableRowError("missing PLAYER_NAME for new player")
+        player = Player(id=player_id, full_name=str(raw_name).strip())
         self.session.add(player)
         self.session.flush()
         cache[player_id] = player
         return player
 
     def _upsert_team(self, row: pd.Series, cache: Dict[str, Team]) -> Team:
-        abbr = str(row.get("TEAM_ABBREVIATION", ""))
-        if not abbr or abbr == "nan":
-            abbr = "TOT"
-
+        abbr = str(row.get("TEAM_ABBREVIATION")).strip()
+        team_id = self._team_id_from_row(row)
         if abbr in cache:
             return cache[abbr]
 
@@ -126,7 +175,7 @@ class ETLPipeline:
             return existing
 
         team = Team(
-            id=abs(hash(abbr)) % (10**9),
+            id=team_id,
             abbreviation=abbr,
             full_name=abbr,
             city="",
