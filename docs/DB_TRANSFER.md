@@ -203,6 +203,8 @@ The script finds Python by itself, in this order: `-PythonExe`, the virtual envi
 
 Or a systemd user timer. `~/.config/systemd/user/nba-tick.service`:
 
+> **Current production (WSL2)** does not hand-roll this file: it copies the five ready-made `scripts/systemd/` user units (`nba-tick` with `--mode fast` every 15 min, `nba-maintenance` with `--mode maintenance` daily 06:00, `nba-injuries`, `nba-lineups`, `nba-backup`) into `~/.config/systemd/user/` and enables them as below; the unit files already use `%h`-relative paths. See [`WSL.md`](WSL.md) for the exact commands. The single `nba-tick` timer shown here is the minimal reference for a plain Linux server (and, for `--mode all`, it runs every step; production splits fast vs maintenance across two timers).
+
 ```ini
 [Unit]
 Description=ArchetypeNBA odds and prediction tick
