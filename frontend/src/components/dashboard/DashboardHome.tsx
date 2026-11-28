@@ -107,8 +107,9 @@ function translatedValue(value: string, dictionary: Record<string, string>, t: T
 function formatInjuryReason(reason: string | null | undefined) {
   if (!reason) return null;
   return reason
-    .replace(/^Injury\/Illness-\s*/i, "")
-    .replace(/\s*-\s*/g, " · ")
+    .replace(/^Injury\/Illness\s*-\s*/i, "")
+    // Only spaced or section dashes are separators; keep compounds like "Two-Way".
+    .replace(/\s+-\s*|\s*-\s+/g, " · ")
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .trim();
 }
