@@ -112,7 +112,11 @@ def fetch_rss(feed_urls: Sequence[str], client: httpx.Client) -> ProviderResult:
 
     items: list[NewsItem] = []
     errors = []
-    headers = {"Accept": "application/rss+xml, application/atom+xml, application/xml"}
+    headers = {
+        "Accept": "application/rss+xml, application/atom+xml, application/xml",
+        # Honest, generic client name (no personal contact details); polled every 2 h.
+        "User-Agent": "ArchetypeNBA-personal-dashboard/1.0 (headline reader)",
+    }
     for url in safe_urls:
         try:
             with client.stream("GET", url, headers=headers, timeout=FEED_TIMEOUT_SECONDS) as response:
