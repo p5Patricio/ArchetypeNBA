@@ -15,6 +15,11 @@ import sys
 import time
 from typing import Callable, Dict, List, Optional
 
+# Add backend directory to sys.path
+backend_dir = Path(__file__).resolve().parents[1]
+if str(backend_dir) not in sys.path:
+    sys.path.insert(0, str(backend_dir))
+
 from sqlmodel import Session, select
 from app.models import Game, LineupSnapshot, Team
 

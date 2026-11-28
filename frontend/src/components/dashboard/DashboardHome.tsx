@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePreferences } from "@/context/PreferencesContext";
+import { Navbar } from "@/components/Navbar";
 import { Card } from "@/components/ui/Card";
 import { StatTile } from "@/components/ui/StatTile";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -34,6 +35,28 @@ const strategyTranslation: Record<string, string> = {
   market_edge: "strategy_market_edge",
   calibrated: "strategy_calibrated",
   line_move: "strategy_line_move",
+};
+const roleTranslation: Record<string, string> = {
+  champion: "dashboard_role_champion",
+  challenger: "dashboard_role_challenger",
+};
+const decisionTranslation: Record<string, string> = {
+  promote: "dashboard_decision_promote",
+  keep: "dashboard_decision_keep",
+  retire: "dashboard_decision_retire",
+};
+const marketTranslation: Record<string, string> = {
+  h2h: "dashboard_market_h2h",
+  spreads: "dashboard_market_spreads",
+  totals: "dashboard_market_totals",
+};
+const injuryStatusTranslation: Record<string, string> = {
+  out: "dashboard_injury_status_out",
+  doubtful: "dashboard_injury_status_doubtful",
+};
+const sideTranslation: Record<string, string> = {
+  home: "dashboard_side_home",
+  away: "dashboard_side_away",
 };
 
 function formatNumber(value: number, language: string, digits = 2) {
@@ -74,6 +97,20 @@ function timeAgo(value: string | null | undefined, now: number, language: "es" |
 function translatedStrategy(strategy: string, t: Translate) {
   const key = strategyTranslation[strategy];
   return key ? t(key as keyof typeof translations.es) : strategy.replaceAll("_", " ");
+}
+
+function translatedValue(value: string, dictionary: Record<string, string>, t: Translate) {
+  const key = dictionary[value.toLowerCase()];
+  return key ? t(key as keyof typeof translations.es) : value;
+}
+
+function formatInjuryReason(reason: string | null | undefined) {
+  if (!reason) return null;
+  return reason
+    .replace(/^Injury\/Illness-\s*/i, "")
+    .replace(/\s*-\s*/g, " · ")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .trim();
 }
 
 function RetryButton({ label, onClick }: { label: string; onClick: () => void }) {
@@ -127,7 +164,7 @@ function SectionBody({
   return children;
 }
 
-function Empty({ text, t, icon = "analytics" }: { text: keyof typeof translations.es; t: Translate; icon?: "analytics" | "games" | "news" | "injuries" }) {
+function Empty({ text, t, icon = "analytics" }: { text: keyof typeof translations.es; t: Translate; icon?: "analytics" | "games" | "news" | "injuries" | "pendingBets" | "marketEdges" }) {
   return <EmptyState title={t("dashboard_empty_title")} description={t(text)} icon={icon} />;
 }
 
@@ -152,7 +189,7 @@ function CardFrame({
   children,
 }: {
   title: string;
-  icon: "games" | "bankroll" | "predictions" | "models" | "injuries" | "trades" | "news" | "telegram" | "schedule";
+  icon: "games" | "bankroll" | "predictions" | "pendingBets" | "marketEdges" | "models" | "injuries" | "trades" | "news" | "telegram" | "schedule";
   href: string;
   label: string;
   delay: number;
@@ -171,19 +208,27 @@ function strategyName(value: string, t: Translate) {
 
 function LeagueEntry({ entry, target, t }: { entry: DashboardLeagueEntry; target: number; t: Translate }) {
   const paired = entry.paired_n;
+  const isChampion = entry.role.toLowerCase() === "champion";
   const progress = paired == null ? null : Math.max(0, Math.min(100, (paired / Math.max(1, target)) * 100));
+  const gateText = paired == null
+    ? isChampion ? t("dashboard_model_reference") : t("dashboard_gate_not_evaluated")
+    : t("dashboard_gate_progress", { count: paired, target });
   return (
     <div className="rounded-xl border border-border-subtle bg-surface-2/70 p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-text-primary">{entry.label}</p>
-          <p className="mt-1 text-xs text-text-muted">{entry.role}</p>
+          <p className="mt-1 text-xs text-text-muted">{translatedValue(entry.role, roleTranslation, t)}</p>
         </div>
-        {entry.decision ? <Badge tone={entry.decision === "promote" ? "ok" : "unavailable"}>{entry.decision}</Badge> : null}
+        {entry.decision ? (
+          <Badge tone={entry.decision === "promote" ? "ok" : "unavailable"}>
+            {translatedValue(entry.decision, decisionTranslation, t)}
+          </Badge>
+        ) : null}
       </div>
       <div className="mt-3 flex items-center justify-between gap-3 text-[11px] text-text-secondary">
-        <span>{paired == null ? t("dashboard_gate_not_evaluated") : t("dashboard_gate_progress", { count: paired, target })}</span>
-        <span className="tabular-nums">{t("dashboard_model_stats", { count: entry.predictions, days: entry.days_live })}</span>
+        <span>{gateText}</span>
+        <span className="tabular-nums">{t("dashboard_model_stats", { count: entry.predictions, days: Math.round(entry.days_live) })}</span>
       </div>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-3" aria-hidden="true">
         {progress != null ? <div className="h-full rounded-full bg-accent transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${progress}%` }} /> : null}
@@ -293,7 +338,9 @@ export default function DashboardHome() {
   const brierDetail = skill?.brier_market == null ? undefined : `${t("dashboard_brier_market")} ${formatNumber(skill.brier_market, language, 4)}`;
 
   return (
-    <main className="min-h-screen bg-surface-1 px-4 pb-12 pt-8 text-text-primary sm:px-6 lg:px-8">
+    <>
+      <Navbar />
+      <main className="min-h-screen bg-surface-1 px-4 pb-12 pt-8 text-text-primary sm:px-6 lg:px-8">
       <style jsx>{`
         @keyframes dashboard-enter {
           from { opacity: 0; transform: translateY(10px); }
@@ -305,7 +352,7 @@ export default function DashboardHome() {
         }
       `}</style>
       <div className="mx-auto max-w-[1600px] space-y-8">
-        <header className="flex flex-col gap-5 border-b border-border-subtle pb-6 xl:flex-row xl:items-end xl:justify-between">
+        <header className="flex flex-col gap-5 border-b border-border-subtle pb-6 xl:flex-row xl:items-end xl:justify-between xl:gap-8">
           <div className="min-w-0">
             <SplitText
               text={t("dashboard_welcome")}
@@ -321,10 +368,10 @@ export default function DashboardHome() {
             <h2 className="mt-2 text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl">{t("dashboard_heading")}</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-text-secondary">{t("dashboard_subtitle")}</p>
           </div>
-          <div className="flex flex-col gap-3 xl:min-w-[23rem] xl:items-end">
-            <div className="text-xs text-text-muted">
+          <div className="flex min-w-0 flex-col gap-3 xl:w-[23rem] xl:shrink-0 xl:items-end">
+            <div className="flex flex-wrap items-baseline gap-x-2 text-xs text-text-muted">
               <span className="font-semibold text-text-secondary">{t("dashboard_generated")}</span>
-              <span className="ml-2 tabular-nums">{formatDate(generatedAt, language, { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</span>
+              <span className="tabular-nums">{formatDate(generatedAt, language, { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border-subtle bg-surface-2 px-3 py-2 text-xs" aria-label={t("dashboard_health")}>
               <span className="font-semibold text-text-secondary">{t("dashboard_health")}:</span>
@@ -340,7 +387,7 @@ export default function DashboardHome() {
           </div>
         </header>
 
-        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label={t("dashboard_heading")}>
+        <section className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-3" aria-label={t("dashboard_heading")}>
           <div className="dashboard-card-entry" style={{ animationDelay: "0ms" }} title={t("dashboard_roi_help")}>
             <StatTile
               label={t("dashboard_bankroll")}
@@ -394,7 +441,7 @@ export default function DashboardHome() {
           </div>
         </section>
 
-        <section className="grid grid-cols-1 gap-5 lg:grid-cols-2 2xl:grid-cols-3" aria-label={t("dashboard_heading")}>
+        <section className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] gap-5" aria-label={t("dashboard_heading")}>
           <CardFrame title={t("dashboard_section_games")} icon="games" href="/betting" label={t("dashboard_view_details")} delay={220}>
             <SectionBody loading={loading} failed={requestFailed} status={summary?.games.status} retry={retry} t={t}>
               {summary?.games.data.games?.length ? (
@@ -426,6 +473,29 @@ export default function DashboardHome() {
             </SectionBody>
           </CardFrame>
 
+          <CardFrame title={t("dashboard_section_edges")} icon="marketEdges" href="/betting" label={t("dashboard_view_details")} delay={245}>
+            <SectionBody loading={loading} failed={requestFailed} status={summary?.predictions.status} retry={retry} t={t}>
+              {summary?.predictions.data.edges?.length ? (
+                <div className="space-y-2">
+                  {summary.predictions.data.edges.slice(0, 5).map((edge, index) => (
+                    <article key={`${edge.game_id}-${edge.side}-${index}`} className="flex items-start justify-between gap-3 rounded-xl border border-border-subtle bg-surface-2/60 px-3 py-2.5">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-text-primary">{edge.matchup}</p>
+                        <p className="mt-1 text-[11px] leading-4 text-text-muted">
+                          {translatedValue(edge.side, sideTranslation, t)} · {t("dashboard_model")} {formatPercent(edge.model_prob, language)} · {t("dashboard_market")} {formatPercent(edge.market_prob, language)}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="text-[10px] text-text-muted">{t("dashboard_edge")}</p>
+                        <SignedMetric value={edge.edge * 100} language={language} suffix="%" />
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : <Empty text="dashboard_empty_edges" t={t} icon="marketEdges" />}
+            </SectionBody>
+          </CardFrame>
+
           <CardFrame title={t("dashboard_section_betting")} icon="bankroll" href="/paper" label={t("dashboard_view_details")} delay={265}>
             <SectionBody loading={loading} failed={requestFailed} status={summary?.betting.status} retry={retry} t={t}>
               {seriesEntries.length ? (
@@ -448,6 +518,27 @@ export default function DashboardHome() {
                   })}
                 </div>
               ) : <Empty text="dashboard_empty_chart" t={t} />}
+            </SectionBody>
+          </CardFrame>
+
+          <CardFrame title={t("dashboard_section_pending_bets")} icon="pendingBets" href="/betting" label={t("dashboard_view_details")} delay={285}>
+            <SectionBody loading={loading} failed={requestFailed} status={summary?.predictions.status} retry={retry} t={t}>
+              {summary?.predictions.data.upcoming_bets?.length ? (
+                <div className="space-y-2">
+                  {summary.predictions.data.upcoming_bets.slice(0, 6).map((bet) => (
+                    <article key={bet.id} className="rounded-xl border border-border-subtle bg-surface-2/60 p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="min-w-0 truncate text-sm font-semibold text-text-primary">{bet.matchup}</h3>
+                        <Badge tone="unavailable">{t("dashboard_bet_placed")}</Badge>
+                      </div>
+                      <p className="mt-1 text-xs leading-5 text-text-secondary">
+                        {strategyName(bet.strategy, t)} · {translatedValue(bet.side, sideTranslation, t)} · {translatedValue(bet.market, marketTranslation, t)}
+                      </p>
+                      <p className="mt-2 text-[11px] tabular-nums text-text-muted">{formatNumber(bet.stake_units, language)} u · {bet.book || "—"} · {formatDate(bet.commence_time, language)}</p>
+                    </article>
+                  ))}
+                </div>
+              ) : <Empty text="dashboard_empty_bets" t={t} icon="pendingBets" />}
             </SectionBody>
           </CardFrame>
 
@@ -491,18 +582,22 @@ export default function DashboardHome() {
                       : t("dashboard_snapshot_age", { age: timeAgo(new Date(now - summary.injuries.data.age_seconds * 1000).toISOString(), now, language, t) })}
                   </p>
                   <ul className="space-y-2">
-                    {summary.injuries.data.notable.slice(0, 6).map((injury, index) => (
-                      <li key={`${injury.player}-${injury.team}-${index}`} className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-surface-2/60 px-3 py-2.5">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-text-primary">{injury.player}</p>
-                          <p className="mt-0.5 text-xs text-text-muted">{injury.team}{injury.matchup ? ` · ${injury.matchup}` : ""}</p>
-                        </div>
-                        <div className="shrink-0 text-right">
-                          <Badge tone={injury.status.toLowerCase() === "out" ? "error" : "warn"}>{injury.status}</Badge>
-                          <p className="mt-1 max-w-32 text-[10px] text-text-muted">{injury.reason || t("dashboard_injury_reason")}</p>
-                        </div>
-                      </li>
-                    ))}
+                    {summary.injuries.data.notable.slice(0, 6).map((injury, index) => {
+                      const status = injury.status.toLowerCase();
+                      const reason = formatInjuryReason(injury.reason) ?? t("dashboard_injury_reason");
+                      return (
+                        <li key={`${injury.player}-${injury.team}-${index}`} className="flex items-start justify-between gap-3 rounded-lg border border-border-subtle bg-surface-2/60 px-3 py-2.5">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-text-primary">{injury.player}</p>
+                            <p className="mt-0.5 text-xs text-text-muted">{injury.team}{injury.matchup ? ` · ${injury.matchup}` : ""}</p>
+                          </div>
+                          <div className="shrink-0 text-right">
+                            <Badge tone={status === "out" ? "error" : "warn"}>{translatedValue(injury.status, injuryStatusTranslation, t)}</Badge>
+                            <p className="mt-1 max-w-32 truncate text-[10px] text-text-muted" title={reason}>{reason}</p>
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               ) : <Empty text="dashboard_empty_injuries" t={t} icon="injuries" />}
@@ -591,48 +686,9 @@ export default function DashboardHome() {
               ) : <Empty text="dashboard_empty_timers" t={t} />}
             </SectionBody>
           </CardFrame>
-
-          <CardFrame title={t("dashboard_section_betting")} icon="predictions" href="/betting" label={t("dashboard_view_details")} delay={625}>
-            <SectionBody loading={loading} failed={requestFailed} status={summary?.predictions.status} retry={retry} t={t}>
-              {summary?.predictions.data.upcoming_bets?.length ? (
-                <div className="space-y-2">
-                  {summary.predictions.data.upcoming_bets.slice(0, 6).map((bet) => (
-                    <article key={bet.id} className="rounded-xl border border-border-subtle bg-surface-2/60 p-3">
-                      <div className="flex items-center justify-between gap-3">
-                        <h3 className="truncate text-sm font-semibold text-text-primary">{bet.matchup}</h3>
-                        <Badge tone="unavailable">{t("dashboard_bet_placed")}</Badge>
-                      </div>
-                      <p className="mt-1 text-xs text-text-secondary">{strategyName(bet.strategy, t)} · {bet.side === "home" ? t("dashboard_side_home") : bet.side === "away" ? t("dashboard_side_away") : bet.side} · {bet.market}</p>
-                      <p className="mt-2 text-[11px] tabular-nums text-text-muted">{bet.stake_units} u · {bet.book || "—"} · {formatDate(bet.commence_time, language)}</p>
-                    </article>
-                  ))}
-                </div>
-              ) : <Empty text="dashboard_empty_bets" t={t} />}
-            </SectionBody>
-          </CardFrame>
-
-          <CardFrame title={t("dashboard_section_games")} icon="predictions" href="/betting" label={t("dashboard_view_details")} delay={670}>
-            <SectionBody loading={loading} failed={requestFailed} status={summary?.predictions.status} retry={retry} t={t}>
-              {summary?.predictions.data.edges?.length ? (
-                <div className="space-y-2">
-                  {summary.predictions.data.edges.slice(0, 5).map((edge, index) => (
-                    <article key={`${edge.game_id}-${edge.side}-${index}`} className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface-2/60 px-3 py-2.5">
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-text-primary">{edge.matchup}</p>
-                        <p className="mt-1 text-[11px] text-text-muted">{edge.side === "home" ? t("dashboard_side_home") : edge.side === "away" ? t("dashboard_side_away") : edge.side} · {t("dashboard_model")} {formatPercent(edge.model_prob, language)} · {t("dashboard_market")} {formatPercent(edge.market_prob, language)}</p>
-                      </div>
-                      <div className="shrink-0 text-right">
-                        <p className="text-[10px] text-text-muted">{t("dashboard_edge")}</p>
-                        <SignedMetric value={edge.edge * 100} language={language} suffix="%" />
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              ) : <Empty text="dashboard_empty_games" t={t} icon="games" />}
-            </SectionBody>
-          </CardFrame>
         </section>
       </div>
-    </main>
+      </main>
+    </>
   );
 }

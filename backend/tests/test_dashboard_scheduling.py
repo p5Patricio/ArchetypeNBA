@@ -1,3 +1,4 @@
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -11,7 +12,21 @@ UNIT_DIR = REPO_ROOT / "scripts" / "systemd"
 SCHEDULED_SCRIPTS = {
     "nba-news": "fetch_news.py",
     "nba-rosters": "snapshot_rosters.py",
+    "nba-tick": "run_tick.py",
+    "nba-maintenance": "run_tick.py",
+    "nba-injuries": "fetch_injuries.py",
+    "nba-lineups": "log_lineups.py",
 }
+
+
+def test_all_systemd_python_scripts_are_covered():
+    referenced = set()
+    for service in UNIT_DIR.glob("*.service"):
+        match = re.search(r"scripts/([A-Za-z0-9_]+\.py)", service.read_text(encoding="utf-8"))
+        if match:
+            referenced.add(match.group(1))
+
+    assert referenced == {Path(script_name).name for script_name in SCHEDULED_SCRIPTS.values()}
 
 
 @pytest.mark.parametrize("unit_name,script_name", SCHEDULED_SCRIPTS.items())

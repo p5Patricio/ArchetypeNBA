@@ -141,8 +141,8 @@ export function Sidebar({
             type="button"
             onClick={onToggleCollapsed}
             className="hidden size-8 shrink-0 place-items-center rounded-lg text-text-muted hover:bg-surface-3 hover:text-text-primary md:grid"
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={t(collapsed ? "sidebar_expand" : "sidebar_collapse")}
+            title={t(collapsed ? "sidebar_expand" : "sidebar_collapse")}
           >
             <Icon name="chevronDown" size={16} className={collapsed ? "-rotate-90" : "rotate-90"} />
           </button>
