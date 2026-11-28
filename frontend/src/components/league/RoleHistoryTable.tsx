@@ -3,7 +3,7 @@
 import React from "react";
 import { type RoleChangeResponse } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
-import { History, CheckCircle2, ArrowDownCircle, XCircle, Inbox } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 interface RoleHistoryTableProps {
   changes: RoleChangeResponse[];
@@ -19,56 +19,56 @@ export function RoleHistoryTable({ changes }: RoleHistoryTableProps) {
       case "promoted":
         return {
           label: isEs ? "Promoción" : "Promotion",
-          styles: "bg-emerald-50 text-emerald-800 border-emerald-200",
-          icon: CheckCircle2,
+          styles: "bg-success/10 text-success border-success/30",
+          icon: "statusOk" as const,
         };
       case "demote":
       case "demoted":
         return {
           label: isEs ? "Degradación" : "Demotion",
-          styles: "bg-amber-50 text-amber-800 border-amber-200",
-          icon: ArrowDownCircle,
+          styles: "bg-warning/10 text-warning border-warning/30",
+          icon: "demoted" as const,
         };
       case "retire":
       case "retired":
         return {
           label: isEs ? "Retiro" : "Retirement",
-          styles: "bg-rose-50 text-rose-800 border-rose-200",
-          icon: XCircle,
+          styles: "bg-danger/10 text-danger border-danger/30",
+          icon: "statusNegative" as const,
         };
       default:
         return {
           label: decision,
-          styles: "bg-slate-100 text-slate-700 border-slate-200",
-          icon: History,
+          styles: "bg-surface-2 text-text-primary border-border-subtle",
+          icon: "timeline" as const,
         };
     }
   };
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
+    <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft">
       <div className="flex items-center gap-2 mb-2">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-0.5 text-[11px] font-black text-orange-800">
-          <History className="h-3 w-3 text-orange-600" />
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-0.5 text-[11px] font-black text-accent">
+          <Icon name="timeline" className="h-3 w-3 text-accent" />
           <span>{isEs ? "REGISTRO DE AUDITORÍA" : "AUDIT LOG"}</span>
         </div>
       </div>
-      <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+      <h3 className="text-heading sm:text-title font-black text-text-primary tracking-tight">
         {isEs ? "Historial de Promociones y Retiros" : "Promotion & Retirement History"}
       </h3>
-      <p className="text-xs sm:text-sm text-slate-500 mt-1 mb-6">
+      <p className="text-caption sm:text-body text-text-secondary mt-1 mb-6">
         {isEs
           ? "Trazabilidad inmutable de cada decisión de ascenso a campeón o retiro de retadores basada en evidencia matemática."
           : "Immutable audit trail of every model promotion to champion or challenger retirement based on statistical gates."}
       </p>
 
       {changes.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/50 p-8 text-center">
-          <Inbox className="mx-auto h-8 w-8 text-slate-400 mb-2" />
-          <p className="text-sm font-semibold text-slate-700">
+        <div className="rounded-[var(--radius-card)] border border-dashed border-border-subtle bg-surface-2 p-8 text-center">
+          <Icon name="empty" className="mx-auto h-8 w-8 text-text-muted mb-2" />
+          <p className="text-body font-semibold text-text-primary">
             {isEs ? "Sin cambios de rol registrados aún" : "No role transitions recorded yet"}
           </p>
-          <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+          <p className="text-caption text-text-secondary mt-1 max-w-md mx-auto">
             {isEs
               ? "El campeón inaugural (elo_538) se mantiene en ejercicio y los retadores acumulan muestra hacia el umbral de 150 partidos."
               : "The inaugural champion (elo_538) remains active as challengers accumulate paired games toward the 150-game gate."}
@@ -80,14 +80,13 @@ export function RoleHistoryTable({ changes }: RoleHistoryTableProps) {
           <div className="block md:hidden space-y-3">
             {changes.map((change, idx) => {
               const badge = getDecisionBadge(change.decision);
-              const BadgeIcon = badge.icon;
-              return (
+                            return (
                 <div
                   key={idx}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2 shadow-2xs"
+                  className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-4 space-y-2 shadow-soft"
                 >
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-mono text-[11px] text-slate-500">
+                  <div className="flex items-center justify-between text-caption">
+                    <span className="font-mono text-[11px] text-text-secondary">
                       {change.at
                         ? new Date(change.at).toLocaleDateString(isEs ? "es-MX" : "en-US", {
                             month: "short",
@@ -99,14 +98,14 @@ export function RoleHistoryTable({ changes }: RoleHistoryTableProps) {
                     <span
                       className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black border ${badge.styles}`}
                     >
-                      <BadgeIcon className="h-3 w-3" />
+                      <Icon name={badge.icon} className="h-3 w-3" />
                       <span>{badge.label}</span>
                     </span>
                   </div>
 
-                  <div className="font-black text-sm text-slate-900">{change.model}</div>
+                  <div className="font-black text-body text-text-primary">{change.model}</div>
 
-                  <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                  <p className="text-caption text-text-secondary leading-relaxed bg-surface-2 p-2.5 rounded-[var(--radius-lg)] border border-border-subtle">
                     {change.reason}
                   </p>
                 </div>
@@ -117,7 +116,7 @@ export function RoleHistoryTable({ changes }: RoleHistoryTableProps) {
           {/* Desktop Table */}
           <div className="hidden md:block overflow-x-auto">
             <table
-              className="w-full text-left text-xs text-slate-700"
+              className="w-full text-left text-caption text-text-primary"
               aria-label={
                 isEs
                   ? "Historial de promociones y transiciones de la liga de modelos"
@@ -127,7 +126,7 @@ export function RoleHistoryTable({ changes }: RoleHistoryTableProps) {
               <caption className="sr-only">
                 {isEs ? "Tabla de auditoría de modelos" : "Model audit ledger table"}
               </caption>
-              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-black uppercase tracking-wider text-slate-600">
+              <thead className="border-b border-border-subtle bg-surface-2 text-[11px] font-black uppercase tracking-wider text-text-secondary">
                 <tr>
                   <th scope="col" className="px-3.5 py-3 rounded-l-xl">
                     {isEs ? "Fecha" : "Date"}
@@ -143,13 +142,12 @@ export function RoleHistoryTable({ changes }: RoleHistoryTableProps) {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border-subtle">
                 {changes.map((change, idx) => {
                   const badge = getDecisionBadge(change.decision);
-                  const BadgeIcon = badge.icon;
-                  return (
-                    <tr key={idx} className="hover:bg-slate-50/70 transition">
-                      <td className="px-3.5 py-3 font-mono text-[11px] text-slate-600 whitespace-nowrap">
+                                    return (
+                    <tr key={idx} className="hover:bg-surface-2 transition">
+                      <td className="px-3.5 py-3 font-mono text-[11px] text-text-secondary whitespace-nowrap">
                         {change.at
                           ? new Date(change.at).toLocaleDateString(isEs ? "es-MX" : "en-US", {
                               month: "short",
@@ -162,14 +160,14 @@ export function RoleHistoryTable({ changes }: RoleHistoryTableProps) {
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black border ${badge.styles}`}
                         >
-                          <BadgeIcon className="h-3 w-3" />
+                          <Icon name={badge.icon} className="h-3 w-3" />
                           <span>{badge.label}</span>
                         </span>
                       </td>
-                      <td className="px-3.5 py-3 font-bold text-slate-900 whitespace-nowrap">
+                      <td className="px-3.5 py-3 font-bold text-text-primary whitespace-nowrap">
                         {change.model}
                       </td>
-                      <td className="px-3.5 py-3 text-slate-600 leading-relaxed">{change.reason}</td>
+                      <td className="px-3.5 py-3 text-text-secondary leading-relaxed">{change.reason}</td>
                     </tr>
                   );
                 })}

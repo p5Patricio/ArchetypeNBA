@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/TypeScript-5.0+-3178C6?style=flat-square&logo=typescript" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-4.0-38B2AC?style=flat-square&logo=tailwind-css" alt="Tailwind CSS" />
   <img src="https://img.shields.io/badge/scikit--learn-ML_Engine-F7931E?style=flat-square&logo=scikit-learn" alt="scikit-learn" />
-  <img src="https://img.shields.io/badge/Tests-~1,090%20passed-emerald?style=flat-square" alt="~1,090 tests" />
+  <img src="https://img.shields.io/badge/Tests-~1,220%20collected-emerald?style=flat-square" alt="~1,220 tests" />
   <img src="https://img.shields.io/badge/License-not%20specified-lightgrey?style=flat-square" alt="License" />
 </p>
 
@@ -53,7 +53,7 @@ flowchart LR
 | Judged by | Closing-line value and Brier against Pinnacle's de-vigged close, not ROI |
 | Safety | Free tiers only (500 odds credits a month, guarded), no fabricated data, every decision written to an audit table, a kill switch for automatic promotion |
 | Status (2026-11-28) | Live since the 2026-10-20 opener. There is still no evidence of edge: the market remains better than the baseline and the system does not generate profit, as expected |
-| Operated through | Command-line tools (`scripts/paper_report.py`, `scripts/model_league.py`); there is no web page for it yet |
+| Operated through | A web dashboard at `/` (`GET /api/v1/dashboard/summary`, read-only) plus command-line tools (`scripts/paper_report.py`, `scripts/model_league.py`) |
 
 Read next: [methodology](docs/QUANT_MODULE.md) · [architecture](docs/ARCHITECTURE.md) · [operations runbook](docs/OPERATIONS.md) · [moving machines](docs/DB_TRANSFER.md) · [decision log](docs/DECISIONS.md) · [roadmap](docs/ROADMAP.md).
 
@@ -61,7 +61,12 @@ Read next: [methodology](docs/QUANT_MODULE.md) · [architecture](docs/ARCHITECTU
 
 ## 🚀 Key Modules & Capabilities
 
-### 1. 🔍 Scouting Hub & Player Lab (`/`)
+### 0. 📊 Betting Dashboard (`/`)
+- **One summary of the paper-trading system**: bankroll, P/L and ROI of the flat control strategy, Pinnacle-referenced CLV with its standard error, Odds API credits left, champion-vs-market Brier, today's games with stored edges, pending paper bets, per-strategy cumulative P/L and diverging ROI bars, model-league gate progress, injury freshness, detected roster moves, NBA headlines, Telegram bot status and live systemd timer countdowns.
+- **Read-only by design**: one call to `GET /api/v1/dashboard/summary` (60 s cache) returns nine sections; each card renders its own loading, empty, unavailable or error state, and a missing metric is shown as unavailable, never as zero.
+- **Secondary NBA analytics**: the former home page moved to `/analytics` and the scouting suite lives in a branched sidebar menu; the shell has dark and light themes, a design-token system and `prefers-reduced-motion` support.
+
+### 1. 🔍 Scouting Hub & Player Lab (`/analytics`)
 - **7 Unsupervised Tactical Archetypes**: Classifies players beyond traditional 1-to-5 positions into modern tactical roles (*Dominant Volume Scorer*, *Primary Creator*, *3&D Wing*, *Stretch Big*, *Rim Protector & Anchor*, *Connector / Defensive Specialist*, *Interior Rebounder*).
 - **Multi-Dimensional Radar**: Visualizes scoring, playmaking, floor spacing, perimeter defense, interior protection, and rebounding percentiles against cohort peers.
 - **Automated Scouting Reports**: Generates downloadable PDF reports with tactical strengths, development areas, and shot profiles.
@@ -124,14 +129,15 @@ ArchetypeNBA/
 │   │   └── deps.py          # Database sessions & connection pooling
 │   ├── alembic/             # Hand-written PostgreSQL migrations (head: e2a5c9d3f7b1)
 │   ├── scripts/             # CLIs: run_tick, paper_report, model_league, model_lab, backfill_elo, db_transfer, ...
-│   └── tests/               # Pytest suite, offline and deterministic (~1,090 tests)
+│   └── tests/               # Pytest suite, offline and deterministic (~1,220 tests)
 │
 ├── frontend/                 # Next.js 16 (App Router + Turbopack)
 │   ├── src/
-│   │   ├── app/             # Application routes (week, paper, league, props, matchups, shot-zones, etc.)
-│   │   ├── components/      # Modular UI components (ParallelShotZonesChart, HorizontalCourt, Radar, Navbar)
+│   │   ├── app/             # Routes: `/` dashboard, `/analytics` scouting hub, week, paper, league, props, matchups, shot-zones, etc.
+│   │   ├── components/      # Shell (layout/AppShell, Sidebar), dashboard cards, D3 chart primitives, icon registry, ReactBits, scouting charts
 │   │   ├── context/         # Preferences provider (i18n ES/EN & Metric/Imperial)
 │   │   └── lib/             # Typed API clients & internationalization dictionaries
+│   ├── scripts/             # check-icons.mjs (`npm run check:icons`: icon policy gate)
 │   └── public/              # Static brand assets and logo
 │
 ├── scripts/                  # Windows operations: register the scheduled tick, start/stop the services
@@ -143,8 +149,8 @@ ArchetypeNBA/
 
 ### Core Technologies
 - **Backend**: Python 3.12, FastAPI, SQLModel / SQLAlchemy, PostgreSQL (15+, 18 recommended), psycopg 3, Pydantic v2, scikit-learn (PCA, K-Means), NumPy, Pandas, ReportLab.
-- **Frontend**: Next.js 16.2 (Turbopack), React 19, TypeScript, Tailwind CSS v4, Lucide Icons, Radix icons.
-- **Design System**: ArchetypeNBA Clean Sports Analytics System (Light-first, `#F8FAFC`, crisp slate borders, athletic orange & emerald accents).
+- **Frontend**: Next.js 16.2 (Turbopack), React 19, TypeScript, Tailwind CSS v4, Tabler Icons through one semantic registry, ReactBits (SplitText, BranchedMenu, Counter), D3 charts.
+- **Design System**: one design-token system in `frontend/src/app/globals.css` (colour, type scale, spacing, radius, elevation, motion) with dark (default) and light themes, WCAG AA contrast targets, visible focus and `prefers-reduced-motion` support.
 - **Internationalization**: Dual-language support (English / Spanish) and dual unit conversions (Metric cm/kg $\leftrightarrow$ Imperial ft/lbs).
 
 ---
@@ -211,7 +217,7 @@ python -m pytest -q
 ```
 
 ```
-~1,090 passed in about 2 minutes
+1,223 collected (1,122 test functions), 4 skipped without PowerShell, in about 2.5 minutes
 ```
 
 (2026-11-28. Without PowerShell installed, four tests of the Windows task registration are skipped.)
@@ -236,8 +242,10 @@ python -m pytest -q
 | `GET` | `/api/v1/timeline` | Query NBA historical timeline eras and milestones |
 | `GET` | `/api/v1/analytics/galaxy-map` | Retrieve the 2D PCA projection points for all players |
 | `GET` | `/api/v1/hall-of-fame` | List Naismith HOF enshrinees and active star induction probabilities |
+| `GET` | `/api/v1/dashboard/summary` | Read-only betting dashboard summary (nine sections, 60 s cache, no writes) |
+| `GET` | `/api/v1/league` | Read-only model-league view: champion, challengers, gate progress, promotion history (5-minute cache) |
 
-The quant system has no HTTP endpoints: it runs on a schedule and is read through its command-line reports (see [`docs/OPERATIONS.md`](docs/OPERATIONS.md)).
+The quant system exposes no write endpoint: the dashboard and the model league are read-only summaries, and everything else runs on a schedule and is read through its command-line reports (see [`docs/OPERATIONS.md`](docs/OPERATIONS.md)).
 
 ---
 

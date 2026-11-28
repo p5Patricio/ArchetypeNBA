@@ -185,7 +185,7 @@ export function RadarChart({
   };
 
   return (
-    <div className={`rounded-2xl border border-slate-200 bg-white p-6 shadow-sm ${className}`}>
+    <div className={`rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-6 shadow-soft ${className}`}>
       <div className="h-72 sm:h-80 w-full">
         <Radar data={data} options={options} />
       </div>

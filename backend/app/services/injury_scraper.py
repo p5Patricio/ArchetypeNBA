@@ -73,7 +73,8 @@ class InjuryScraperService:
                 logger.warning("Could not obtain DB session for InjuryScraperService: %s", e)
                 return InjuryReport(
                     available=False,
-                    reason=f"database unavailable: {e}",
+                    # Exception text can carry the DSN host/user; expose only its class.
+                    reason=f"database unavailable: {type(e).__name__}",
                     fetched_at=now,
                     rows=[],
                 )
@@ -149,7 +150,7 @@ class InjuryScraperService:
             logger.warning("Error fetching injury report from database: %s", e)
             return InjuryReport(
                 available=False,
-                reason=f"error: {e}",
+                reason=f"error: {type(e).__name__}",
                 fetched_at=now,
                 rows=[],
             )

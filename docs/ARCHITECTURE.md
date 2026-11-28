@@ -1,6 +1,6 @@
 # Architecture
 
-How ArchetypeNBA is put together today: the analytics web platform, and the quantitative paper-trading system that runs next to it on a schedule. Everything here was checked against the code on 2026-10-26; when a number decays (credits, table sizes) the date is stated. For the method behind the maths read [`QUANT_MODULE.md`](QUANT_MODULE.md); for running it read [`OPERATIONS.md`](OPERATIONS.md).
+How ArchetypeNBA is put together today: the analytics web platform, and the quantitative paper-trading system that runs next to it on a schedule. Everything here was checked against the code on 2026-10-26 and re-checked on 2026-11-28 (the dashboard redesign); when a number decays (credits, table sizes) the date is stated. For the method behind the maths read [`QUANT_MODULE.md`](QUANT_MODULE.md); for running it read [`OPERATIONS.md`](OPERATIONS.md).
 
 ## Quick path
 
@@ -16,10 +16,10 @@ Two products share one repository and one PostgreSQL database.
 
 | Product | What it is | Runs as | Touches |
 |---------|-----------|---------|---------|
-| Analytics platform | Archetypes, shot zones, matchups, lineups, player props with Monte Carlo | FastAPI (`backend/app/main.py`) + Next.js (`frontend/`) | Platform tables; The Odds API, Gemini, Telegram on demand (props only) |
+| Analytics platform | Archetypes, shot zones, matchups, lineups, player props with Monte Carlo, and a read-only betting dashboard at `/` | FastAPI (`backend/app/main.py`) + Next.js (`frontend/`) | Platform tables; quant tables (read-only, through the dashboard and league endpoints); The Odds API, Gemini, Telegram on demand (props only) |
 | Quant research system | Captures odds, predicts games, paper-trades, settles, measures CLV, compares models in shadow, promotes only on statistical evidence | A scheduled `backend/scripts/run_tick.py` plus operator CLIs | Quant tables and `player_game_log`; The Odds API and `nba_api` |
 
-The two products do not call each other. **No HTTP endpoint exposes the quant tables**; the quant system is operated through scripts and read through `paper_report.py` and `model_league.py`.
+The two products do not call each other. The quant system is operated through scripts and summarized for the UI by two **read-only** endpoints, `GET /api/v1/dashboard/summary` (the betting dashboard at `/`) and `GET /api/v1/league` (the model-league page); neither writes, promotes, or spends credits.
 
 ### Components
 
@@ -34,8 +34,12 @@ The two products do not call each other. **No HTTP endpoint exposes the quant ta
 | Settlement | Grades bets, fills closing-line value (CLV) | `settlement.py`, `market_close.py` |
 | Learning loop | Paired evaluation, promotion/retirement/rollback, weekly candidate lab | `model_evaluation.py`, `model_promotion.py`, `model_lab.py` |
 | Reports | What a human reads | `paper_report.py`, `league_report.py`, `scripts/paper_report.py`, `scripts/model_league.py` |
+| Dashboard summary | Nine independently built, read-only sections behind one 60 s-cached endpoint | `api/v1/dashboard.py`, `services/dashboard.py`, `services/league_cache.py` |
+| News cache | Headline-only RSS/GNews items (NewsAPI disabled) refreshed every 2 h into a JSON cache | `services/news.py`, `services/news_providers/`, `scripts/fetch_news.py` |
+| Roster moves | Daily `nba_api` roster snapshot; team changes derived by diffing consecutive snapshots | `services/roster_moves.py`, `scripts/snapshot_rosters.py` |
+| Timer and Telegram status | systemd unit countdowns and bot send history/reachability for the dashboard | `services/scheduler_status.py`, `services/telegram_service.py` |
 | Web API | Platform endpoints | `backend/app/api/v1/*` |
-| Frontend | Platform UI | `frontend/src` |
+| Frontend | Platform UI: dashboard home, scouting suite, shared shell and design tokens | `frontend/src` |
 
 ### Process boundaries
 
@@ -43,7 +47,7 @@ The two products do not call each other. **No HTTP endpoint exposes the quant ta
 |---------|-----------|----------|---------|
 | Tick | Scheduler, every 15 min, only while the user session is open (Windows) | Seconds to minutes; the task is killed at 10 min; the learn step stops itself at 4 min | The Odds API, `nba_api` |
 | Operator CLIs (`paper_report`, `model_league`, `model_lab`, `backfill_elo`, `record_predictions`, `capture_odds_snapshot`) | A person | On demand | Only `capture_odds_snapshot` (paid) and nothing else |
-| Backend API | `scripts/start_services.ps1` -> `scripts/run_backend.bat` (uvicorn, 127.0.0.1:38921) | Long-running | Props endpoints call The Odds API and Gemini on demand |
+| Backend API | `scripts/start_services.ps1` -> `scripts/run_backend.bat` (uvicorn, 127.0.0.1:38921) | Long-running | Props endpoints call The Odds API and Gemini on demand; the dashboard and league endpoints read the database only |
 | Frontend | `scripts/run_frontend.bat` (`next start`, 127.0.0.1:38920) | Long-running | The backend only |
 
 What the schedule decides versus what a human decides:
@@ -253,8 +257,14 @@ Table count: the models define 20 tables (11 platform, 9 quant: `sportsbook`, `g
 | `model_promotion.py` | Evaluation pass, atomic swap and retirement, manual overrides, proposals, league rows |
 | `league_report.py` | Data and text of the "Model league" section |
 | `paper_report.py` | Data and text of the paper-trading report |
+| `dashboard.py` | Builds the nine dashboard sections independently; a failing section becomes `unavailable`/`error` with a reason, never invented data |
+| `league_cache.py` | Small process-local TTL cache used by the dashboard (60 s) and league (300 s) endpoints |
+| `news.py`, `news_providers/{base,rss,gnews,newsapi}.py` | Headline-only fetch, dedupe and atomic JSON cache; RSS is HTTP(S)-only with a 2 MB cap and 10 s timeout, GNews is free-tier non-commercial, NewsAPI is disabled by default |
+| `roster_moves.py` | Diffs two consecutive daily roster snapshots into derived team changes, plus trade-keyword news |
+| `scheduler_status.py` | Read-only `systemctl --user show` of the seven units; also reports the last locally recorded odds quota |
+| `telegram_service.py` | Props alerts plus the shared status file (`logs/telegram_status.json`) the dashboard reads; the token and chat id are never returned |
 
-Adjacent, not part of the loop: `injury_scraper.py` (reads stored `injury_report_snapshot` rows for the props pipeline — no fabricated fallback, see [`DECISIONS.md`](DECISIONS.md) D-62), `gemini_analyzer.py` and `telegram_service.py` (props pipeline), and `db_transfer.py` (the export, verify and import logic behind `scripts/db_transfer.py`, see [`DB_TRANSFER.md`](DB_TRANSFER.md)).
+Adjacent, not part of the loop: `injury_scraper.py` (reads stored `injury_report_snapshot` rows for the props pipeline and the dashboard — no fabricated fallback, see [`DECISIONS.md`](DECISIONS.md) D-62), `gemini_analyzer.py` and `telegram_service.py` (props pipeline and the dashboard Telegram card), and `db_transfer.py` (the export, verify and import logic behind `scripts/db_transfer.py`, see [`DB_TRANSFER.md`](DB_TRANSFER.md)).
 
 Platform services (not documented here): `cache`, `clustering`, `data_update`, `doppelgangers`, `elo` (a legacy, unrelated `EloService`), `financial`, `historical`, `lineup`, `matchup_service`, `parallel_zones`, `pizza_chart`, `player`, `real_shotchart`, `report` (and `scouting_report/`), `similarity`, `team`, `training`, `versus`.
 
@@ -271,13 +281,15 @@ Platform services (not documented here): `cache`, `clustering`, `data_update`, `
 | `backend/scripts/capture_odds_snapshot.py` | One manual opening or closing capture (spends credits) | Yes (not with `--dry-run`) |
 | `backend/scripts/bulk_ingest_nba.py` | Historical `nba_api` ingestion, seasons 2003-04 to 2025-26, no flags | Yes |
 | `backend/scripts/db_transfer.py` | `export`, `verify`, `import` and `manifest` for the whole database, with exact row-count checks ([`DB_TRANSFER.md`](DB_TRANSFER.md)) | `export` writes files outside the repository; `import` writes the target database |
+| `backend/scripts/fetch_news.py` | Refresh the headline cache from every configured provider (`--dry-run` contacts nothing and writes nothing) | `~/ArchetypeNBA-data/cache/news.json` |
+| `backend/scripts/snapshot_rosters.py` | One daily active-roster snapshot from `nba_api` (`--dry-run` previews, `--force` replaces today's file) | `~/ArchetypeNBA-data/cache/rosters/YYYY-MM-DD.json` |
 | `backend/scripts/seed_database.py`, `test_live_training.py` | Legacy Excel seeding and a manual training check | Legacy |
 | `scripts/register_tick_task.ps1` | Register, unregister or preview the Windows task | Machine config |
 | `scripts/start_services.ps1`, `stop_services.ps1`, `setup_windows_autostart.ps1`, `delayed_stop.ps1` | Start and stop the web services | Processes |
 
 ### Tests
 
-`backend/tests` (offline, deterministic, seeded). `tests/synthetic_league.py` generates fake leagues for the lab and the leak checks; tests marked `simulation` are Monte Carlo checks of the statistical rules (seconds, not milliseconds). ~1,090 tests passed on 2026-11-28.
+`backend/tests` (offline, deterministic, seeded). `tests/synthetic_league.py` generates fake leagues for the lab and the leak checks; tests marked `simulation` are Monte Carlo checks of the statistical rules (seconds, not milliseconds). 1,223 tests were collected on 2026-11-28 (1,122 `def test_` functions; 4 skipped without PowerShell).
 
 ## 5. API surface touching the quant parts
 
@@ -285,21 +297,34 @@ Platform services (not documented here): `cache`, `clustering`, `data_update`, `
 |----------|-------------|-----------------|
 | `GET /api/v1/health` | Status and `db_connected` | Used by `start_services.ps1` to wait for readiness |
 | `GET /api/v1/seasons` | Seasons; hides seasons that have no player stats unless they are active | Protects the frontend from the empty 2026-27 row |
+| `GET /api/v1/dashboard/summary` | Nine read-only dashboard sections (games, betting, predictions, models, injuries, roster moves, news, telegram, schedules), 60 s process-local cache | Reads the quant tables, the news/roster caches, the Telegram status file and `systemctl --user show`; never writes |
+| `GET /api/v1/league` | Champion, challengers, gate progress and promotion history, 5-minute cache | Wraps `league_report.build_league`; read-only, no promote action |
 | `GET /api/v1/props/today` | Cached Monte Carlo player props | Reads a 1 h in-memory cache, then the on-disk cache file; the response reports cache freshness (`stale`, `age_seconds`); `refresh=true` recomputes |
 | `POST /api/v1/props/run-analysis` | Recompute the props slate now | **Spends The Odds API credits** (up to 2 events x 3 markets = 6) and Gemini quota, guarded by `PROPS_MIN_REMAINING = 35`; returns HTTP 429 below the floor |
 | `POST /api/v1/system/shutdown` | Stops both web services through `scripts/delayed_stop.ps1` | Windows only; **no CSRF or origin guard** (see [`ROADMAP.md`](ROADMAP.md)) |
 
-There is no endpoint for odds, predictions, bets, evaluations or the model league.
+There is no write endpoint for odds, predictions, bets, evaluations or the model league: the dashboard summary and the league view are read-only.
 
 ## 6. Frontend parts that touch it
 
+The betting dashboard is the home page (`/`); the scouting suite that used to be the home page lives at `/analytics` and in a branched sidebar menu.
+
 | File | Role |
 |------|------|
+| `frontend/src/app/page.tsx` | `/` renders `DashboardHome`; no data fetching of its own |
+| `frontend/src/components/dashboard/DashboardHome.tsx` | The dashboard: stat tiles (bankroll/P&L, ROI, Pinnacle CLV with SE, Odds API credits, champion-vs-market Brier) plus a card grid (games, betting performance, per-strategy P/L and ROI, model league, injuries, roster moves, news, Telegram, scheduled tasks, pending bets, prediction comparisons), each card with its own loading/empty/unavailable/error state and a link to its detail page |
+| `frontend/src/app/analytics/page.tsx` | The previous home page (scouting hub), unchanged in behaviour |
+| `frontend/src/app/league/page.tsx` | Model league: champion, challengers, gate progress, promotion history |
+| `frontend/src/components/layout/AppShell.tsx` | Theme state (dark default, light option), mobile menu, collapse, shutdown modal, skip-safe `data-theme` switching |
+| `frontend/src/components/Sidebar.tsx` | Primary betting links (Dashboard, Paper, Model league, Props, Betting) plus `reactbits/BranchedMenu` grouping every NBA analytics route |
+| `frontend/src/components/icons/registry.ts` | The single semantic icon registry (107 names, Tabler components only); `TelegramIcon.tsx` holds the svgl Telegram mark |
+| `frontend/src/components/charts/Charts.tsx` | Copy-paste D3 primitives (line/area, horizontal and vertical bars, diverging bars, donut/half-donut, heatmap) with an accessible label and a hidden data table; the approach follows Rosen Charts (source `github.com/Filsommer/rosenCharts`) |
+| `frontend/src/components/reactbits/` | `SplitText` (welcome message), `BranchedMenu` (sidebar), `Counter` (scheduled-task countdowns) |
+| `frontend/src/app/globals.css` | The design-token system: colour, surface, text, chart palette, radius, spacing, elevation and motion tokens, dark and light themes, visible focus, `prefers-reduced-motion` rules |
+| `frontend/src/lib/api.ts` | `getDashboardSummary`, `getLeague`, `getTodayProps`, `runPropsAnalysis`, `shutdownServices`; API base from `NEXT_PUBLIC_API_BASE` (default `http://localhost:8000`, inlined at build time) |
 | `frontend/src/app/props/page.tsx` | Props table and the "run analysis" button |
-| `frontend/src/lib/api.ts` | `getTodayProps`, `runPropsAnalysis`, `shutdownServices`; API base from `NEXT_PUBLIC_API_BASE` (default `http://localhost:8000`, inlined at build time) |
 | `frontend/src/components/ShutdownModal.tsx`, `Navbar.tsx` | The shutdown button |
-
-There is no model-league page yet ([`ROADMAP.md`](ROADMAP.md)).
+| `frontend/scripts/check-icons.mjs` | `npm run check:icons`: fails on `lucide-react`/`@radix-ui/react-icons` imports, direct `@tabler/icons-react` imports outside the registry, or one component mapped to two names |
 
 ## 7. Configuration
 
@@ -319,7 +344,12 @@ There is no model-league page yet ([`ROADMAP.md`](ROADMAP.md)).
 | `LEARNING_MAX_LOOKS` | 12 | Decision-grade looks per challenger-champion pairing |
 | `LEARNING_MAX_AGE_DAYS` | 150 | Age after which a challenger without a pass is retired (needs 300 paired games) |
 | `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | empty, `gemini-3.8-flash`, `gemini-3.6-flash` | The props AI layer |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | empty | Optional props report to Telegram |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | empty | Optional props report to Telegram; also drives the dashboard status card (token and chat id are never returned) |
+| `NEWS_RSS_FEEDS` | empty | Comma-separated publisher-approved RSS/Atom feeds for the headline cache (title, link, source, date only) |
+| `NEWS_CACHE_PATH` | `~/ArchetypeNBA-data/cache/news.json` | Where `fetch_news.py` writes and the dashboard reads the headline cache |
+| `GNEWS_API_KEY` | empty | Enables the GNews provider (free plan is non-commercial: 100 requests/day, 12 h delay); empty means `unavailable` |
+| `NEWSAPI_API_KEY`, `NEWSAPI_ENABLED` | empty, `false` | NewsAPI provider. Left disabled because its Developer plan forbids production and internal use; enabling it is a terms decision, not a config tweak |
+| `ROSTER_CACHE_DIR` | `~/ArchetypeNBA-data/cache/rosters` | Daily active-roster snapshots (`YYYY-MM-DD.json`) that the derived roster-move detector diffs |
 | `PROPS_SIMULATION_RUNS` | 10000 | Monte Carlo runs per prop |
 | `REDIS_URL` | `redis://localhost:6379/0` | Optional cache; if Redis is absent the cache is silently disabled |
 | `CORS_ORIGINS` | localhost and 127.0.0.1 on 38920, 38921, 3000, 8000, 8001 | Browser origins allowed by the API |

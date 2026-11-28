@@ -5,22 +5,7 @@ import { useRouter } from "next/navigation";
 import { type GalaxyPlayerPoint } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
 import { PlayerAvatar } from "./PlayerAvatar";
-import {
-  Sparkles,
-  Search,
-  Compass,
-  ArrowUpRight,
-  ArrowUp,
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  Shield,
-  Zap,
-  Target,
-  Activity,
-  Flame,
-  UserCheck,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 interface GalaxyMapProps {
   players: GalaxyPlayerPoint[];
@@ -95,20 +80,20 @@ export function GalaxyMap({
   const mapSvgY = (y: number) => 340 - (y * 3.3);
 
   return (
-    <div className={`rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-6 ${className}`}>
+    <div className={`rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft space-y-6 ${className}`}>
       
       {/* Header with Title, Live Search & Guide Toggle */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-xl bg-purple-50 border border-purple-200 text-purple-600">
-              <Sparkles className="h-4 w-4" />
+            <span className="p-1.5 rounded-[var(--radius-lg)] bg-accent/10 border border-accent/30 text-accent">
+              <Icon name="sparkle" className="h-4 w-4" />
             </span>
-            <h2 className="text-xl font-extrabold tracking-tight text-slate-900">
+            <h2 className="text-heading font-extrabold tracking-tight text-text-primary">
               {language === "es" ? "Mapa Galaxia Táctica UMAP (2D Manifold)" : "Tactical Galaxy Map (2D UMAP Manifold)"}
             </h2>
           </div>
-          <p className="text-xs font-medium text-slate-500 mt-1">
+          <p className="text-caption font-medium text-text-secondary mt-1">
             {language === "es"
               ? `Proyección a gran escala de ${uniquePlayers.length} jugadores en la temporada ${seasonLabel}. Pasá el cursor o clickeá cualquier estrella para inspeccionar sus métricas.`
               : `Large-scale 2D manifold projection of ${uniquePlayers.length} NBA players in season ${seasonLabel}. Hover or click any star to inspect full analytics.`}
@@ -119,25 +104,25 @@ export function GalaxyMap({
           {/* Guide Toggle Button */}
           <button
             onClick={() => setShowGuide(!showGuide)}
-            className={`flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-bold transition ${
+            className={`flex items-center gap-1.5 rounded-[var(--radius-lg)] border px-3.5 py-1.5 text-caption font-bold transition ${
               showGuide
-                ? "border-purple-200 bg-purple-50 text-purple-700"
-                : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                ? "border-accent/30 bg-accent/10 text-accent"
+                : "border-border-subtle bg-surface-2 text-text-secondary hover:bg-surface-2"
             }`}
           >
-            <Compass className="h-3.5 w-3.5" />
+            <Icon name="guide" className="h-3.5 w-3.5" />
             {language === "es" ? "Guía de Ejes" : "Axis Guide"}
           </button>
 
           {/* Live Search Input */}
-          <div className="relative flex items-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 w-full md:w-72 focus-within:border-purple-500 focus-within:bg-white transition">
-            <Search className="h-3.5 w-3.5 text-slate-400 mr-2 shrink-0" />
+          <div className="relative flex items-center rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3.5 py-1.5 w-full md:w-72 focus-within:border-accent/30 focus-within:bg-surface-1 transition">
+            <Icon name="search" className="h-3.5 w-3.5 text-text-muted mr-2 shrink-0" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={language === "es" ? "Buscar estrella en la galaxia..." : "Search star in galaxy..."}
-              className="w-full bg-transparent text-xs font-medium text-slate-900 placeholder:text-slate-400 outline-none"
+              className="w-full bg-transparent text-caption font-medium text-text-primary placeholder:text-text-muted outline-none"
             />
           </div>
         </div>
@@ -147,10 +132,10 @@ export function GalaxyMap({
       <div className="flex flex-wrap gap-2">
         <button
           onClick={() => setSelectedCluster(null)}
-          className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
+          className={`rounded-[var(--radius-lg)] px-3.5 py-1.5 text-caption font-bold transition ${
             selectedCluster === null
-              ? "bg-slate-900 text-white shadow-xs"
-              : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+              ? "bg-surface-3 text-text-primary shadow-soft"
+              : "border border-border-subtle bg-surface-2 text-text-secondary hover:bg-surface-2"
           }`}
         >
           {language === "es" ? "Todos los Roles" : "All Roles"} ({uniquePlayers.length})
@@ -161,10 +146,10 @@ export function GalaxyMap({
             <button
               key={c.id}
               onClick={() => setSelectedCluster(isSelected ? null : c.id)}
-              className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition border ${
+              className={`flex items-center gap-1.5 rounded-[var(--radius-lg)] px-3 py-1.5 text-caption font-bold transition border ${
                 isSelected
-                  ? "text-white shadow-xs"
-                  : "bg-slate-50 text-slate-700 hover:bg-slate-100 border-slate-200"
+                  ? "text-text-primary shadow-soft"
+                  : "bg-surface-2 text-text-primary hover:bg-surface-2 border-border-subtle"
               }`}
               style={{
                 backgroundColor: isSelected ? c.color : undefined,
@@ -189,8 +174,8 @@ export function GalaxyMap({
           
           {/* Top Axis Label */}
           <div className="flex justify-center">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-4 py-1 text-xs font-bold text-orange-700 shadow-2xs">
-              <ArrowUp className="h-3.5 w-3.5 text-orange-600" />
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-4 py-1 text-caption font-bold text-accent shadow-soft">
+              <Icon name="arrowUp" className="h-3.5 w-3.5 text-accent" />
               <span>{language === "es" ? "ALTO USO & CREACIÓN HELIOCÉNTRICA" : "HIGH USAGE & HELIOCENTRIC SCORING"}</span>
             </div>
           </div>
@@ -199,18 +184,18 @@ export function GalaxyMap({
           <div className="flex items-center gap-2.5">
             
             {/* Left Axis Label */}
-            <div className="hidden sm:flex flex-col items-center justify-center rounded-2xl border border-blue-200 bg-blue-50/80 p-2.5 text-center shadow-2xs max-w-[76px] shrink-0">
-              <ArrowLeft className="h-4 w-4 text-blue-600 mb-1" />
-              <span className="text-[9px] font-black uppercase text-blue-900 leading-tight">
+            <div className="hidden sm:flex flex-col items-center justify-center rounded-[var(--radius-card)] border border-info/30 bg-info/10 p-2.5 text-center shadow-soft max-w-[76px] shrink-0">
+              <Icon name="arrowLeft" className="h-4 w-4 text-info mb-1" />
+              <span className="text-[9px] font-black uppercase text-info leading-tight">
                 {language === "es" ? "DOMINIO INTERIOR" : "INTERIOR RIM"}
               </span>
-              <span className="text-[8px] font-semibold text-blue-700 mt-0.5">
+              <span className="text-[8px] font-semibold text-info mt-0.5">
                 {language === "es" ? "Pivots & Aro" : "Bigs"}
               </span>
             </div>
 
             {/* SVG Galaxy Canvas (Grand 1000x680 ViewBox) */}
-            <div className="relative flex-1 overflow-hidden rounded-2xl border border-slate-700 bg-[#0B1120] p-2 shadow-2xl min-h-[580px]">
+            <div className="relative flex-1 overflow-hidden rounded-[var(--radius-card)] border border-border-strong bg-surface-inverse p-2 shadow-raised min-h-[580px]">
               <svg
                 viewBox="0 0 1000 680"
                 className="w-full h-auto select-none"
@@ -307,12 +292,12 @@ export function GalaxyMap({
             </div>
 
             {/* Right Axis Label */}
-            <div className="hidden sm:flex flex-col items-center justify-center rounded-2xl border border-cyan-200 bg-cyan-50/80 p-2.5 text-center shadow-2xs max-w-[76px] shrink-0">
-              <ArrowRight className="h-4 w-4 text-cyan-600 mb-1" />
-              <span className="text-[9px] font-black uppercase text-cyan-900 leading-tight">
+            <div className="hidden sm:flex flex-col items-center justify-center rounded-[var(--radius-card)] border border-info/30 bg-info/10 p-2.5 text-center shadow-soft max-w-[76px] shrink-0">
+              <Icon name="arrowRight" className="h-4 w-4 text-info mb-1" />
+              <span className="text-[9px] font-black uppercase text-info leading-tight">
                 {language === "es" ? "TRIPLES & ESPACIO" : "3-POINT SPACE"}
               </span>
-              <span className="text-[8px] font-semibold text-cyan-700 mt-0.5">
+              <span className="text-[8px] font-semibold text-info mt-0.5">
                 {language === "es" ? "Perímetro" : "Shooters"}
               </span>
             </div>
@@ -321,8 +306,8 @@ export function GalaxyMap({
 
           {/* Bottom Axis Label */}
           <div className="flex justify-center">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-4 py-1 text-xs font-bold text-slate-700 shadow-2xs">
-              <ArrowDown className="h-3.5 w-3.5 text-slate-500" />
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-surface-2 px-4 py-1 text-caption font-bold text-text-primary shadow-soft">
+              <Icon name="arrowDown" className="h-3.5 w-3.5 text-text-secondary" />
               <span>{language === "es" ? "ROLES COMPLEMENTARIOS & ESPECIALISTAS (3&D / Conectores)" : "COMPLEMENTARY & DEFENSIVE SPECIALISTS (3&D / Connectors)"}</span>
             </div>
           </div>
@@ -331,16 +316,16 @@ export function GalaxyMap({
 
         {/* Right Side: Dedicated Player Scouting Inspector Panel (4 cols) */}
         <div className="lg:col-span-4 xl:col-span-4 space-y-4">
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 shadow-sm sticky top-24 space-y-6">
+          <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-7 shadow-soft sticky top-24 space-y-6">
             
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
-              <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600">
-                <UserCheck className="h-4 w-4 text-purple-600" />
+            <div className="flex items-center justify-between border-b border-border-subtle pb-3.5">
+              <div className="flex items-center gap-1.5 text-caption font-extrabold uppercase tracking-wider text-text-secondary">
+                <Icon name="userCheck" className="h-4 w-4 text-accent" />
                 <span>{language === "es" ? "Inspector de Jugador" : "Player Inspector"}</span>
               </div>
               {activeInspectorPlayer && (
                 <span
-                  className="rounded-full px-3 py-0.5 font-mono text-[11px] font-bold text-white shadow-2xs"
+                  className="rounded-full px-3 py-0.5 font-mono text-[11px] font-bold text-text-primary shadow-soft"
                   style={{ backgroundColor: activeInspectorPlayer.color }}
                 >
                   {language === "es" ? activeInspectorPlayer.role_name_es : activeInspectorPlayer.role_name_en}
@@ -358,63 +343,63 @@ export function GalaxyMap({
                     headshotUrl={activeInspectorPlayer.headshot_url}
                     size={96}
                     priority
-                    className="border-2 border-slate-200 shadow-sm"
+                    className="border-2 border-border-subtle shadow-soft"
                   />
                   <div className="min-w-0 flex-1 space-y-1.5">
-                    <span className="rounded-md bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-700">
+                    <span className="rounded-[var(--radius-sm)] bg-surface-2 px-2.5 py-0.5 font-mono text-caption font-bold text-text-primary">
                       {activeInspectorPlayer.team_abbreviation}
                     </span>
-                    <h3 className="text-xl font-black tracking-tight text-slate-900 leading-snug line-clamp-2">
+                    <h3 className="text-heading font-black tracking-tight text-text-primary leading-snug line-clamp-2">
                       {activeInspectorPlayer.player_name}
                     </h3>
-                    <p className="text-xs font-semibold text-slate-500">
+                    <p className="text-caption font-semibold text-text-secondary">
                       {activeInspectorPlayer.mpg.toFixed(1)} MPG • {seasonLabel}
                     </p>
                   </div>
                 </div>
 
                 {/* KPI Metrics Grid */}
-                <div className="grid grid-cols-2 gap-3 text-center text-xs">
-                  <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3.5">
-                    <span className="text-[10px] uppercase font-bold text-slate-400">Puntos (PPG)</span>
-                    <div className="font-mono text-2xl font-black text-slate-900 mt-0.5">
+                <div className="grid grid-cols-2 gap-3 text-center text-caption">
+                  <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3.5">
+                    <span className="text-[10px] uppercase font-bold text-text-muted">Puntos (PPG)</span>
+                    <div className="font-mono text-title font-black text-text-primary mt-0.5">
                       {activeInspectorPlayer.ppg.toFixed(1)}
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3.5">
-                    <span className="text-[10px] uppercase font-bold text-slate-400">Rebotes (RPG)</span>
-                    <div className="font-mono text-2xl font-black text-slate-900 mt-0.5">
+                  <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3.5">
+                    <span className="text-[10px] uppercase font-bold text-text-muted">Rebotes (RPG)</span>
+                    <div className="font-mono text-title font-black text-text-primary mt-0.5">
                       {activeInspectorPlayer.rpg.toFixed(1)}
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3.5">
-                    <span className="text-[10px] uppercase font-bold text-slate-400">Asistencias (APG)</span>
-                    <div className="font-mono text-2xl font-black text-slate-900 mt-0.5">
+                  <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3.5">
+                    <span className="text-[10px] uppercase font-bold text-text-muted">Asistencias (APG)</span>
+                    <div className="font-mono text-title font-black text-text-primary mt-0.5">
                       {activeInspectorPlayer.apg.toFixed(1)}
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3.5">
-                    <span className="text-[10px] uppercase font-bold text-slate-400">Triples (3PM)</span>
-                    <div className="font-mono text-2xl font-black text-orange-600 mt-0.5">
+                  <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3.5">
+                    <span className="text-[10px] uppercase font-bold text-text-muted">Triples (3PM)</span>
+                    <div className="font-mono text-title font-black text-accent mt-0.5">
                       {activeInspectorPlayer.fg3m.toFixed(1)}
                     </div>
                   </div>
                 </div>
 
                 {/* Soft Affinity Progress Meter */}
-                <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 space-y-2.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-700">
+                <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-4 space-y-2.5">
+                  <div className="flex items-center justify-between text-caption">
+                    <span className="font-bold text-text-primary">
                       {language === "es" ? "Afinidad Táctica al Rol" : "Tactical Role Affinity"}
                     </span>
-                    <span className="font-mono font-extrabold text-purple-700 text-sm">
+                    <span className="font-mono font-extrabold text-accent text-body">
                       {activeInspectorPlayer.primary_percentage}%
                     </span>
                   </div>
-                  <div className="h-3 w-full overflow-hidden rounded-full bg-slate-200 shadow-inner">
+                  <div className="h-3 w-full overflow-hidden rounded-full bg-surface-3 shadow-inner">
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{
@@ -428,14 +413,14 @@ export function GalaxyMap({
                 {/* Direct Action Link to Player Scouting Lab */}
                 <button
                   onClick={() => router.push(`/player/${encodeURIComponent(activeInspectorPlayer.player_name)}`)}
-                  className="w-full flex items-center justify-center gap-2 rounded-2xl bg-slate-900 py-3.5 text-xs font-bold text-white shadow-xs hover:bg-orange-600 transition cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-[var(--radius-card)] bg-surface-3 py-3.5 text-caption font-bold text-text-inverse shadow-soft hover:bg-accent transition cursor-pointer"
                 >
                   <span>{language === "es" ? "Abrir Scouting Lab Completo" : "Open Full Scouting Lab"}</span>
-                  <ArrowUpRight className="h-4 w-4" />
+                  <Icon name="arrowRight" className="h-4 w-4" />
                 </button>
               </div>
             ) : (
-              <div className="py-16 text-center text-xs text-slate-400">
+              <div className="py-16 text-center text-caption text-text-muted">
                 {language === "es" ? "Pasá el cursor o clickeá una estrella para ver sus datos" : "Hover or click any star to inspect"}
               </div>
             )}
@@ -447,61 +432,61 @@ export function GalaxyMap({
 
       {/* 4-Quadrant Tactical Navigation Guide */}
       {showGuide && (
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-3 transition-all">
+        <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-5 space-y-3 transition-all">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-              <Compass className="h-4 w-4 text-purple-600" />
+            <div className="flex items-center gap-2 text-caption font-bold text-text-primary">
+              <Icon name="guide" className="h-4 w-4 text-accent" />
               <span>{language === "es" ? "Guía Táctica de los 4 Cuadrantes Espaciales" : "4-Quadrant Tactical Orientation Guide"}</span>
             </div>
-            <span className="text-[11px] font-mono font-semibold text-slate-400">PCA Vector Space</span>
+            <span className="text-[11px] font-mono font-semibold text-text-muted">PCA Vector Space</span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-caption">
             
             {/* Quadrant 1: Top-Right */}
-            <div className="rounded-xl border border-orange-200 bg-white p-3.5 shadow-2xs space-y-1.5">
+            <div className="rounded-[var(--radius-lg)] border border-accent/30 bg-surface-1 p-3.5 shadow-soft space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="font-black text-orange-600">↗ Cuadrante I (Arriba-Derecha)</span>
-                <Zap className="h-3.5 w-3.5 text-orange-500" />
+                <span className="font-black text-accent">↗ Cuadrante I (Arriba-Derecha)</span>
+                <Icon name="energy" className="h-3.5 w-3.5 text-accent" />
               </div>
-              <div className="font-bold text-slate-900">Motores Heliocéntricos & Estrellas</div>
-              <p className="text-[11px] text-slate-600 leading-tight">
+              <div className="font-bold text-text-primary">Motores Heliocéntricos & Estrellas</div>
+              <p className="text-[11px] text-text-secondary leading-tight">
                 Alto volumen de tiro, uso estelar (USG% superior a 28%), generación de triples y creación de juego (Luka, SGA, Brunson, Mitchell).
               </p>
             </div>
 
             {/* Quadrant 2: Top-Left */}
-            <div className="rounded-xl border border-purple-200 bg-white p-3.5 shadow-2xs space-y-1.5">
+            <div className="rounded-[var(--radius-lg)] border border-accent/30 bg-surface-1 p-3.5 shadow-soft space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="font-black text-purple-600">↖ Cuadrante II (Arriba-Izquierda)</span>
-                <Activity className="h-3.5 w-3.5 text-purple-500" />
+                <span className="font-black text-accent">↖ Cuadrante II (Arriba-Izquierda)</span>
+                <Icon name="metric" className="h-3.5 w-3.5 text-accent" />
               </div>
-              <div className="font-bold text-slate-900">Unicornios & Interiores Creadores</div>
-              <p className="text-[11px] text-slate-600 leading-tight">
+              <div className="font-bold text-text-primary">Unicornios & Interiores Creadores</div>
+              <p className="text-[11px] text-text-secondary leading-tight">
                 Pivots y aleros con impacto multidimensional: rebote de élite, facilitación desde el poste y juego hacia el aro (Giannis, Jokić, Sengun).
               </p>
             </div>
 
             {/* Quadrant 3: Bottom-Left */}
-            <div className="rounded-xl border border-blue-200 bg-white p-3.5 shadow-2xs space-y-1.5">
+            <div className="rounded-[var(--radius-lg)] border border-info/30 bg-surface-1 p-3.5 shadow-soft space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="font-black text-blue-600">↙ Cuadrante III (Abajo-Izquierda)</span>
-                <Shield className="h-3.5 w-3.5 text-blue-500" />
+                <span className="font-black text-info">↙ Cuadrante III (Abajo-Izquierda)</span>
+                <Icon name="defense" className="h-3.5 w-3.5 text-info" />
               </div>
-              <div className="font-bold text-slate-900">Protectores de Aro Tradicionales</div>
-              <p className="text-[11px] text-slate-600 leading-tight">
+              <div className="font-bold text-text-primary">Protectores de Aro Tradicionales</div>
+              <p className="text-[11px] text-text-secondary leading-tight">
                 Anclas de pintura puras: alta tasa de tapones y rebotes, finalización vertical de alley-oops y nulo tiro exterior (Gobert, Capela, Kessler).
               </p>
             </div>
 
             {/* Quadrant 4: Bottom-Right */}
-            <div className="rounded-xl border border-cyan-200 bg-white p-3.5 shadow-2xs space-y-1.5">
+            <div className="rounded-[var(--radius-lg)] border border-info/30 bg-surface-1 p-3.5 shadow-soft space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="font-black text-cyan-600">↘ Cuadrante IV (Abajo-Derecha)</span>
-                <Target className="h-3.5 w-3.5 text-cyan-500" />
+                <span className="font-black text-info">↘ Cuadrante IV (Abajo-Derecha)</span>
+                <Icon name="goal" className="h-3.5 w-3.5 text-info" />
               </div>
-              <div className="font-bold text-slate-900">Especialistas 3&D & Conectores</div>
-              <p className="text-[11px] text-slate-600 leading-tight">
+              <div className="font-bold text-text-primary">Especialistas 3&D & Conectores</div>
+              <p className="text-[11px] text-text-secondary leading-tight">
                 Roles complementarios de alta eficiencia: triples catch & shoot (más de 60% de sus tiros), defensa en el punto de ataque y rotaciones (Caruso, Dort, Grayson Allen).
               </p>
             </div>

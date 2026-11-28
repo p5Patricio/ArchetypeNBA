@@ -6,12 +6,15 @@ import { CommandPalette } from "@/components/CommandPalette";
 import { GalaxyMap } from "@/components/GalaxyMap";
 import { getGalaxyMap, type GalaxyPlayerPoint } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
-import { Sparkles, Compass, Zap, Target } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
+import { PageHeader } from "@/components/PageHeader";
+import { DataState } from "@/components/DataState";
 export default function GalaxyPage() {
-  const { language, seasonId, seasonLabel } = usePreferences();
+  const { language, seasonId, seasonLabel, t } = usePreferences();
   const [players, setPlayers] = useState<GalaxyPlayerPoint[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const [isCommandOpen, setIsCommandOpen] = useState<boolean>(false);
 
   useEffect(() => {
@@ -19,12 +22,12 @@ export default function GalaxyPage() {
     setLoading(true);
     getGalaxyMap(seasonId)
       .then((data) => setPlayers(data))
-      .catch(console.error)
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : t("page_error_description")))
       .finally(() => setLoading(false));
-  }, [seasonId]);
+  }, [seasonId, t]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 selection:bg-purple-100 selection:text-purple-900">
+    <div className="min-h-screen bg-surface-1 text-text-primary selection:bg-accent/10 selection:text-accent">
       
       {/* Navigation */}
       <Navbar onOpenSearch={() => setIsCommandOpen(true)} />
@@ -35,13 +38,18 @@ export default function GalaxyPage() {
         seasonId={seasonId}
       />
 
-      <div className="md:pl-64">
+      <div className="">
         {/* Main Container (Wide Desktop Canvas) */}
         <main className="mx-auto max-w-[1700px] px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+          <PageHeader icon="galaxy" title={t("page_galaxy_title")} description={t("page_galaxy_subtitle")} />
         
         {/* Galaxy Map Component */}
         {loading ? (
-          <div className="h-[520px] rounded-3xl border border-slate-200 bg-white p-6 animate-pulse shadow-xs" />
+          <DataState variant="loading" />
+        ) : error ? (
+          <DataState variant="error" description={error} onRetry={() => window.location.reload()} />
+        ) : players.length === 0 ? (
+          <DataState variant="empty" />
         ) : (
           <GalaxyMap
             players={players}
@@ -52,42 +60,42 @@ export default function GalaxyPage() {
         {/* Scientific Methodology Explanatory Cards */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
           
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-2.5">
-            <div className="p-2 rounded-xl bg-purple-50 border border-purple-200 text-purple-600 w-fit">
-              <Sparkles className="h-4 w-4" />
+          <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 shadow-soft space-y-2.5">
+            <div className="p-2 rounded-[var(--radius-lg)] bg-accent/10 border border-accent/30 text-accent w-fit">
+              <Icon name="sparkle" className="h-4 w-4" />
             </div>
-            <h3 className="text-sm font-extrabold text-slate-900">
+            <h3 className="text-body font-extrabold text-text-primary">
               {language === "es" ? "¿Cómo funciona el Mapa Galaxia?" : "How does the Galaxy Map work?"}
             </h3>
-            <p className="text-xs text-slate-600 leading-relaxed font-medium">
+            <p className="text-caption text-text-secondary leading-relaxed font-medium">
               {language === "es"
                 ? "Utiliza reducción dimensional PCA/UMAP para proyectar el espacio vectorial de 15 métricas de ritmo y volumen a un plano 2D sin perder la relación de proximidad táctica."
                 : "It applies PCA/UMAP dimensionality reduction to project the 15-dimensional skill space onto a 2D plane while preserving tactical proximity relationships."}
             </p>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-2.5">
-            <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 w-fit">
-              <Zap className="h-4 w-4" />
+          <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 shadow-soft space-y-2.5">
+            <div className="p-2 rounded-[var(--radius-lg)] bg-success/10 border border-success/30 text-success w-fit">
+              <Icon name="energy" className="h-4 w-4" />
             </div>
-            <h3 className="text-sm font-extrabold text-slate-900">
+            <h3 className="text-body font-extrabold text-text-primary">
               {language === "es" ? "Clustering Blando (GMM Probabilístico)" : "Soft Clustering (Probabilistic GMM)"}
             </h3>
-            <p className="text-xs text-slate-600 leading-relaxed font-medium">
+            <p className="text-caption text-text-secondary leading-relaxed font-medium">
               {language === "es"
                 ? "Ningún jugador moderno pertenece al 100% a un único rol. El sistema calcula afinidades porcentuales continuas en los 7 arquetipos tácticos de la NBA."
                 : "No modern player fits 100% into a single rigid role. The system calculates continuous percentage affinities across all 7 NBA tactical archetypes."}
             </p>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-2.5">
-            <div className="p-2 rounded-xl bg-orange-50 border border-orange-200 text-orange-600 w-fit">
-              <Target className="h-4 w-4" />
+          <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 shadow-soft space-y-2.5">
+            <div className="p-2 rounded-[var(--radius-lg)] bg-accent/10 border border-accent/30 text-accent w-fit">
+              <Icon name="goal" className="h-4 w-4" />
             </div>
-            <h3 className="text-sm font-extrabold text-slate-900">
+            <h3 className="text-body font-extrabold text-text-primary">
               {language === "es" ? "Filtrado por Arquetipo & Búsqueda" : "Archetype Filtering & Search"}
             </h3>
-            <p className="text-xs text-slate-600 leading-relaxed font-medium">
+            <p className="text-caption text-text-secondary leading-relaxed font-medium">
               {language === "es"
                 ? "Permite aislar constelaciones de roles específicos (ej. Francotiradores 3&D vs Protectores de Aro) y buscar a cualquier estrella con resaltado de anillo orbital."
                 : "Isolate specific role constellations (e.g. 3&D Snipers vs Rim Protectors) and search any star with animated orbital highlight rings."}

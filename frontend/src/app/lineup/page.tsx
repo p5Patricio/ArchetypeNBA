@@ -3,33 +3,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Users,
-  Swords,
-  Trophy,
-  Sparkles,
-  Award,
-  Crown,
-  Flame,
-  Shield,
-  Zap,
-  Target,
-  ArrowRightLeft,
-  Search,
-  Check,
-  ChevronDown,
-  Info,
-  Medal,
-  Star,
-  Activity,
-  Dumbbell,
-  Play,
-  RotateCcw,
-  CheckCircle2,
-  AlertTriangle,
-  Layers,
-  X,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { Navbar } from "@/components/Navbar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { HorizontalCourt } from "@/components/HorizontalCourt";
@@ -59,6 +33,7 @@ function cleanStr(s: string) {
 
 const POSITIONS = ["PG", "SG", "SF", "PF", "C"];
 
+import { PageHeader } from "@/components/PageHeader";
 export default function LineupPage() {
   const { language, unitSystem, t } = usePreferences();
   const isEs = language === "es";
@@ -239,7 +214,7 @@ export default function LineupPage() {
   }, [allPlayers, playerSearch]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 selection:bg-orange-100 selection:text-orange-900">
+    <div className="min-h-screen bg-surface-1 text-text-primary selection:bg-accent/10 selection:text-accent">
       <Navbar onOpenSearch={() => setIsCommandOpen(true)} />
 
       <CommandPalette
@@ -247,54 +222,45 @@ export default function LineupPage() {
         onClose={() => setIsCommandOpen(false)}
       />
 
-      <div className="md:pl-64">
+      <div className="">
         {/* ========================================================================= */}
         {/* HERO SECTION */}
         {/* ========================================================================= */}
-        <section className="relative border-b border-slate-200 bg-gradient-to-b from-orange-50/40 via-white to-white py-12 lg:py-14 shadow-xs">
+        <section className="relative border-b border-border-subtle bg-gradient-to-b from-accent/10 via-surface-2 to-surface-1 py-12 lg:py-14 shadow-soft">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col items-center text-center space-y-4">
               
               {/* Badge Pill */}
-              <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-4 py-1 text-xs font-black text-orange-800 shadow-2xs">
-                <Users className="h-3.5 w-3.5 text-orange-600" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-1 text-caption font-black text-accent shadow-soft">
+                <Icon name="players" className="h-3.5 w-3.5 text-accent" />
                 <span>{isEs ? "ARMADOR 5 VS 5 • EQUIPOS FANTASÍA & SIMULADOR" : "5 VS 5 LINEUP ARENA • FANTASY TEAMS & SIMULATOR"}</span>
               </div>
 
               {/* Title */}
-              <h1 className="max-w-4xl text-3xl sm:text-5xl font-black tracking-tight text-slate-900 leading-tight">
-                {isEs ? "Cancha Táctica & Duelo de Quintetos" : "Tactical Court & 5v5 Lineup Battles"}
-              </h1>
-
-              <p className="max-w-3xl text-sm sm:text-base text-slate-600 font-normal leading-relaxed">
-                {isEs
-                  ? "Armá quintetos históricos combinando cualquier jugador y temporada sobre la duela oficial. El motor analiza química, espaciado y simula partidos completos de 48 minutos con Box Score."
-                  : "Build dream lineups mixing any player and season on the interactive full court. The AI engine evaluates spacing, chemistry, and simulates full 48-minute games with complete Box Scores."}
-              </p>
-
-              {/* Preset Teams Bar */}
+              <PageHeader icon="lineup" title={t("page_lineup_title")} description={t("page_lineup_subtitle")} />
+{/* Preset Teams Bar */}
               <div className="pt-2 w-full max-w-5xl">
-                <div className="flex items-center justify-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-slate-500 mb-2">
-                  <Crown className="h-3.5 w-3.5 text-amber-500" />
+                <div className="flex items-center justify-center gap-1.5 text-caption font-mono font-bold uppercase tracking-wider text-text-secondary mb-2">
+                  <Icon name="champion" className="h-3.5 w-3.5 text-warning" />
                   <span>{isEs ? "Cargar Quintetos Históricos:" : "Load Classic Preset Lineups:"}</span>
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   {presets.map((preset) => (
-                    <div key={preset.id} className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
-                      <span className="px-2 py-1 text-xs font-black text-slate-800 self-center">
+                    <div key={preset.id} className="inline-flex rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 p-1 shadow-soft">
+                      <span className="px-2 py-1 text-caption font-black text-text-primary self-center">
                         {preset.name}
                       </span>
                       <div className="flex gap-1">
                         <button
                           onClick={() => loadPresetIntoTeam(preset, 1)}
-                          className="rounded-lg bg-orange-50 hover:bg-orange-600 hover:text-white px-2 py-1 text-[10px] font-black text-orange-700 transition"
+                          className="rounded-[var(--radius-md)] bg-accent/10 hover:bg-accent hover:text-text-inverse px-2 py-1 text-[10px] font-black text-accent transition"
                           title={isEs ? "Cargar en Equipo 1" : "Load in Team 1"}
                         >
                           T1 (Local)
                         </button>
                         <button
                           onClick={() => loadPresetIntoTeam(preset, 2)}
-                          className="rounded-lg bg-sky-50 hover:bg-sky-600 hover:text-white px-2 py-1 text-[10px] font-black text-sky-700 transition"
+                          className="rounded-[var(--radius-md)] bg-info/10 hover:bg-info hover:text-text-inverse px-2 py-1 text-[10px] font-black text-info transition"
                           title={isEs ? "Cargar en Equipo 2" : "Load in Team 2"}
                         >
                           T2 (Visita)
@@ -317,42 +283,42 @@ export default function LineupPage() {
           {/* Team Headers & Names */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Team 1 Control */}
-            <div className="rounded-2xl border border-orange-200 bg-white p-4 shadow-xs flex items-center justify-between">
+            <div className="rounded-[var(--radius-card)] border border-accent/30 bg-surface-1 p-4 shadow-soft flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="h-3.5 w-3.5 rounded-full bg-orange-500" />
+                <span className="h-3.5 w-3.5 rounded-full bg-accent" />
                 <input
                   type="text"
                   value={team1Name}
                   onChange={(e) => setTeam1Name(e.target.value)}
-                  className="font-black text-base sm:text-lg text-slate-900 border-b border-transparent hover:border-orange-300 focus:border-orange-500 focus:outline-none bg-transparent"
+                  className="font-black text-body sm:text-heading text-text-primary border-b border-transparent hover:border-accent/30 focus:border-accent/30 focus:outline-none bg-transparent"
                 />
               </div>
               <button
                 onClick={() => setTeam1SlotsReq([])}
-                className="rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 px-2.5 py-1 text-xs font-bold text-slate-600 transition"
+                className="rounded-[var(--radius-md)] bg-surface-2 hover:bg-danger/10 hover:text-danger px-2.5 py-1 text-caption font-bold text-text-secondary transition"
                 title={isEs ? "Vaciar equipo" : "Clear lineup"}
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <Icon name="reset" className="h-3.5 w-3.5" />
               </button>
             </div>
 
             {/* Team 2 Control */}
-            <div className="rounded-2xl border border-sky-200 bg-white p-4 shadow-xs flex items-center justify-between">
+            <div className="rounded-[var(--radius-card)] border border-info/30 bg-surface-1 p-4 shadow-soft flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="h-3.5 w-3.5 rounded-full bg-sky-500" />
+                <span className="h-3.5 w-3.5 rounded-full bg-info" />
                 <input
                   type="text"
                   value={team2Name}
                   onChange={(e) => setTeam2Name(e.target.value)}
-                  className="font-black text-base sm:text-lg text-slate-900 border-b border-transparent hover:border-sky-300 focus:border-sky-500 focus:outline-none bg-transparent"
+                  className="font-black text-body sm:text-heading text-text-primary border-b border-transparent hover:border-info/30 focus:border-info/30 focus:outline-none bg-transparent"
                 />
               </div>
               <button
                 onClick={() => setTeam2SlotsReq([])}
-                className="rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 px-2.5 py-1 text-xs font-bold text-slate-600 transition"
+                className="rounded-[var(--radius-md)] bg-surface-2 hover:bg-danger/10 hover:text-danger px-2.5 py-1 text-caption font-bold text-text-secondary transition"
                 title={isEs ? "Vaciar equipo" : "Clear lineup"}
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <Icon name="reset" className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
@@ -373,20 +339,20 @@ export default function LineupPage() {
             <button
               onClick={handleSimulateGame}
               disabled={simulating || (team1Eval?.slots.length || 0) < 1 || (team2Eval?.slots.length || 0) < 1}
-              className={`flex items-center gap-3 rounded-2xl px-8 py-4 text-base font-black uppercase tracking-wider text-white shadow-lg transition transform hover:scale-105 active:scale-95 ${
+              className={`flex items-center gap-3 rounded-[var(--radius-card)] px-8 py-4 text-body font-black uppercase tracking-wider text-text-primary shadow-raised transition transform hover:scale-105 active:scale-95 ${
                 simulating || (team1Eval?.slots.length || 0) < 1 || (team2Eval?.slots.length || 0) < 1
-                  ? "bg-slate-300 cursor-not-allowed"
-                  : "bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500"
+                  ? "bg-surface-3 cursor-not-allowed"
+                  : "bg-gradient-to-r from-accent to-warning hover:from-accent hover:to-warning"
               }`}
             >
               {simulating ? (
                 <>
-                  <Swords className="h-6 w-6 animate-spin" />
+                  <Icon name="versus" className="h-6 w-6 animate-spin" />
                   <span>{isEs ? "Simulando 48 Minutos..." : "Simulating 48 Minutes..."}</span>
                 </>
               ) : (
                 <>
-                  <Play className="h-6 w-6 fill-white" />
+                  <Icon name="play" className="h-6 w-6 fill-white" />
                   <span>{isEs ? "Simular Partido 5 vs 5" : "Simulate 5 vs 5 Game"}</span>
                 </>
               )}
@@ -399,37 +365,37 @@ export default function LineupPage() {
           <div className="flex flex-wrap items-center justify-center gap-2 pt-4">
             <button
               onClick={() => setActiveTab("chemistry")}
-              className={`flex items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-black transition ${
+              className={`flex items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition ${
                 activeTab === "chemistry"
-                  ? "bg-orange-600 text-white shadow-xs"
-                  : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  ? "bg-accent text-text-inverse shadow-soft"
+                  : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
               }`}
             >
-              <Activity className="h-4 w-4" />
+              <Icon name="metric" className="h-4 w-4" />
               {isEs ? "Química, Spacing & Ratings" : "Lineup Chemistry & Ratings"}
             </button>
 
             <button
               onClick={() => setActiveTab("simulation")}
-              className={`flex items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-black transition ${
+              className={`flex items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition ${
                 activeTab === "simulation"
-                  ? "bg-orange-600 text-white shadow-xs"
-                  : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  ? "bg-accent text-text-inverse shadow-soft"
+                  : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
               }`}
             >
-              <Swords className="h-4 w-4" />
+              <Icon name="versus" className="h-4 w-4" />
               {isEs ? "Resultado de Partido 5v5" : "5v5 Game Result"}
             </button>
 
             <button
               onClick={() => setActiveTab("boxscore")}
-              className={`flex items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-black transition ${
+              className={`flex items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition ${
                 activeTab === "boxscore"
-                  ? "bg-orange-600 text-white shadow-xs"
-                  : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  ? "bg-accent text-text-inverse shadow-soft"
+                  : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
               }`}
             >
-              <Target className="h-4 w-4" />
+              <Icon name="barChart" className="h-4 w-4" />
               {isEs ? "Box Score Proyectado Completo" : "Simulated Full Box Score"}
             </button>
           </div>
@@ -438,26 +404,26 @@ export default function LineupPage() {
           {/* TAB 1: CHEMISTRY & LINEUP RATINGS */}
           {/* ========================================================================= */}
           {activeTab === "chemistry" && team1Eval && team2Eval && (
-            <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs space-y-6">
-              <div className="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft space-y-6">
+              <div className="border-b border-border-subtle pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
-                    <Activity className="h-5 w-5 text-orange-600" />
+                  <h3 className="text-heading font-extrabold text-text-primary flex items-center gap-2">
+                    <Icon name="metric" className="h-5 w-5 text-accent" />
                     {isEs ? "Evaluación Comparativa de Quintetos" : "Head-to-Head Lineup Ratings & Chemistry"}
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-caption text-text-secondary mt-0.5">
                     {isEs
                       ? "Proyección estadística de eficiencia ofensiva, solidez defensiva y compatibilidad de arquetipos."
                       : "Projected offensive efficiency, defensive solidity, and archetype synergy."}
                   </p>
                 </div>
-                <div className="flex items-center gap-4 text-xs font-mono font-black">
-                  <span className="flex items-center gap-1.5 text-orange-600">
-                    <span className="h-3 w-3 rounded-md bg-orange-500" />
+                <div className="flex items-center gap-4 text-caption font-mono font-black">
+                  <span className="flex items-center gap-1.5 text-accent">
+                    <span className="h-3 w-3 rounded-[var(--radius-sm)] bg-accent" />
                     {team1Name}
                   </span>
-                  <span className="flex items-center gap-1.5 text-sky-600">
-                    <span className="h-3 w-3 rounded-md bg-sky-500" />
+                  <span className="flex items-center gap-1.5 text-info">
+                    <span className="h-3 w-3 rounded-[var(--radius-sm)] bg-info" />
                     {team2Name}
                   </span>
                 </div>
@@ -466,50 +432,50 @@ export default function LineupPage() {
               {/* Metrics Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* ORTG */}
-                <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-                  <span className="text-[10px] font-mono font-bold uppercase text-slate-400 block mb-1">
+                <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-4">
+                  <span className="text-[10px] font-mono font-bold uppercase text-text-muted block mb-1">
                     Offensive Rating (ORTG)
                   </span>
                   <div className="flex items-center justify-between">
-                    <span className="text-xl font-black text-orange-600">{team1Eval.metrics.ortg}</span>
-                    <span className="text-xs font-mono text-slate-400">vs</span>
-                    <span className="text-xl font-black text-sky-600">{team2Eval.metrics.ortg}</span>
+                    <span className="text-heading font-black text-accent">{team1Eval.metrics.ortg}</span>
+                    <span className="text-caption font-mono text-text-muted">vs</span>
+                    <span className="text-heading font-black text-info">{team2Eval.metrics.ortg}</span>
                   </div>
                 </div>
 
                 {/* DRTG */}
-                <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-                  <span className="text-[10px] font-mono font-bold uppercase text-slate-400 block mb-1">
+                <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-4">
+                  <span className="text-[10px] font-mono font-bold uppercase text-text-muted block mb-1">
                     Defensive Rating (DRTG)
                   </span>
                   <div className="flex items-center justify-between">
-                    <span className="text-xl font-black text-orange-600">{team1Eval.metrics.drtg}</span>
-                    <span className="text-xs font-mono text-slate-400">vs</span>
-                    <span className="text-xl font-black text-sky-600">{team2Eval.metrics.drtg}</span>
+                    <span className="text-heading font-black text-accent">{team1Eval.metrics.drtg}</span>
+                    <span className="text-caption font-mono text-text-muted">vs</span>
+                    <span className="text-heading font-black text-info">{team2Eval.metrics.drtg}</span>
                   </div>
                 </div>
 
                 {/* Spacing */}
-                <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-                  <span className="text-[10px] font-mono font-bold uppercase text-slate-400 block mb-1">
+                <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-4">
+                  <span className="text-[10px] font-mono font-bold uppercase text-text-muted block mb-1">
                     {isEs ? "Espaciado Ofensivo (0-100)" : "Floor Spacing (0-100)"}
                   </span>
                   <div className="flex items-center justify-between">
-                    <span className="text-xl font-black text-orange-600">{team1Eval.metrics.spacing_score}</span>
-                    <span className="text-xs font-mono text-slate-400">vs</span>
-                    <span className="text-xl font-black text-sky-600">{team2Eval.metrics.spacing_score}</span>
+                    <span className="text-heading font-black text-accent">{team1Eval.metrics.spacing_score}</span>
+                    <span className="text-caption font-mono text-text-muted">vs</span>
+                    <span className="text-heading font-black text-info">{team2Eval.metrics.spacing_score}</span>
                   </div>
                 </div>
 
                 {/* Chemistry */}
-                <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-                  <span className="text-[10px] font-mono font-bold uppercase text-slate-400 block mb-1">
+                <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-4">
+                  <span className="text-[10px] font-mono font-bold uppercase text-text-muted block mb-1">
                     {isEs ? "Química & Sinergia (0-100)" : "Synergy & Chemistry (0-100)"}
                   </span>
                   <div className="flex items-center justify-between">
-                    <span className="text-xl font-black text-orange-600">{team1Eval.metrics.chemistry_score}</span>
-                    <span className="text-xs font-mono text-slate-400">vs</span>
-                    <span className="text-xl font-black text-sky-600">{team2Eval.metrics.chemistry_score}</span>
+                    <span className="text-heading font-black text-accent">{team1Eval.metrics.chemistry_score}</span>
+                    <span className="text-caption font-mono text-text-muted">vs</span>
+                    <span className="text-heading font-black text-info">{team2Eval.metrics.chemistry_score}</span>
                   </div>
                 </div>
               </div>
@@ -517,21 +483,21 @@ export default function LineupPage() {
               {/* Strengths & Weaknesses comparison */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                 {/* Team 1 Notes */}
-                <div className="rounded-2xl border border-orange-200 bg-orange-50/40 p-5 shadow-2xs space-y-3">
-                  <h4 className="font-mono text-xs font-black text-orange-800 uppercase tracking-wider flex items-center gap-2">
-                    <Flame className="h-4 w-4 text-orange-600" />
+                <div className="rounded-[var(--radius-card)] border border-accent/30 bg-accent/10 p-5 shadow-soft space-y-3">
+                  <h4 className="font-mono text-caption font-black text-accent uppercase tracking-wider flex items-center gap-2">
+                    <Icon name="hot" className="h-4 w-4 text-accent" />
                     {team1Name} — {isEs ? "Diagnóstico Táctico" : "Tactical Diagnosis"}
                   </h4>
-                  <ul className="space-y-1.5 text-xs font-semibold text-slate-700">
+                  <ul className="space-y-1.5 text-caption font-semibold text-text-primary">
                     {(isEs ? team1Eval.metrics.synergy_strengths_es : team1Eval.metrics.synergy_strengths_en).map((s, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-orange-600 shrink-0 mt-0.5" />
+                        <Icon name="statusOk" className="h-4 w-4 text-accent shrink-0 mt-0.5" />
                         <span>{s}</span>
                       </li>
                     ))}
                     {(isEs ? team1Eval.metrics.synergy_weaknesses_es : team1Eval.metrics.synergy_weaknesses_en).map((w, i) => (
-                      <li key={i} className="flex items-start gap-2 text-amber-900">
-                        <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                      <li key={i} className="flex items-start gap-2 text-warning">
+                        <Icon name="statusWarn" className="h-4 w-4 text-warning shrink-0 mt-0.5" />
                         <span>{w}</span>
                       </li>
                     ))}
@@ -539,21 +505,21 @@ export default function LineupPage() {
                 </div>
 
                 {/* Team 2 Notes */}
-                <div className="rounded-2xl border border-sky-200 bg-sky-50/40 p-5 shadow-2xs space-y-3">
-                  <h4 className="font-mono text-xs font-black text-sky-800 uppercase tracking-wider flex items-center gap-2">
-                    <Flame className="h-4 w-4 text-sky-600" />
+                <div className="rounded-[var(--radius-card)] border border-info/30 bg-info/10 p-5 shadow-soft space-y-3">
+                  <h4 className="font-mono text-caption font-black text-info uppercase tracking-wider flex items-center gap-2">
+                    <Icon name="hot" className="h-4 w-4 text-info" />
                     {team2Name} — {isEs ? "Diagnóstico Táctico" : "Tactical Diagnosis"}
                   </h4>
-                  <ul className="space-y-1.5 text-xs font-semibold text-slate-700">
+                  <ul className="space-y-1.5 text-caption font-semibold text-text-primary">
                     {(isEs ? team2Eval.metrics.synergy_strengths_es : team2Eval.metrics.synergy_strengths_en).map((s, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0 mt-0.5" />
+                        <Icon name="statusOk" className="h-4 w-4 text-info shrink-0 mt-0.5" />
                         <span>{s}</span>
                       </li>
                     ))}
                     {(isEs ? team2Eval.metrics.synergy_weaknesses_es : team2Eval.metrics.synergy_weaknesses_en).map((w, i) => (
-                      <li key={i} className="flex items-start gap-2 text-amber-900">
-                        <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                      <li key={i} className="flex items-start gap-2 text-warning">
+                        <Icon name="statusWarn" className="h-4 w-4 text-warning shrink-0 mt-0.5" />
                         <span>{w}</span>
                       </li>
                     ))}
@@ -569,37 +535,37 @@ export default function LineupPage() {
           {activeTab === "simulation" && (
             <div className="space-y-6">
               {simulation ? (
-                <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs space-y-6">
+                <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft space-y-6">
                   {/* Scoreboard Billboard */}
-                  <div className="rounded-2xl border border-slate-200 bg-gradient-to-r from-orange-50/60 via-white to-sky-50/60 p-6 text-center shadow-xs">
-                    <span className="text-[11px] font-mono font-black uppercase tracking-widest text-slate-400 block mb-2">
+                  <div className="rounded-[var(--radius-card)] border border-border-subtle bg-gradient-to-r from-accent/10 via-surface-2 to-info/10 p-6 text-center shadow-soft">
+                    <span className="text-[11px] font-mono font-black uppercase tracking-widest text-text-muted block mb-2">
                       {isEs ? "MARCADOR FINAL PROYECTADO A 48 MINUTOS" : "PROJECTED FINAL 48-MINUTE SCORE"}
                     </span>
                     <div className="flex items-center justify-center gap-6 sm:gap-12">
                       <div className="text-right">
-                        <span className="block font-sans text-base sm:text-xl font-black text-orange-900">{simulation.team1_name}</span>
-                        <span className="font-mono text-4xl sm:text-6xl font-black text-orange-600">{simulation.team1_score}</span>
+                        <span className="block font-sans text-body sm:text-heading font-black text-accent">{simulation.team1_name}</span>
+                        <span className="font-mono text-display sm:text-6xl font-black text-accent">{simulation.team1_score}</span>
                       </div>
-                      <span className="text-3xl font-mono text-slate-300">-</span>
+                      <span className="text-title font-mono text-text-muted">-</span>
                       <div className="text-left">
-                        <span className="block font-sans text-base sm:text-xl font-black text-sky-900">{simulation.team2_name}</span>
-                        <span className="font-mono text-4xl sm:text-6xl font-black text-sky-600">{simulation.team2_score}</span>
+                        <span className="block font-sans text-body sm:text-heading font-black text-info">{simulation.team2_name}</span>
+                        <span className="font-mono text-display sm:text-6xl font-black text-info">{simulation.team2_score}</span>
                       </div>
                     </div>
 
                     {/* Win Prob Bar */}
                     <div className="max-w-md mx-auto mt-4">
-                      <div className="flex justify-between text-xs font-mono font-black mb-1">
-                        <span className="text-orange-600">{simulation.team1_win_prob}%</span>
-                        <span className="text-sky-600">{simulation.team2_win_prob}%</span>
+                      <div className="flex justify-between text-caption font-mono font-black mb-1">
+                        <span className="text-accent">{simulation.team1_win_prob}%</span>
+                        <span className="text-info">{simulation.team2_win_prob}%</span>
                       </div>
-                      <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden flex border border-slate-200">
+                      <div className="h-3 w-full rounded-full bg-surface-2 overflow-hidden flex border border-border-subtle">
                         <div
-                          className="h-full bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-700"
+                          className="h-full bg-gradient-to-r from-accent to-warning transition-all duration-700"
                           style={{ width: `${simulation.team1_win_prob}%` }}
                         />
                         <div
-                          className="h-full bg-gradient-to-l from-sky-500 to-blue-500 transition-all duration-700"
+                          className="h-full bg-gradient-to-l from-info to-info transition-all duration-700"
                           style={{ width: `${simulation.team2_win_prob}%` }}
                         />
                       </div>
@@ -608,33 +574,33 @@ export default function LineupPage() {
 
                   {/* Quarter by Quarter Breakdown Table */}
                   <div className="overflow-x-auto">
-                    <table className="w-full text-center text-xs font-mono">
+                    <table className="w-full text-center text-caption font-mono">
                       <thead>
-                        <tr className="border-b border-slate-200 text-slate-400 uppercase text-[10px]">
-                          <th className="pb-2 text-left text-slate-700 font-bold">Equipo</th>
+                        <tr className="border-b border-border-subtle text-text-muted uppercase text-[10px]">
+                          <th className="pb-2 text-left text-text-primary font-bold">Equipo</th>
                           <th className="pb-2">Q1</th>
                           <th className="pb-2">Q2</th>
                           <th className="pb-2">Q3</th>
                           <th className="pb-2">Q4</th>
-                          <th className="pb-2 font-black text-slate-900">Total</th>
+                          <th className="pb-2 font-black text-text-primary">Total</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-border-subtle">
                         <tr>
-                          <td className="py-2.5 text-left font-black text-orange-700">{simulation.team1_name}</td>
+                          <td className="py-2.5 text-left font-black text-accent">{simulation.team1_name}</td>
                           <td className="py-2.5">{simulation.quarter_scores_t1[0]}</td>
                           <td className="py-2.5">{simulation.quarter_scores_t1[1]}</td>
                           <td className="py-2.5">{simulation.quarter_scores_t1[2]}</td>
                           <td className="py-2.5">{simulation.quarter_scores_t1[3]}</td>
-                          <td className="py-2.5 font-black text-orange-600 text-sm">{simulation.team1_score}</td>
+                          <td className="py-2.5 font-black text-accent text-body">{simulation.team1_score}</td>
                         </tr>
                         <tr>
-                          <td className="py-2.5 text-left font-black text-sky-700">{simulation.team2_name}</td>
+                          <td className="py-2.5 text-left font-black text-info">{simulation.team2_name}</td>
                           <td className="py-2.5">{simulation.quarter_scores_t2[0]}</td>
                           <td className="py-2.5">{simulation.quarter_scores_t2[1]}</td>
                           <td className="py-2.5">{simulation.quarter_scores_t2[2]}</td>
                           <td className="py-2.5">{simulation.quarter_scores_t2[3]}</td>
-                          <td className="py-2.5 font-black text-sky-600 text-sm">{simulation.team2_score}</td>
+                          <td className="py-2.5 font-black text-info text-body">{simulation.team2_score}</td>
                         </tr>
                       </tbody>
                     </table>
@@ -648,32 +614,32 @@ export default function LineupPage() {
                   )}
 
                   {/* MVP Badge */}
-                  <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+                  <div className="rounded-[var(--radius-card)] border border-warning/30 bg-warning/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-soft">
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-xs">
-                        <Crown className="h-5 w-5 fill-white" />
+                      <div className="h-10 w-10 rounded-[var(--radius-lg)] bg-warning text-text-inverse flex items-center justify-center shadow-soft">
+                        <Icon name="champion" className="h-5 w-5 fill-white" />
                       </div>
                       <div>
-                        <span className="text-[10px] font-mono font-bold uppercase text-amber-800 block">
+                        <span className="text-[10px] font-mono font-bold uppercase text-warning block">
                           MVP DEL PARTIDO
                         </span>
-                        <span className="text-base font-black text-slate-900">{simulation.game_mvp_name}</span>
+                        <span className="text-body font-black text-text-primary">{simulation.game_mvp_name}</span>
                       </div>
                     </div>
-                    <span className="rounded-xl border border-amber-300 bg-white px-3 py-1 font-mono text-xs font-black text-amber-900 shadow-2xs">
+                    <span className="rounded-[var(--radius-lg)] border border-warning/30 bg-surface-1 px-3 py-1 font-mono text-caption font-black text-warning shadow-soft">
                       {simulation.game_mvp_stats}
                     </span>
                   </div>
 
                   {/* Tactical Summary */}
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-5 text-xs sm:text-sm text-slate-800 leading-relaxed font-medium shadow-2xs">
+                  <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-5 text-caption sm:text-body text-text-primary leading-relaxed font-medium shadow-soft">
                     {isEs ? simulation.tactical_summary_es : simulation.tactical_summary_en}
                   </div>
                 </div>
               ) : (
-                <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center text-slate-500 shadow-xs">
-                  <Play className="h-8 w-8 text-orange-500 mx-auto mb-3" />
-                  <p className="font-bold text-sm">
+                <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-12 text-center text-text-secondary shadow-soft">
+                  <Icon name="play" className="h-8 w-8 text-accent mx-auto mb-3" />
+                  <p className="font-bold text-body">
                     {isEs
                       ? "Hacé clic en 'Simular Partido 5 vs 5' para proyectar el resultado del encuentro."
                       : "Click 'Simulate 5 vs 5 Game' above to generate the projected outcome."}
@@ -691,19 +657,19 @@ export default function LineupPage() {
               {simulation ? (
                 <>
                   {/* Team 1 Box Score */}
-                  <div className="rounded-3xl border border-orange-100 bg-white p-6 shadow-xs space-y-4">
-                    <h4 className="font-black text-base text-orange-800 flex items-center gap-2">
-                      <span className="h-3 w-3 rounded-full bg-orange-500" />
+                  <div className="rounded-[var(--radius-xl)] border border-accent/30 bg-surface-1 p-6 shadow-soft space-y-4">
+                    <h4 className="font-black text-body text-accent flex items-center gap-2">
+                      <span className="h-3 w-3 rounded-full bg-accent" />
                       {simulation.team1_name} — Box Score
                     </h4>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-right text-xs font-mono">
+                      <table className="w-full text-right text-caption font-mono">
                         <thead>
-                          <tr className="border-b border-slate-200 text-slate-400 uppercase text-[10px]">
-                            <th className="pb-2 text-left text-slate-700 font-bold">Jugador</th>
+                          <tr className="border-b border-border-subtle text-text-muted uppercase text-[10px]">
+                            <th className="pb-2 text-left text-text-primary font-bold">Jugador</th>
                             <th className="pb-2">POS</th>
                             <th className="pb-2">MIN</th>
-                            <th className="pb-2 font-black text-slate-900">PTS</th>
+                            <th className="pb-2 font-black text-text-primary">PTS</th>
                             <th className="pb-2">REB</th>
                             <th className="pb-2">AST</th>
                             <th className="pb-2">ROB</th>
@@ -713,20 +679,20 @@ export default function LineupPage() {
                             <th className="pb-2">+/-</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-border-subtle">
                           {simulation.team1_boxscore.map((b) => (
-                            <tr key={b.player_id} className="hover:bg-slate-50/80 transition">
-                              <td className="py-2.5 text-left font-sans font-black text-slate-900">{b.player_name}</td>
-                              <td className="py-2.5 font-bold text-orange-700">{b.position}</td>
-                              <td className="py-2.5 text-slate-500">{b.minutes}</td>
-                              <td className="py-2.5 font-black text-orange-600 text-sm">{b.pts}</td>
+                            <tr key={b.player_id} className="hover:bg-surface-2 transition">
+                              <td className="py-2.5 text-left font-sans font-black text-text-primary">{b.player_name}</td>
+                              <td className="py-2.5 font-bold text-accent">{b.position}</td>
+                              <td className="py-2.5 text-text-secondary">{b.minutes}</td>
+                              <td className="py-2.5 font-black text-accent text-body">{b.pts}</td>
                               <td className="py-2.5">{b.reb}</td>
                               <td className="py-2.5">{b.ast}</td>
                               <td className="py-2.5">{b.stl}</td>
                               <td className="py-2.5">{b.blk}</td>
                               <td className="py-2.5">{b.fgm}/{b.fga}</td>
                               <td className="py-2.5">{b.fg3m}/{b.fg3a}</td>
-                              <td className={`py-2.5 font-bold ${b.plus_minus >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                              <td className={`py-2.5 font-bold ${b.plus_minus >= 0 ? "text-success" : "text-danger"}`}>
                                 {b.plus_minus > 0 ? `+${b.plus_minus}` : b.plus_minus}
                               </td>
                             </tr>
@@ -737,19 +703,19 @@ export default function LineupPage() {
                   </div>
 
                   {/* Team 2 Box Score */}
-                  <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-xs space-y-4">
-                    <h4 className="font-black text-base text-sky-800 flex items-center gap-2">
-                      <span className="h-3 w-3 rounded-full bg-sky-500" />
+                  <div className="rounded-[var(--radius-xl)] border border-info/30 bg-surface-1 p-6 shadow-soft space-y-4">
+                    <h4 className="font-black text-body text-info flex items-center gap-2">
+                      <span className="h-3 w-3 rounded-full bg-info" />
                       {simulation.team2_name} — Box Score
                     </h4>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-right text-xs font-mono">
+                      <table className="w-full text-right text-caption font-mono">
                         <thead>
-                          <tr className="border-b border-slate-200 text-slate-400 uppercase text-[10px]">
-                            <th className="pb-2 text-left text-slate-700 font-bold">Jugador</th>
+                          <tr className="border-b border-border-subtle text-text-muted uppercase text-[10px]">
+                            <th className="pb-2 text-left text-text-primary font-bold">Jugador</th>
                             <th className="pb-2">POS</th>
                             <th className="pb-2">MIN</th>
-                            <th className="pb-2 font-black text-slate-900">PTS</th>
+                            <th className="pb-2 font-black text-text-primary">PTS</th>
                             <th className="pb-2">REB</th>
                             <th className="pb-2">AST</th>
                             <th className="pb-2">ROB</th>
@@ -759,20 +725,20 @@ export default function LineupPage() {
                             <th className="pb-2">+/-</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-border-subtle">
                           {simulation.team2_boxscore.map((b) => (
-                            <tr key={b.player_id} className="hover:bg-slate-50/80 transition">
-                              <td className="py-2.5 text-left font-sans font-black text-slate-900">{b.player_name}</td>
-                              <td className="py-2.5 font-bold text-sky-700">{b.position}</td>
-                              <td className="py-2.5 text-slate-500">{b.minutes}</td>
-                              <td className="py-2.5 font-black text-sky-600 text-sm">{b.pts}</td>
+                            <tr key={b.player_id} className="hover:bg-surface-2 transition">
+                              <td className="py-2.5 text-left font-sans font-black text-text-primary">{b.player_name}</td>
+                              <td className="py-2.5 font-bold text-info">{b.position}</td>
+                              <td className="py-2.5 text-text-secondary">{b.minutes}</td>
+                              <td className="py-2.5 font-black text-info text-body">{b.pts}</td>
                               <td className="py-2.5">{b.reb}</td>
                               <td className="py-2.5">{b.ast}</td>
                               <td className="py-2.5">{b.stl}</td>
                               <td className="py-2.5">{b.blk}</td>
                               <td className="py-2.5">{b.fgm}/{b.fga}</td>
                               <td className="py-2.5">{b.fg3m}/{b.fg3a}</td>
-                              <td className={`py-2.5 font-bold ${b.plus_minus >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                              <td className={`py-2.5 font-bold ${b.plus_minus >= 0 ? "text-success" : "text-danger"}`}>
                                 {b.plus_minus > 0 ? `+${b.plus_minus}` : b.plus_minus}
                               </td>
                             </tr>
@@ -783,9 +749,9 @@ export default function LineupPage() {
                   </div>
                 </>
               ) : (
-                <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center text-slate-500 shadow-xs">
-                  <Play className="h-8 w-8 text-orange-500 mx-auto mb-3" />
-                  <p className="font-bold text-sm">
+                <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-12 text-center text-text-secondary shadow-soft">
+                  <Icon name="play" className="h-8 w-8 text-accent mx-auto mb-3" />
+                  <p className="font-bold text-body">
                     {isEs
                       ? "Ejecutá la simulación para visualizar el Box Score detallado con minutos y tiros anotados."
                       : "Run the simulation to inspect the projected Box Score with minutes and shot breakdowns."}
@@ -802,34 +768,34 @@ export default function LineupPage() {
       {/* PLAYER PICKER MODAL */}
       {/* ========================================================================= */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-3 p-4 backdrop-blur-xs animate-fadeIn">
+          <div className="w-full max-w-xl rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 shadow-raised space-y-4">
             
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
               <div className="flex items-center gap-2">
-                <span className={`h-3 w-3 rounded-full ${selectedTeamSide === 1 ? "bg-orange-500" : "bg-sky-500"}`} />
-                <h3 className="text-lg font-black text-slate-900">
+                <span className={`h-3 w-3 rounded-full ${selectedTeamSide === 1 ? "bg-accent" : "bg-info"}`} />
+                <h3 className="text-heading font-black text-text-primary">
                   {isEs ? `Asignar ${selectedPosition} en ${selectedTeamSide === 1 ? team1Name : team2Name}` : `Assign ${selectedPosition} to ${selectedTeamSide === 1 ? team1Name : team2Name}`}
                 </h3>
               </div>
               <button
                 onClick={() => setModalOpen(false)}
-                className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"
+                className="rounded-full p-1 text-text-muted hover:bg-surface-2 hover:text-text-primary transition"
               >
-                <X className="h-5 w-5" />
+                <Icon name="close" className="h-5 w-5" />
               </button>
             </div>
 
             {/* Search Input */}
             <div className="relative">
-              <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+              <Icon name="search" className="absolute left-3.5 top-3 h-4 w-4 text-text-muted" />
               <input
                 type="text"
                 placeholder={isEs ? "Buscar jugador por nombre o franquicia..." : "Search player by name or team..."}
                 value={playerSearch}
                 onChange={(e) => setPlayerSearch(e.target.value)}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50/80 py-2.5 pl-10 pr-4 text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:bg-white focus:outline-none"
+                className="w-full rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 py-2.5 pl-10 pr-4 text-caption font-bold text-text-primary placeholder:text-text-muted focus:border-accent/30 focus:bg-surface-1 focus:outline-none"
                 autoFocus
               />
             </div>
@@ -845,19 +811,19 @@ export default function LineupPage() {
                       setModalPlayerId(p.player_id);
                       setModalSeasonId(p.best_season_id);
                     }}
-                    className={`flex items-center justify-between rounded-xl px-3.5 py-2 cursor-pointer text-xs transition ${
+                    className={`flex items-center justify-between rounded-[var(--radius-lg)] px-3.5 py-2 cursor-pointer text-caption transition ${
                       isSelected
-                        ? "bg-orange-600 text-white font-black"
-                        : "bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold"
+                        ? "bg-accent text-text-inverse font-black"
+                        : "bg-surface-2 hover:bg-surface-2 text-text-primary font-bold"
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${isSelected ? "bg-orange-700 text-white" : "bg-slate-200 text-slate-700"}`}>
+                      <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-[var(--radius-xs)] ${isSelected ? "bg-accent text-text-inverse" : "bg-surface-3 text-text-inverse"}`}>
                         {p.team_abbreviation}
                       </span>
                       <span>{p.player_name}</span>
                     </div>
-                    <span className={`text-[10px] font-mono ${isSelected ? "text-orange-100" : "text-amber-600"}`}>
+                    <span className={`text-[10px] font-mono ${isSelected ? "text-accent" : "text-warning"}`}>
                       Peak: {p.best_season_label}
                     </span>
                   </div>
@@ -867,14 +833,14 @@ export default function LineupPage() {
 
             {/* Season Picker for Selected Player */}
             {selectedModalPlayer && (
-              <div className="pt-2 border-t border-slate-100">
-                <label className="block text-[11px] font-mono font-bold uppercase text-slate-500 mb-1">
+              <div className="pt-2 border-t border-border-subtle">
+                <label className="block text-[11px] font-mono font-bold uppercase text-text-secondary mb-1">
                   {isEs ? "Temporada a Utilizar:" : "Season to Use:"}
                 </label>
                 <select
                   value={modalSeasonId || selectedModalPlayer.best_season_id}
                   onChange={(e) => setModalSeasonId(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 focus:border-orange-500 focus:outline-none"
+                  className="w-full rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-2 text-caption font-bold text-text-primary focus:border-accent/30 focus:outline-none"
                 >
                   {selectedModalPlayer.seasons.map((s) => (
                     <option key={s.season_id} value={s.season_id}>
@@ -887,17 +853,17 @@ export default function LineupPage() {
             )}
 
             {/* Modal Actions */}
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-3 border-t border-border-subtle">
               <button
                 onClick={() => setModalOpen(false)}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                className="rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 px-4 py-2 text-caption font-bold text-text-secondary hover:bg-surface-2"
               >
                 {isEs ? "Cancelar" : "Cancel"}
               </button>
               <button
                 onClick={handleSaveModalSlot}
                 disabled={!modalPlayerId}
-                className="rounded-xl bg-orange-600 px-5 py-2 text-xs font-black text-white shadow-xs hover:bg-orange-700 disabled:opacity-50"
+                className="rounded-[var(--radius-lg)] bg-accent px-5 py-2 text-caption font-black text-text-inverse shadow-soft hover:bg-accent disabled:opacity-50"
               >
                 {isEs ? "Confirmar Jugador" : "Confirm Player"}
               </button>

@@ -1,0 +1,10 @@
+[Unit]
+Description=ArchetypeNBA daily active-roster snapshot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/proyectos/ArchetypeNBA/backend
+ExecStart=%h/proyectos/ArchetypeNBA/.venv/bin/python scripts/snapshot_rosters.py
+TimeoutStartSec=120

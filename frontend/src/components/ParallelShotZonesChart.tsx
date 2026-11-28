@@ -7,18 +7,7 @@ import {
   type LeagueAveragesMap,
   type ShotZonePreset,
 } from "@/lib/api";
-import {
-  Search,
-  X,
-  SlidersHorizontal,
-  Info,
-  Layers,
-  Flame,
-  Award,
-  BarChart3,
-  Target,
-  Sparkles,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 interface ParallelShotZonesChartProps {
   players: ParallelPlayerItem[];
@@ -29,14 +18,14 @@ interface ParallelShotZonesChartProps {
 }
 
 const PLAYER_COLORS = [
-  { name: "Electric Blue", stroke: "#2563eb", bg: "bg-blue-500", text: "text-blue-700", ring: "ring-blue-400", border: "border-blue-200", fill: "rgba(37, 99, 235, 0.08)" },
-  { name: "Emerald Green", stroke: "#059669", bg: "bg-emerald-500", text: "text-emerald-700", ring: "ring-emerald-400", border: "border-emerald-200", fill: "rgba(5, 150, 105, 0.08)" },
-  { name: "Rose Crimson", stroke: "#e11d48", bg: "bg-rose-500", text: "text-rose-700", ring: "ring-rose-400", border: "border-rose-200", fill: "rgba(225, 29, 72, 0.08)" },
-  { name: "Royal Violet", stroke: "#7c3aed", bg: "bg-purple-500", text: "text-purple-700", ring: "ring-purple-400", border: "border-purple-200", fill: "rgba(124, 58, 237, 0.08)" },
-  { name: "Flame Orange", stroke: "#ea580c", bg: "bg-orange-500", text: "text-orange-700", ring: "ring-orange-400", border: "border-orange-200", fill: "rgba(234, 88, 12, 0.08)" },
-  { name: "Amber Gold", stroke: "#d97706", bg: "bg-amber-500", text: "text-amber-700", ring: "ring-amber-400", border: "border-amber-200", fill: "rgba(217, 119, 6, 0.08)" },
-  { name: "Cyber Teal", stroke: "#0891b2", bg: "bg-cyan-500", text: "text-cyan-700", ring: "ring-cyan-400", border: "border-cyan-200", fill: "rgba(8, 145, 178, 0.08)" },
-  { name: "Indigo Slate", stroke: "#4f46e5", bg: "bg-indigo-500", text: "text-indigo-700", ring: "ring-indigo-400", border: "border-indigo-200", fill: "rgba(79, 70, 229, 0.08)" },
+  { name: "Electric Blue", stroke: "var(--text-muted)", bg: "bg-info", text: "text-info", ring: "ring-info/50", border: "border-info/30", fill: "rgba(37, 99, 235, 0.08)" },
+  { name: "Emerald Green", stroke: "var(--success)", bg: "bg-success", text: "text-success", ring: "ring-success/50", border: "border-success/30", fill: "rgba(5, 150, 105, 0.08)" },
+  { name: "Rose Crimson", stroke: "var(--danger)", bg: "bg-danger", text: "text-danger", ring: "ring-danger/50", border: "border-danger/30", fill: "rgba(225, 29, 72, 0.08)" },
+  { name: "Royal Violet", stroke: "#7c3aed", bg: "bg-accent", text: "text-accent", ring: "ring-accent/50", border: "border-accent/30", fill: "rgba(124, 58, 237, 0.08)" },
+  { name: "Flame Orange", stroke: "#ea580c", bg: "bg-accent", text: "text-accent", ring: "ring-accent/50", border: "border-accent/30", fill: "rgba(234, 88, 12, 0.08)" },
+  { name: "Amber Gold", stroke: "var(--warning)", bg: "bg-warning", text: "text-warning", ring: "ring-warning/50", border: "border-warning/30", fill: "rgba(217, 119, 6, 0.08)" },
+  { name: "Cyber Teal", stroke: "#0891b2", bg: "bg-info", text: "text-info", ring: "ring-info/50", border: "border-info/30", fill: "rgba(8, 145, 178, 0.08)" },
+  { name: "Indigo Slate", stroke: "#4f46e5", bg: "bg-info", text: "text-info", ring: "ring-info/50", border: "border-info/30", fill: "rgba(79, 70, 229, 0.08)" },
 ];
 
 const ZONE_KEYS = [
@@ -176,19 +165,19 @@ export function ParallelShotZonesChart({
   return (
     <div className="w-full space-y-6">
       {/* 1. Clean Top Controls Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-5 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-500 text-white shadow-md shadow-orange-500/20 shrink-0">
-            <Target className="h-5 w-5" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] bg-accent text-text-inverse shadow-soft shrink-0">
+            <Icon name="goal" className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 flex items-center gap-2">
+            <h2 className="text-body sm:text-heading font-black tracking-tight text-text-primary flex items-center gap-2">
               Coordenadas Paralelas de Tiro
-              <span className="rounded-md border border-orange-200 bg-orange-50 px-2 py-0.5 text-[11px] font-extrabold text-orange-800">
+              <span className="rounded-[var(--radius-sm)] border border-accent/30 bg-accent/10 px-2 py-0.5 text-[11px] font-extrabold text-accent">
                 {players.length} Jugadores
               </span>
             </h2>
-            <p className="text-xs font-medium text-slate-500 mt-0.5">
+            <p className="text-caption font-medium text-text-secondary mt-0.5">
               Analiza perfiles de efectividad y volumen continuo sobre los 300 jugadores con más minutos
             </p>
           </div>
@@ -198,12 +187,12 @@ export function ParallelShotZonesChart({
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Season Dropdown */}
           {onSeasonChange && (
-            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs">
-              <span className="font-semibold text-slate-500">Temporada:</span>
+            <div className="flex items-center gap-1.5 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-1.5 text-caption">
+              <span className="font-semibold text-text-secondary">Temporada:</span>
               <select
                 value={currentSeason}
                 onChange={(e) => onSeasonChange(e.target.value)}
-                className="bg-transparent font-bold text-slate-900 outline-none cursor-pointer"
+                className="bg-transparent font-bold text-text-primary outline-none cursor-pointer"
               >
                 <option value="2023-24">2023-24</option>
                 <option value="2024-25">2024-25</option>
@@ -212,13 +201,13 @@ export function ParallelShotZonesChart({
           )}
 
           {/* Metric Switch */}
-          <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-xs font-bold">
+          <div className="flex items-center rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 p-0.5 text-caption font-bold">
             <button
               onClick={() => setMetricMode("score")}
-              className={`rounded-lg px-3 py-1.5 transition-all ${
+              className={`rounded-[var(--radius-md)] px-3 py-1.5 transition-all ${
                 metricMode === "score"
-                  ? "bg-white text-orange-700 shadow-2xs font-extrabold"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-surface-1 text-accent shadow-soft font-extrabold"
+                  : "text-text-secondary hover:text-text-primary"
               }`}
               title="Volumen x Acierto: premia producción real y eficacia (Curry #1 en 3PT, Giannis #1 en Pintura)"
             >
@@ -226,10 +215,10 @@ export function ParallelShotZonesChart({
             </button>
             <button
               onClick={() => setMetricMode("pct")}
-              className={`rounded-lg px-3 py-1.5 transition-all ${
+              className={`rounded-[var(--radius-md)] px-3 py-1.5 transition-all ${
                 metricMode === "pct"
-                  ? "bg-white text-orange-700 shadow-2xs font-extrabold"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-surface-1 text-accent shadow-soft font-extrabold"
+                  : "text-text-secondary hover:text-text-primary"
               }`}
               title="Porcentaje Puro (% de acierto por zona)"
             >
@@ -240,26 +229,26 @@ export function ParallelShotZonesChart({
           {/* 300 Players Toggle */}
           <button
             onClick={() => setShowCohort(!showCohort)}
-            className={`rounded-xl border px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 transition-all ${
+            className={`rounded-[var(--radius-lg)] border px-3 py-1.5 text-caption font-bold flex items-center gap-1.5 transition-all ${
               showCohort
-                ? "border-slate-300 bg-slate-100 text-slate-900 shadow-2xs"
-                : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                ? "border-border-subtle bg-surface-2 text-text-primary shadow-soft"
+                : "border-border-subtle bg-surface-1 text-text-secondary hover:bg-surface-2"
             }`}
           >
-            <Layers className="h-3.5 w-3.5" />
+            <Icon name="layers" className="h-3.5 w-3.5" />
             300 Jugadores
           </button>
 
           {/* League Avg Line Toggle */}
           <button
             onClick={() => setShowAverageLine(!showAverageLine)}
-            className={`rounded-xl border px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 transition-all ${
+            className={`rounded-[var(--radius-lg)] border px-3 py-1.5 text-caption font-bold flex items-center gap-1.5 transition-all ${
               showAverageLine
-                ? "border-slate-300 bg-slate-100 text-slate-900 shadow-2xs"
-                : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                ? "border-border-subtle bg-surface-2 text-text-primary shadow-soft"
+                : "border-border-subtle bg-surface-1 text-text-secondary hover:bg-surface-2"
             }`}
           >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <Icon name="filters" className="h-3.5 w-3.5" />
             Media de Liga
           </button>
         </div>
@@ -267,9 +256,9 @@ export function ParallelShotZonesChart({
 
       {/* 2. Presets Ribbon */}
       {presets.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-2.5">
-          <div className="flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-slate-500">
-            <Flame className="h-3.5 w-3.5 text-orange-500" />
+        <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-4 shadow-soft space-y-2.5">
+          <div className="flex items-center gap-1.5 text-caption font-mono font-bold uppercase tracking-wider text-text-secondary">
+            <Icon name="hot" className="h-3.5 w-3.5 text-accent" />
             Duelos Tácticos & Comparaciones Destacadas:
           </div>
           <div className="flex flex-wrap gap-2">
@@ -282,10 +271,10 @@ export function ParallelShotZonesChart({
                 <button
                   key={preset.id}
                   onClick={() => applyPreset(preset)}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all border ${
+                  className={`rounded-[var(--radius-lg)] px-3 py-1.5 text-caption font-bold transition-all border ${
                     isActive
-                      ? "bg-orange-500 text-white border-orange-500 shadow-xs font-extrabold"
-                      : "border-slate-200 bg-white hover:border-orange-300 hover:bg-orange-50/40 text-slate-700 shadow-2xs"
+                      ? "bg-accent text-text-inverse border-accent/30 shadow-soft font-extrabold"
+                      : "border-border-subtle bg-surface-1 hover:border-accent/30 hover:bg-accent/10 text-text-primary shadow-soft"
                   }`}
                   title={preset.subtitle}
                 >
@@ -298,14 +287,14 @@ export function ParallelShotZonesChart({
       )}
 
       {/* 3. Selected Chips & Live Search Bar */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-4 shadow-soft flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         {/* Selected Players Chips */}
         <div className="flex flex-wrap items-center gap-2 flex-1">
-          <span className="text-xs font-bold text-slate-400 mr-1">Comparando:</span>
+          <span className="text-caption font-bold text-text-muted mr-1">Comparando:</span>
           {selectedPlayersWithColor.map((player) => (
             <div
               key={player.id}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-all ${player.color.border} ${player.color.text}`}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-caption font-bold border transition-all ${player.color.border} ${player.color.text}`}
               style={{ backgroundColor: player.color.fill }}
               onMouseEnter={() => setHoveredPlayerId(player.id)}
               onMouseLeave={() => setHoveredPlayerId(null)}
@@ -314,23 +303,23 @@ export function ParallelShotZonesChart({
                 className="w-2.5 h-2.5 rounded-full"
                 style={{ backgroundColor: player.color.stroke }}
               />
-              <span className="text-slate-900 font-black">{player.name}</span>
-              <span className="text-[10px] font-bold text-slate-500">({player.team})</span>
+              <span className="text-text-primary font-black">{player.name}</span>
+              <span className="text-[10px] font-bold text-text-secondary">({player.team})</span>
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   removePlayer(player.id);
                 }}
-                className="ml-1 rounded-full p-0.5 hover:bg-black/10 text-slate-400 hover:text-rose-600 transition"
+                className="ml-1 rounded-full p-0.5 hover:bg-surface-inverse text-text-muted hover:text-danger transition"
                 aria-label={`Eliminar ${player.name}`}
               >
-                <X className="h-3 w-3" />
+                <Icon name="close" className="h-3 w-3" />
               </button>
             </div>
           ))}
 
           {selectedPlayersWithColor.length === 0 && (
-            <span className="text-xs text-slate-400 italic">
+            <span className="text-caption text-text-muted italic">
               Escribe el nombre de un jugador o selecciona un duelo arriba para visualizar las curvas
             </span>
           )}
@@ -338,8 +327,8 @@ export function ParallelShotZonesChart({
 
         {/* Live Search Autocomplete */}
         <div className="relative w-full sm:w-72">
-          <div className="relative flex items-center rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-1.5 focus-within:border-orange-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-orange-500/10 transition">
-            <Search className="h-4 w-4 text-slate-400 shrink-0 mr-2" />
+          <div className="relative flex items-center rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-1.5 focus-within:border-accent/30 focus-within:bg-surface-1 focus-within:ring-2 focus-within:ring-accent/50 transition">
+            <Icon name="search" className="h-4 w-4 text-text-muted shrink-0 mr-2" />
             <input
               type="text"
               placeholder="Buscar y añadir jugador..."
@@ -349,29 +338,29 @@ export function ParallelShotZonesChart({
                 setIsSearchOpen(true);
               }}
               onFocus={() => setIsSearchOpen(true)}
-              className="w-full bg-transparent text-xs font-medium text-slate-900 placeholder:text-slate-400 outline-none"
+              className="w-full bg-transparent text-caption font-medium text-text-primary placeholder:text-text-muted outline-none"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-text-muted hover:text-text-secondary"
               >
-                <X className="h-3.5 w-3.5" />
+                <Icon name="close" className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
 
           {/* Autocomplete Results Dropdown */}
           {isSearchOpen && filteredSearchList.length > 0 && (
-            <div className="absolute left-0 right-0 top-full mt-1.5 max-h-60 overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl z-50 p-1 divide-y divide-slate-100">
+            <div className="absolute left-0 right-0 top-full mt-1.5 max-h-60 overflow-y-auto rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 shadow-raised z-50 p-1 divide-y divide-border-subtle">
               {filteredSearchList.map((p) => (
                 <button
                   key={p.id}
                   onClick={() => addPlayer(p.id)}
-                  className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-orange-50/60 rounded-xl transition group"
+                  className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-accent/10 rounded-[var(--radius-lg)] transition group"
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="relative w-7 h-7 rounded-full overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+                    <div className="relative w-7 h-7 rounded-full overflow-hidden bg-surface-2 border border-border-subtle shrink-0">
                       <Image
                         src={p.headshot_url}
                         alt={p.name}
@@ -384,15 +373,15 @@ export function ParallelShotZonesChart({
                       />
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-slate-900 group-hover:text-orange-600">
+                      <div className="text-caption font-bold text-text-primary group-hover:text-accent">
                         {p.name}
                       </div>
-                      <div className="text-[10px] text-slate-400 font-medium">
+                      <div className="text-[10px] text-text-muted font-medium">
                         {p.team} • {p.pts.toFixed(1)} PTS • {p.gp} PJ
                       </div>
                     </div>
                   </div>
-                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 border border-orange-200">
+                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-[var(--radius-sm)] bg-accent/10 text-accent border border-accent/30">
                     + Añadir
                   </span>
                 </button>
@@ -403,23 +392,23 @@ export function ParallelShotZonesChart({
       </div>
 
       {/* 4. Main SVG Parallel Coordinates Canvas */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs relative overflow-hidden space-y-4">
+      <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft relative overflow-hidden space-y-4">
         {/* Chart Subtitle Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-subtle pb-3">
           <div>
-            <h3 className="text-sm font-black uppercase tracking-wider text-slate-900">
+            <h3 className="text-body font-black uppercase tracking-wider text-text-primary">
               300 Jugadores • Efectividad Anotando en 4 Zonas Clave
             </h3>
-            <p className="text-xs font-medium text-slate-500">
+            <p className="text-caption font-medium text-text-secondary">
               Curvas de spline continuo conectando Pintura, Media Distancia, Tiro Libre y Triple
             </p>
           </div>
-          <div className="flex items-center gap-3 text-xs font-bold text-slate-400">
+          <div className="flex items-center gap-3 text-caption font-bold text-text-muted">
             <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-orange-500" /> Tope: #1 de la NBA
+              <span className="h-2 w-2 rounded-full bg-accent" /> Tope: #1 de la NBA
             </span>
             <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-slate-400" /> Centro: Media Liga
+              <span className="h-2 w-2 rounded-full bg-surface-3" /> Centro: Media Liga
             </span>
           </div>
         </div>
@@ -434,7 +423,7 @@ export function ParallelShotZonesChart({
               <linearGradient id="lightAxisGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                 <stop offset="0%" stopColor="#f97316" stopOpacity="0.5" />
                 <stop offset="50%" stopColor="#cbd5e1" stopOpacity="0.6" />
-                <stop offset="100%" stopColor="#94a3b8" stopOpacity="0.4" />
+                <stop offset="100%" stopColor="var(--text-muted)" stopOpacity="0.4" />
               </linearGradient>
 
               {selectedPlayersWithColor.map((p) => (
@@ -475,7 +464,7 @@ export function ParallelShotZonesChart({
                     <text
                       textAnchor="middle"
                       y="1"
-                      className="text-xs font-black fill-slate-900 tracking-wide"
+                      className="text-caption font-black fill-slate-900 tracking-wide"
                     >
                       {z.label}
                     </text>
@@ -512,7 +501,7 @@ export function ParallelShotZonesChart({
                   y1={leagueAvgY}
                   x2={margin.left + innerWidth}
                   y2={leagueAvgY}
-                  stroke="#94a3b8"
+                  stroke="var(--text-muted)"
                   strokeWidth="1.5"
                   strokeDasharray="6 4"
                   strokeOpacity="0.75"
@@ -645,9 +634,9 @@ export function ParallelShotZonesChart({
         </div>
 
         {/* Caption */}
-        <div className="flex flex-wrap items-center justify-between text-[11px] font-medium text-slate-500 pt-3 border-t border-slate-100">
+        <div className="flex flex-wrap items-center justify-between text-[11px] font-medium text-text-secondary pt-3 border-t border-border-subtle">
           <div className="flex items-center gap-1.5">
-            <Info className="h-3.5 w-3.5 text-slate-400" />
+            <Icon name="info" className="h-3.5 w-3.5 text-text-muted" />
             <span>
               Eje vertical: <strong>Percentil 100 (#1)</strong> en el tope hasta <strong>Percentil 0 (#300)</strong> en la base.
             </span>
@@ -661,11 +650,11 @@ export function ParallelShotZonesChart({
       {/* 5. Clean Player Cards Showcase */}
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
-          <h3 className="text-sm font-black tracking-tight text-slate-900 flex items-center gap-2">
-            <Award className="h-4 w-4 text-orange-600" />
+          <h3 className="text-body font-black tracking-tight text-text-primary flex items-center gap-2">
+            <Icon name="achievement" className="h-4 w-4 text-accent" />
             Detalle de Anotación por Jugador ({selectedPlayersWithColor.length})
           </h3>
-          <span className="text-xs font-semibold text-slate-500">
+          <span className="text-caption font-semibold text-text-secondary">
             Métricas por zona y ranking en la temporada {currentSeason}
           </span>
         </div>
@@ -677,10 +666,10 @@ export function ParallelShotZonesChart({
             return (
               <div
                 key={`card-${player.id}`}
-                className={`rounded-2xl border bg-white p-5 shadow-xs transition-all duration-300 ${
+                className={`rounded-[var(--radius-card)] border bg-surface-1 p-5 shadow-soft transition-all duration-300 ${
                   isHovered
-                    ? "border-orange-400 ring-2 ring-orange-400/20 shadow-md"
-                    : "border-slate-200 hover:border-slate-300"
+                    ? "border-accent/30 ring-2 ring-accent/50 shadow-soft"
+                    : "border-border-subtle hover:border-border-subtle"
                 }`}
                 onMouseEnter={() => setHoveredPlayerId(player.id)}
                 onMouseLeave={() => setHoveredPlayerId(null)}
@@ -689,7 +678,7 @@ export function ParallelShotZonesChart({
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div
-                      className="relative w-12 h-12 rounded-2xl overflow-hidden bg-slate-50 border-2 shrink-0"
+                      className="relative w-12 h-12 rounded-[var(--radius-card)] overflow-hidden bg-surface-2 border-2 shrink-0"
                       style={{ borderColor: player.color.stroke }}
                     >
                       <Image
@@ -709,11 +698,11 @@ export function ParallelShotZonesChart({
                           className="w-2.5 h-2.5 rounded-full inline-block"
                           style={{ backgroundColor: player.color.stroke }}
                         />
-                        <h4 className="text-sm font-black text-slate-900 leading-tight">
+                        <h4 className="text-body font-black text-text-primary leading-tight">
                           {player.name}
                         </h4>
                       </div>
-                      <p className="text-xs text-slate-500 font-semibold mt-0.5">
+                      <p className="text-caption text-text-secondary font-semibold mt-0.5">
                         {player.team} • {player.pts.toFixed(1)} PTS • {player.gp} Juegos
                       </p>
                     </div>
@@ -721,15 +710,15 @@ export function ParallelShotZonesChart({
 
                   <button
                     onClick={() => removePlayer(player.id)}
-                    className="p-1 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-rose-600 transition"
+                    className="p-1 rounded-[var(--radius-lg)] hover:bg-surface-2 text-text-muted hover:text-danger transition"
                     title="Remover de la gráfica"
                   >
-                    <X className="h-4 w-4" />
+                    <Icon name="close" className="h-4 w-4" />
                   </button>
                 </div>
 
                 {/* 4 Mini Zone Boxes */}
-                <div className="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-slate-100">
+                <div className="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-border-subtle">
                   {ZONE_KEYS.map((z) => {
                     const zd = player.zones[z.key];
                     const rank = metricMode === "score" ? zd.rank_score : zd.rank_pct;
@@ -740,28 +729,28 @@ export function ParallelShotZonesChart({
                     return (
                       <div
                         key={`mini-${player.id}-${z.key}`}
-                        className="rounded-xl bg-slate-50 border border-slate-100 p-2 text-center"
+                        className="rounded-[var(--radius-lg)] bg-surface-2 border border-border-subtle p-2 text-center"
                       >
-                        <div className="text-[10px] font-bold text-slate-400 truncate">
+                        <div className="text-[10px] font-bold text-text-muted truncate">
                           {z.label}
                         </div>
-                        <div className="text-xs font-black text-slate-900 mt-0.5">
+                        <div className="text-caption font-black text-text-primary mt-0.5">
                           {zd.pct}%
                         </div>
                         <div
-                          className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-md mt-1 inline-block ${
+                          className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-[var(--radius-sm)] mt-1 inline-block ${
                             isTop1
-                              ? "bg-amber-100 text-amber-800 border border-amber-200"
+                              ? "bg-warning/10 text-warning border border-warning/30"
                               : isTop10
-                              ? "bg-orange-50 text-orange-700 border border-orange-200"
+                              ? "bg-accent/10 text-accent border border-accent/30"
                               : isTop30
-                              ? "bg-blue-50 text-blue-700 border border-blue-200"
-                              : "bg-slate-100 text-slate-600 border border-slate-200"
+                              ? "bg-info/10 text-info border border-info/30"
+                              : "bg-surface-2 text-text-secondary border border-border-subtle"
                           }`}
                         >
                           #{rank}
                         </div>
-                        <div className="text-[9px] font-semibold text-slate-400 mt-0.5">
+                        <div className="text-[9px] font-semibold text-text-muted mt-0.5">
                           {zd.fgm.toFixed(0)}/{zd.fga.toFixed(0)}
                         </div>
                       </div>

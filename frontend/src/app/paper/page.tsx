@@ -16,16 +16,11 @@ import { StrategyKpis } from "@/components/paper/StrategyKpis";
 import { EvidenceCard } from "@/components/paper/EvidenceCard";
 import { BankrollChart } from "@/components/paper/BankrollChart";
 import { BetsTable } from "@/components/paper/BetsTable";
-import {
-  Banknote,
-  ShieldAlert,
-  RefreshCw,
-  Clock,
-  AlertCircle,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
+import { PageHeader } from "@/components/PageHeader";
 export default function PaperTradingPage() {
-  const { language } = usePreferences();
+  const { language, t } = usePreferences();
   const isEs = language === "es";
 
   // Data states
@@ -163,23 +158,23 @@ export default function PaperTradingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 selection:bg-orange-100 selection:text-orange-900">
+    <div className="min-h-screen bg-surface-1 text-text-primary selection:bg-accent/10 selection:text-accent">
       <Navbar onOpenSearch={() => setIsCommandOpen(true)} />
       <CommandPalette isOpen={isCommandOpen} onClose={() => setIsCommandOpen(false)} />
 
       {/* Main Container offset for desktop sidebar */}
-      <main className="md:pl-64">
+      <main className="">
         {/* ========================================================================= */}
         {/* HERO SECTION */}
         {/* ========================================================================= */}
-        <section className="relative border-b border-slate-200 bg-gradient-to-b from-orange-50/40 via-white to-white py-10 lg:py-14 shadow-2xs">
+        <section className="relative border-b border-border-subtle bg-gradient-to-b from-accent/10 via-surface-2 to-surface-1 py-10 lg:py-14 shadow-soft">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-3">
                 {/* STRICT PAPER TRADING BADGE */}
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 py-1 text-xs font-black text-emerald-800 shadow-2xs">
-                    <Banknote className="h-3.5 w-3.5 text-emerald-600" />
+                  <div className="inline-flex items-center gap-2 rounded-full border border-success/30 bg-success/10 px-3.5 py-1 text-caption font-black text-success shadow-soft">
+                    <Icon name="paper" className="h-3.5 w-3.5 text-success" />
                     <span>
                       {isEs
                         ? "SIMULACIÓN PAPER TRADING • CAPITAL FICTICIO"
@@ -187,8 +182,8 @@ export default function PaperTradingPage() {
                     </span>
                   </div>
 
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 shadow-2xs">
-                    <ShieldAlert className="h-3.5 w-3.5 text-amber-600" />
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-warning/30 bg-warning/10 px-3 py-1 text-caption font-bold text-warning shadow-soft">
+                    <Icon name="risk" className="h-3.5 w-3.5 text-warning" />
                     <span>
                       {isEs
                         ? "Sin dinero real • Fines de investigación cuantitativa"
@@ -198,27 +193,18 @@ export default function PaperTradingPage() {
                 </div>
 
                 {/* Headline */}
-                <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900">
-                  {isEs ? "Paper Trading & Validación de Estrategias" : "Paper Trading & Strategy Validation"}
-                </h1>
-
-                {/* Subtitle */}
-                <p className="max-w-3xl text-xs sm:text-sm text-slate-600 font-normal leading-relaxed">
-                  {isEs
-                    ? "Seguimiento en tiempo real de apuestas simuladas generadas por el modelo campeón. Comparamos ejecución con cuotas de apertura frente al cierre de Pinnacle para medir valor de línea de cierre (CLV) y descartar varianza de corto plazo."
-                    : "Real-time tracking of simulated paper bets executed by the champion model. We benchmark opening quotes against Pinnacle's sharp closing price to measure Closing Line Value (CLV) and isolate statistical skill from sample noise."}
-                </p>
-              </div>
+                <PageHeader icon="bankroll" title={t("page_paper_title")} description={t("page_paper_subtitle")} />
+</div>
 
               {/* Action Controls & Update Status */}
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 shrink-0">
                 {/* Updated timestamp */}
                 {lastUpdated && (
                   <div
-                    className="flex items-center gap-1.5 text-xs text-slate-500 bg-white border border-slate-200 px-3 py-2 rounded-2xl shadow-2xs font-mono"
+                    className="flex items-center gap-1.5 text-caption text-text-secondary bg-surface-1 border border-border-subtle px-3 py-2 rounded-[var(--radius-card)] shadow-soft font-mono"
                     aria-live="polite"
                   >
-                    <Clock className="h-3.5 w-3.5 text-slate-400" />
+                    <Icon name="clock" className="h-3.5 w-3.5 text-text-muted" />
                     <span>
                       {isEs ? "Actualizado:" : "Updated:"} {lastUpdated}
                     </span>
@@ -231,10 +217,10 @@ export default function PaperTradingPage() {
                   onClick={handleManualRefresh}
                   disabled={refreshing || loadingSummary}
                   aria-label={isEs ? "Actualizar datos de paper trading" : "Refresh paper trading data"}
-                  className="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-2xs hover:border-orange-300 hover:bg-orange-50/40 transition-all inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer focus-visible:ring-2 focus-visible:ring-orange-500 outline-none"
+                  className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 px-4 py-2 text-caption font-bold text-text-primary shadow-soft hover:border-accent/30 hover:bg-accent/10 transition-all inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer focus-visible:ring-2 focus-visible:ring-accent/50 outline-none"
                 >
-                  <RefreshCw
-                    className={`h-3.5 w-3.5 text-slate-600 ${refreshing ? "animate-spin text-orange-600" : ""}`}
+                  <Icon name="refresh"
+                    className={`h-3.5 w-3.5 text-text-secondary ${refreshing ? "animate-spin text-accent" : ""}`}
                   />
                   <span>
                     {refreshing
@@ -254,15 +240,15 @@ export default function PaperTradingPage() {
         {/* Global Error Banner */}
         {error && (
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6">
-            <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 shadow-sm flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 text-xs sm:text-sm font-bold text-rose-950">
-                <AlertCircle className="h-5 w-5 text-rose-600 shrink-0" />
+            <div className="rounded-[var(--radius-card)] border border-danger/30 bg-danger/10 p-4 shadow-soft flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 text-caption sm:text-body font-bold text-danger">
+                <Icon name="statusError" className="h-5 w-5 text-danger shrink-0" />
                 <span>{error}</span>
               </div>
               <button
                 type="button"
                 onClick={handleManualRefresh}
-                className="text-xs font-black text-rose-700 hover:text-rose-900 underline cursor-pointer"
+                className="text-caption font-black text-danger hover:text-danger underline cursor-pointer"
               >
                 {isEs ? "Reintentar" : "Retry"}
               </button>

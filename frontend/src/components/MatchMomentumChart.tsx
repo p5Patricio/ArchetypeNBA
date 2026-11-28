@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { usePreferences } from "@/context/PreferencesContext";
-import { Activity } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
 export interface MatchMomentumPoint {
   minute: number;
@@ -66,46 +66,46 @@ export const MatchMomentumChart: React.FC<MatchMomentumChartProps> = ({ timeline
   ].join(" ");
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs">
+    <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-7 shadow-soft">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-border-subtle gap-2">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-orange-600 border border-orange-200">
-            <Activity className="h-4 w-4" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-lg)] bg-accent/10 text-accent border border-accent/30">
+            <Icon name="momentum" className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-900">
+            <h3 className="text-body font-extrabold uppercase tracking-wider text-text-primary">
               {language === "es" ? "Flujo de Momentum Táctico (48 Minutos)" : "48-Minute Match Momentum Curve"}
             </h3>
           </div>
         </div>
 
         {/* Tactical Key Insights */}
-        <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-500">
+        <div className="flex flex-wrap items-center gap-4 text-caption font-mono text-text-secondary">
           <div>
-            <span className="text-slate-400">{language === "es" ? "Cambios Liderato:" : "Lead Swings:"}</span>{" "}
-            <strong className="text-slate-800">{timeline.lead_changes}</strong>
+            <span className="text-text-muted">{language === "es" ? "Cambios Liderato:" : "Lead Swings:"}</span>{" "}
+            <strong className="text-text-primary">{timeline.lead_changes}</strong>
           </div>
           <div>
-            <span className="text-slate-400">{timeline.team1_name}:</span>{" "}
-            <strong className="text-orange-600">+{timeline.largest_lead_team1}</strong>
+            <span className="text-text-muted">{timeline.team1_name}:</span>{" "}
+            <strong className="text-accent">+{timeline.largest_lead_team1}</strong>
           </div>
           <div>
-            <span className="text-slate-400">{timeline.team2_name}:</span>{" "}
-            <strong className="text-blue-600">+{timeline.largest_lead_team2}</strong>
+            <span className="text-text-muted">{timeline.team2_name}:</span>{" "}
+            <strong className="text-info">+{timeline.largest_lead_team2}</strong>
           </div>
         </div>
       </div>
 
       {/* Team Labels */}
-      <div className="flex justify-between items-center text-xs font-bold mt-3 px-2">
-        <div className="flex items-center gap-1.5 text-orange-600 font-mono">
-          <span className="w-2.5 h-2.5 rounded-full bg-orange-500 shadow-xs" />
+      <div className="flex justify-between items-center text-caption font-bold mt-3 px-2">
+        <div className="flex items-center gap-1.5 text-accent font-mono">
+          <span className="w-2.5 h-2.5 rounded-full bg-accent shadow-soft" />
           <span>▲ {timeline.team1_name} (+ Momentum)</span>
         </div>
-        <div className="flex items-center gap-1.5 text-blue-600 font-mono">
+        <div className="flex items-center gap-1.5 text-info font-mono">
           <span>▼ {timeline.team2_name} (- Momentum)</span>
-          <span className="w-2.5 h-2.5 rounded-full bg-blue-600 shadow-xs" />
+          <span className="w-2.5 h-2.5 rounded-full bg-info shadow-soft" />
         </div>
       </div>
 
@@ -200,15 +200,15 @@ export const MatchMomentumChart: React.FC<MatchMomentumChartProps> = ({ timeline
         {/* Hover Highlight Tooltip */}
         {hoveredPoint && (
           <div
-            className="absolute top-2 left-1/2 -translate-x-1/2 bg-slate-900 text-white border border-slate-700 rounded-2xl p-3 shadow-xl text-xs max-w-sm pointer-events-none animate-in fade-in"
+            className="absolute top-2 left-1/2 -translate-x-1/2 bg-surface-3 text-text-primary border border-border-strong rounded-[var(--radius-card)] p-3 shadow-raised text-caption max-w-sm pointer-events-none animate-in fade-in"
           >
-            <div className="flex items-center justify-between gap-4 font-mono pb-1 border-b border-slate-700">
-              <span className="font-bold text-amber-400">Minuto {hoveredPoint.minute}&apos; (Q{hoveredPoint.quarter})</span>
+            <div className="flex items-center justify-between gap-4 font-mono pb-1 border-b border-border-strong">
+              <span className="font-bold text-warning">Minuto {hoveredPoint.minute}&apos; (Q{hoveredPoint.quarter})</span>
               <span className="font-bold">
                 {hoveredPoint.score_differential >= 0 ? `+${hoveredPoint.score_differential}` : hoveredPoint.score_differential} Dif.
               </span>
             </div>
-            <div className="mt-1.5 text-[11px] text-slate-300 leading-tight">
+            <div className="mt-1.5 text-[11px] text-text-muted leading-tight">
               {language === "es"
                 ? hoveredPoint.event_highlight_es || "Posesiones clave y rotación táctica en cancha."
                 : hoveredPoint.event_highlight_en || "Key possession and tactical transition."}

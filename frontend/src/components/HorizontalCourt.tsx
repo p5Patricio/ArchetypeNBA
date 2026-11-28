@@ -2,7 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
-import { Plus, X, Star, Swords } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import type { LineupSlotDetail } from "@/lib/api";
 
 interface HorizontalCourtProps {
@@ -48,31 +48,31 @@ export function HorizontalCourt({
   };
 
   return (
-    <div className="relative w-full overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-md">
+    <div className="relative w-full overflow-hidden rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 shadow-soft">
       {/* Court Top Info Bar */}
-      <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/90 px-6 py-3.5 backdrop-blur-md">
+      <div className="flex items-center justify-between border-b border-border-subtle bg-surface-2 px-6 py-3.5 backdrop-blur-md">
         <div className="flex items-center gap-2.5">
-          <span className="h-3 w-3 rounded-full bg-orange-500 shadow-xs" />
-          <span className="font-mono text-xs font-black uppercase tracking-wider text-orange-950">
-            {team1Name} <span className="text-orange-600 font-bold">({isEs ? "LOCAL" : "HOME"})</span>
+          <span className="h-3 w-3 rounded-full bg-accent shadow-soft" />
+          <span className="font-mono text-caption font-black uppercase tracking-wider text-accent">
+            {team1Name} <span className="text-accent font-bold">({isEs ? "LOCAL" : "HOME"})</span>
           </span>
         </div>
 
-        <div className="hidden sm:flex items-center gap-2 font-mono text-[11px] font-bold text-slate-500">
-          <Swords className="h-3.5 w-3.5 text-orange-500" />
+        <div className="hidden sm:flex items-center gap-2 font-mono text-[11px] font-bold text-text-secondary">
+          <Icon name="versus" className="h-3.5 w-3.5 text-accent" />
           <span>CANCHA NBA • VISTA CENITAL OFICIAL</span>
         </div>
 
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-xs font-black uppercase tracking-wider text-blue-950">
-            {team2Name} <span className="text-blue-600 font-bold">({isEs ? "VISITA" : "AWAY"})</span>
+          <span className="font-mono text-caption font-black uppercase tracking-wider text-info">
+            {team2Name} <span className="text-info font-bold">({isEs ? "VISITA" : "AWAY"})</span>
           </span>
-          <span className="h-3 w-3 rounded-full bg-blue-600 shadow-xs" />
+          <span className="h-3 w-3 rounded-full bg-info shadow-soft" />
         </div>
       </div>
 
       {/* SVG Court Background Markings */}
-      <div className="relative aspect-[1.88/1] w-full min-h-[460px] sm:min-h-[520px] bg-white">
+      <div className="relative aspect-[1.88/1] w-full min-h-[460px] sm:min-h-[520px] bg-surface-1">
         <svg
           viewBox="0 0 940 500"
           className="absolute inset-0 h-full w-full select-none"
@@ -281,7 +281,7 @@ export function HorizontalCourt({
                 <div className="group relative flex flex-col items-center">
                   <div
                     onClick={() => onSlotClick(1, p.pos, slot)}
-                    className="relative flex h-14 w-14 sm:h-16 sm:w-16 cursor-pointer items-center justify-center rounded-2xl border-2 bg-white shadow-md transition-transform hover:scale-110 active:scale-95 overflow-hidden"
+                    className="relative flex h-14 w-14 sm:h-16 sm:w-16 cursor-pointer items-center justify-center rounded-[var(--radius-card)] border-2 bg-surface-1 shadow-soft transition-transform hover:scale-110 active:scale-95 overflow-hidden"
                     style={{ borderColor: slot.archetype_color || "#EA580C" }}
                   >
                     <Image
@@ -291,22 +291,22 @@ export function HorizontalCourt({
                       className="object-cover object-top"
                       unoptimized
                     />
-                    <span className="absolute top-0.5 left-0.5 rounded bg-orange-600 px-1 text-[8px] font-mono font-black text-white shadow-xs">
+                    <span className="absolute top-0.5 left-0.5 rounded-[var(--radius-xs)] bg-accent px-1 text-[8px] font-mono font-black text-text-inverse shadow-soft">
                       {p.pos}
                     </span>
                     {slot.is_best_season && (
-                      <span className="absolute top-0.5 right-0.5 rounded bg-amber-500 p-0.5 text-white shadow-xs" title="Peak Season">
-                        <Star className="h-2.5 w-2.5 fill-white" />
+                      <span className="absolute top-0.5 right-0.5 rounded-[var(--radius-xs)] bg-warning p-0.5 text-text-inverse shadow-soft" title="Peak Season">
+                        <Icon name="star" className="h-2.5 w-2.5 fill-white" />
                       </span>
                     )}
                   </div>
 
                   {/* Player mini label pill */}
                   <div className="mt-1 flex flex-col items-center">
-                    <span className="max-w-[90px] truncate rounded-md bg-slate-900 px-1.5 py-0.5 text-[10px] font-black text-white shadow-xs">
+                    <span className="max-w-[90px] truncate rounded-[var(--radius-sm)] bg-surface-3 px-1.5 py-0.5 text-[10px] font-black text-text-primary shadow-soft">
                       {slot.player_name.split(" ").slice(-1)[0]}
                     </span>
-                    <span className="text-[9px] font-mono font-bold text-orange-800">
+                    <span className="text-[9px] font-mono font-bold text-accent">
                       {slot.season_label} • {slot.ppg}p
                     </span>
                   </div>
@@ -317,25 +317,25 @@ export function HorizontalCourt({
                       e.stopPropagation();
                       onRemovePlayer(1, p.pos);
                     }}
-                    className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-white shadow-md hover:bg-rose-700 transition"
+                    className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-text-inverse shadow-soft hover:bg-danger transition"
                     title={isEs ? "Quitar jugador" : "Remove player"}
                   >
-                    <X className="h-3 w-3" />
+                    <Icon name="close" className="h-3 w-3" />
                   </button>
                 </div>
               ) : (
                 /* Empty Slot Button */
                 <button
                   onClick={() => onSlotClick(1, p.pos, null)}
-                  className="group flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-orange-400/80 bg-orange-50/70 p-2 text-center shadow-xs backdrop-blur-xs transition hover:border-orange-600 hover:bg-white hover:scale-105 active:scale-95"
+                  className="group flex flex-col items-center justify-center rounded-[var(--radius-card)] border-2 border-dashed border-accent/30 bg-accent/10 p-2 text-center shadow-soft backdrop-blur-xs transition hover:border-accent/30 hover:bg-surface-1 hover:scale-105 active:scale-95"
                 >
-                  <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-orange-100 text-orange-700 transition group-hover:bg-orange-600 group-hover:text-white">
-                    <Plus className="h-5 w-5" />
+                  <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-[var(--radius-lg)] bg-accent/10 text-accent transition group-hover:bg-accent group-hover:text-text-inverse">
+                    <Icon name="plus" className="h-5 w-5" />
                   </div>
-                  <span className="mt-0.5 text-[11px] font-mono font-black text-orange-950">
+                  <span className="mt-0.5 text-[11px] font-mono font-black text-accent">
                     {p.pos}
                   </span>
-                  <span className="hidden sm:block text-[9px] font-bold text-orange-700">
+                  <span className="hidden sm:block text-[9px] font-bold text-accent">
                     {isEs ? p.labelEs : p.labelEn}
                   </span>
                 </button>
@@ -358,7 +358,7 @@ export function HorizontalCourt({
                 <div className="group relative flex flex-col items-center">
                   <div
                     onClick={() => onSlotClick(2, p.pos, slot)}
-                    className="relative flex h-14 w-14 sm:h-16 sm:w-16 cursor-pointer items-center justify-center rounded-2xl border-2 bg-white shadow-md transition-transform hover:scale-110 active:scale-95 overflow-hidden"
+                    className="relative flex h-14 w-14 sm:h-16 sm:w-16 cursor-pointer items-center justify-center rounded-[var(--radius-card)] border-2 bg-surface-1 shadow-soft transition-transform hover:scale-110 active:scale-95 overflow-hidden"
                     style={{ borderColor: slot.archetype_color || "#2563EB" }}
                   >
                     <Image
@@ -368,22 +368,22 @@ export function HorizontalCourt({
                       className="object-cover object-top"
                       unoptimized
                     />
-                    <span className="absolute top-0.5 left-0.5 rounded bg-blue-600 px-1 text-[8px] font-mono font-black text-white shadow-xs">
+                    <span className="absolute top-0.5 left-0.5 rounded-[var(--radius-xs)] bg-info px-1 text-[8px] font-mono font-black text-text-inverse shadow-soft">
                       {p.pos}
                     </span>
                     {slot.is_best_season && (
-                      <span className="absolute top-0.5 right-0.5 rounded bg-amber-500 p-0.5 text-white shadow-xs" title="Peak Season">
-                        <Star className="h-2.5 w-2.5 fill-white" />
+                      <span className="absolute top-0.5 right-0.5 rounded-[var(--radius-xs)] bg-warning p-0.5 text-text-inverse shadow-soft" title="Peak Season">
+                        <Icon name="star" className="h-2.5 w-2.5 fill-white" />
                       </span>
                     )}
                   </div>
 
                   {/* Player mini label pill */}
                   <div className="mt-1 flex flex-col items-center">
-                    <span className="max-w-[90px] truncate rounded-md bg-slate-900 px-1.5 py-0.5 text-[10px] font-black text-white shadow-xs">
+                    <span className="max-w-[90px] truncate rounded-[var(--radius-sm)] bg-surface-3 px-1.5 py-0.5 text-[10px] font-black text-text-primary shadow-soft">
                       {slot.player_name.split(" ").slice(-1)[0]}
                     </span>
-                    <span className="text-[9px] font-mono font-bold text-blue-800">
+                    <span className="text-[9px] font-mono font-bold text-info">
                       {slot.season_label} • {slot.ppg}p
                     </span>
                   </div>
@@ -394,25 +394,25 @@ export function HorizontalCourt({
                       e.stopPropagation();
                       onRemovePlayer(2, p.pos);
                     }}
-                    className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-white shadow-md hover:bg-rose-700 transition"
+                    className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-text-inverse shadow-soft hover:bg-danger transition"
                     title={isEs ? "Quitar jugador" : "Remove player"}
                   >
-                    <X className="h-3 w-3" />
+                    <Icon name="close" className="h-3 w-3" />
                   </button>
                 </div>
               ) : (
                 /* Empty Slot Button */
                 <button
                   onClick={() => onSlotClick(2, p.pos, null)}
-                  className="group flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-400/80 bg-blue-50/70 p-2 text-center shadow-xs backdrop-blur-xs transition hover:border-blue-600 hover:bg-white hover:scale-105 active:scale-95"
+                  className="group flex flex-col items-center justify-center rounded-[var(--radius-card)] border-2 border-dashed border-info/30 bg-info/10 p-2 text-center shadow-soft backdrop-blur-xs transition hover:border-info/30 hover:bg-surface-1 hover:scale-105 active:scale-95"
                 >
-                  <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-700 transition group-hover:bg-blue-600 group-hover:text-white">
-                    <Plus className="h-5 w-5" />
+                  <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-[var(--radius-lg)] bg-info/10 text-info transition group-hover:bg-info group-hover:text-text-inverse">
+                    <Icon name="plus" className="h-5 w-5" />
                   </div>
-                  <span className="mt-0.5 text-[11px] font-mono font-black text-blue-950">
+                  <span className="mt-0.5 text-[11px] font-mono font-black text-info">
                     {p.pos}
                   </span>
-                  <span className="hidden sm:block text-[9px] font-bold text-blue-700">
+                  <span className="hidden sm:block text-[9px] font-bold text-info">
                     {isEs ? p.labelEs : p.labelEn}
                   </span>
                 </button>

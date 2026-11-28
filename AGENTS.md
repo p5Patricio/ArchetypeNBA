@@ -10,14 +10,14 @@ Context for any AI coding agent (or human) picking this project up. **Snapshot d
 | Goal of (b) | A closed loop: capture odds → predict → paper-bet → settle → measure (CLV = price taken vs the **same book's** closing quote; model skill = Brier vs **Pinnacle's de-vigged close**) → compare candidate models in shadow → promote only when statistics say so. |
 | Stack | Python 3.12, FastAPI, SQLModel/SQLAlchemy 2, Alembic, PostgreSQL 18 (tests: in-memory SQLite), NumPy/pandas/scikit-learn, `nba_api`; odds from The Odds API (live), SportsGameOdds (US books, daily) and OddsPapi (timestamped Pinnacle paths of finished games, D-70); Next.js 16 / React 19 / Tailwind 4 frontend. |
 | Repo | `github.com/p5Patricio/ArchetypeNBA` (`main` is the only long-lived branch; PRs #1–#19 merged as of this snapshot). |
-| Production | Since 2026-10-27 everything runs in **WSL2 Ubuntu** on the owner's Windows 11 PC: PostgreSQL 18 on port 5433, the web services on 38920/38921 and five systemd user timers (`nba-tick`, `nba-maintenance`, `nba-injuries`, `nba-lineups`, `nba-backup`; see §5). **That checkout executes `main`**, so unmerged code must never live there. See [`docs/WSL.md`](docs/WSL.md). |
+| Production | Since 2026-10-27 everything runs in **WSL2 Ubuntu** on the owner's Windows 11 PC: PostgreSQL 18 on port 5433, the web services on 38920/38921 and seven systemd user timers (`nba-tick`, `nba-maintenance`, `nba-injuries`, `nba-lineups`, `nba-backup`, `nba-news`, `nba-rosters`; see §5). **That checkout executes `main`**, so unmerged code must never live there. See [`docs/WSL.md`](docs/WSL.md). |
 | State | Pipeline live since the 2026-10-20 opener. As of 2026-11-28 there is still no evidence of edge and the system does not generate profit (see §9). |
 | Next task | The audit backlog from `odd/tasks/audit-fixes-2026-11-28.md` (branch `fix/audit-2026-11-28`): two lazy-import cycles, repository→service and analytics→DB layering leaks, god files, unused frontend components and test-only services (see §9 and [`docs/ROADMAP.md`](docs/ROADMAP.md)). |
 
 First five commands on a fresh machine (details in [`docs/SETUP.md`](docs/SETUP.md)):
 
 ```bash
-cd backend && python -m pytest tests -q                   # ~1,090 tests, all offline, ~2.5 min (NOT a bare `pytest`: it hangs in WSL, see docs/WSL.md)
+cd backend && python -m pytest tests -q                   # 1,223 collected (1,122 `def test_` functions), all offline, ~2.5 min (NOT a bare `pytest`: it hangs in WSL, see docs/WSL.md)
 python scripts/run_tick.py --dry-run                      # what the scheduled tick would do (no network, no writes)
 python scripts/paper_report.py                            # performance, CLV, model skill, model league
 python scripts/model_league.py status                     # champion/challenger table
@@ -54,18 +54,18 @@ backend/
     main.py, config.py, deps.py, models.py, schemas.py      # FastAPI app, Settings, DB session, all SQLModel tables
     api/v1/            # routers (players, props, system, seasons, ...)
     analytics/         # pure math: elo.py, features.py, betting_policy.py, props_engine.py
-    services/          # business logic (see §5); tick.py orchestrates the pipeline
+    services/          # business logic (see §5); tick.py orchestrates the pipeline, dashboard.py builds the read-only summary
     repositories/, etl/
   alembic/versions/    # 001 → ad04e02dc85c → 4125a71b06bf → 9c3e5a7d1f42 → b7d41e9a2c85 → c4e8a1d63f27 → d7a2f5b81c39 → e3f8b1a4c9d2 → f1a9c3d7e5b2 → a2c4e6f8b1d3 → b3d5f7a9c1e4 → c5e7a9b1d3f6 → d6f8b0c2e4a7 → a8c2e4f6b0d1 → e9b1d3f5a7c2 → f3c5e7a9b2d4 (oddspapi tables) → a4d6f8b0c3e5 (injury backfill slots) → c7e9a1b3d5f8 (line_move strategy) → e2a5c9d3f7b1 (head: clv_line_adjusted_pct)
-  scripts/             # CLIs: run_tick, paper_report, model_league, model_lab, backfill_elo, record_predictions, capture_odds_snapshot, bulk_ingest_nba, ...
+  scripts/             # CLIs: run_tick, paper_report, model_league, model_lab, backfill_elo, record_predictions, capture_odds_snapshot, bulk_ingest_nba, fetch_news, snapshot_rosters, ...
   tests/               # pytest suite (offline); tests/synthetic_league.py generates fake leagues
-frontend/              # Next.js app (props page, shutdown modal, scouting modules); npm run dev | build | start
-scripts/               # WSL ops: start_services_wsl.sh, stop_services_wsl.sh, backup_db_wsl.sh, systemd/ (tick, maintenance, injuries, lineups, backup units), windows/NBAAnalyticsWSL.vbs (logon launcher)
+frontend/              # Next.js app: `/` betting dashboard, `/analytics` the old home, AppShell + BranchedMenu shell, Tabler icon registry, D3 chart primitives; npm run dev | build | start | lint | check:icons
+scripts/               # WSL ops: start_services_wsl.sh, stop_services_wsl.sh, backup_db_wsl.sh, systemd/ (tick, maintenance, injuries, lineups, backup, news, rosters units), windows/NBAAnalyticsWSL.vbs (logon launcher)
                        # Windows-only (previous setup): register_tick_task.ps1, start_services.ps1, stop_services.ps1, setup_windows_autostart.ps1
 odd/tasks/             # one markdown plan per feature (ODD workflow, see §7) — the best history of WHY things are as they are
 docs/                  # architecture, quant methodology, operations, setup, DB transfer, decisions, roadmap
-logs/                  # git-ignored runtime logs (tick.log rotating 2 MB x3, tick.lock)
-~/ArchetypeNBA-data/   # OUTSIDE git: raw/<source>/ (historical odds downloads + manifest.json with URL, date, sha256), reports/ (backtest outputs)
+logs/                  # git-ignored runtime logs (tick.log rotating 2 MB x3, tick.lock, telegram_status.json)
+~/ArchetypeNBA-data/   # OUTSIDE git: raw/<source>/ (historical odds downloads + manifest.json with URL, date, sha256), cache/ (news.json, rosters/YYYY-MM-DD.json), reports/ (backtest outputs)
 ```
 
 Legacy prototype cleanup (ROADMAP item 10) was executed safely: `api.py`, `nba_data_processor.py`, `nba_player_analyzer.py`, `nba_player_data.py`, `cluster_means_report.xlsx`, root `app/`, and tracked bytecode files were removed from the root and `backend/`. The PDF scouting report logic needed by `report.py` was moved into `backend/app/services/scouting_report/` and verified with offline tests. The three tracked `nba_active_player_stats_*.xlsx` files and `backend/app/etl/pipeline.py` are deliberately retained because `backend/scripts/seed_database.py` and `backend/app/services/data_update.py` actively read them.
@@ -85,7 +85,7 @@ every 15 min (systemd user timer nba-tick.timer, `--mode fast`; runs while the d
                 `line_move` live test (D-71), own transaction and bankroll, once registered
 ```
 
-`run_tick.py --mode {fast|maintenance|all}` (default `all`) selects the steps. `fast` = opening, closing, results, record (steps 1–3 and 5); `maintenance` = the SportsGameOdds daily capture, OddsPapi and learn (steps 3b, 4 and SGO); `all` = everything. In production `nba-tick.timer` runs `--mode fast` every 15 minutes and `nba-maintenance.timer` runs `--mode maintenance` daily at 06:00 (its own lock file, so the two never block each other). `nba-injuries.timer` (30 min), `nba-lineups.timer` (10 min) and `nba-backup.timer` (daily 03:30) are the other three units — see `docs/WSL.md` for the install commands.
+`run_tick.py --mode {fast|maintenance|all}` (default `all`) selects the steps. `fast` = opening, closing, results, record (steps 1–3 and 5); `maintenance` = the SportsGameOdds daily capture, OddsPapi and learn (steps 3b, 4 and SGO); `all` = everything. In production `nba-tick.timer` runs `--mode fast` every 15 minutes and `nba-maintenance.timer` runs `--mode maintenance` daily at 06:00 (its own lock file, so the two never block each other). Five more units run alongside it: `nba-injuries.timer` (30 min), `nba-lineups.timer` (10 min), `nba-backup.timer` (daily 03:30), `nba-news.timer` (every 2 h, `scripts/fetch_news.py`) and `nba-rosters.timer` (daily 07:00, `scripts/snapshot_rosters.py`) — see `docs/WSL.md` for the install commands.
 
 Each step is isolated (a failure never blocks `record`); a lock file prevents overlap; the tick is stateless and decides from DB markers (`odds_snapshot_capture`).
 
@@ -102,6 +102,10 @@ Each step is isolated (a failure never blocks `record`); a lock file prevents ov
 | Evaluation | `services/model_evaluation.py`, `league_report.py`, `paper_report.py` | Paired per-game log loss (primary), Brier, margin NLL, Brier vs Pinnacle's de-vigged close; seeded paired bootstrap. |
 | Promotion | `services/model_promotion.py`, `scripts/model_league.py` | Gates in §6. Audit trail in `model_evaluation`. Kill switch `LEARNING_AUTOPROMOTE`. |
 | Candidate lab | `services/model_lab.py`, `scripts/model_lab.py` | Time-split: select on seasons [T-9, T-2], hold-out [T-1, T]; Elo random search (40 configs, seed) + `margin_features`; historical gate: hold-out log-loss gain ≥ 0.0005 and materially different. |
+| Dashboard summary | `api/v1/dashboard.py`, `services/dashboard.py`, `services/league_cache.py` | Read-only `GET /api/v1/dashboard/summary` with a 60 s process-local cache. Nine sections built independently (`games`, `betting`, `predictions`, `models`, `injuries`, `roster_moves`, `news`, `telegram`, `schedules`); one failing section reports `unavailable`/`error` with a reason and never invents data, and the endpoint never writes. |
+| News cache | `services/news.py`, `services/news_providers/{rss,gnews,newsapi}.py`, `scripts/fetch_news.py` | Headline only (title, link, source, date), deduplicated by normalized title/URL into `~/ArchetypeNBA-data/cache/news.json` with per-provider status. RSS and GNews are enabled by configuration; NewsAPI ships disabled (`NEWSAPI_ENABLED=false`). A missing key or feed reports `unavailable`, never invented items. |
+| Roster moves | `services/roster_moves.py`, `scripts/snapshot_rosters.py` | Daily `nba_api` `CommonAllPlayers` snapshot into `~/ArchetypeNBA-data/cache/rosters/YYYY-MM-DD.json` (free, keyless, skipped when today's file exists). Diffs of consecutive snapshots yield **derived** team changes; news items matching trade keywords are shown alongside, labelled as derived. |
+| Timer and Telegram status | `services/scheduler_status.py`, `services/telegram_service.py` | `systemctl --user show` over the seven units supplies countdowns and last result (unavailable off systemd). Telegram status comes from a shared `logs/telegram_status.json` (owner-only, atomic writes, 10-minute `getMe` cache); the token and chat id are never returned or logged. |
 
 Database (21 model tables + `alembic_version`; PostgreSQL): platform tables (`season`, `team`, `player`, `player_season_stats`, `team_season_stats`, `player_game_log`, `player_shot`, `player_advanced_stats`, `player_similarity`, `player_contract`, `player_matchup_stats`) and quant tables (`sportsbook`, `game`, `odds_history`, `odds_snapshot_capture`, `odds_capture_presence`, `team_elo_rating` (per model), `model_version`, `model_prediction`, `simulated_bet`, `model_evaluation`) plus views `v_closing_odds`, `v_paper_performance`.
 
@@ -153,6 +157,11 @@ Rejected/not done: paid odds feeds (OpticOdds ~$5k/mo), scraping ESPN/OddsPortal
 - **OddsPapi (D-70)**: `participant1` is the home team; a historical-odds path mixes pre-match and in-play quotes (always cut at `close_cutoff`); every alternative line is its own market id (`app/data/oddspapi_nba_markets.json`); prices are decimal. Only listing/catalogue endpoints are billed (`/v4/historical-odds` and `/v4/account` are free, verified 2026-11-07) and there are no quota headers: `/v4/account` is the only read-out. Pre-match history starts about February 2026. A path with DraftKings and FanDuel is ~164 MB (Pinnacle alone 2.5-8 MB). The key is a query parameter: never log a URL. The tick step runs once per local day: any `oddspapi_request` row of the day closes the gate.
 - **Fabrication fixed (branch `fix/audit-2026-11-28`, `odd/tasks/audit-fixes-2026-11-28.md`)**: `services/injury_scraper.py` now reads the latest stored `injury_report_snapshot` (< 36 h; older → `available=False` with reason `stale`, no snapshot → truthful unavailable, never invents) and `analytics/props_engine.py::load_baselines_from_db` queries the platform DB and returns `[]` on failure (no static star baselines). The same branch removes the lineup LeBron preset fallback (`services/lineup.py`), the randomized `hash()` ETL ids (`etl/pipeline.py`), frontend placeholder data (`frontend/src/lib/api.ts`) and the hardcoded star baselines.
 - **Props quota guard (fixed 2026-11-12, Mejora 1)**: `POST /api/v1/props/run-analysis` and `GET /api/v1/props/today?refresh=true` now use `PROPS_MIN_REMAINING = 35` (a floor more conservative than the tick's `--min-remaining 25`; props cost 2 events × 3 markets) and return HTTP 429 on `InsufficientQuotaError`; the cached slate reports its freshness (`stale`, `age_seconds`). **Remaining**: these routes still have no auth or throttling, so any caller can spend the quota down to the floor.
+- **Dashboard caches live outside git (2026-11-28)**: `/` is the betting dashboard backed by the read-only `GET /api/v1/dashboard/summary` (60 s process-local cache, nine independent sections). News and roster data come from `~/ArchetypeNBA-data/cache/news.json` (headline-only items plus per-provider status) and `cache/rosters/YYYY-MM-DD.json` (one `nba_api` `CommonAllPlayers` snapshot per local day). A missing cache is reported as `unavailable`, never as empty or invented content; recreate it with `python backend/scripts/fetch_news.py` or `python backend/scripts/snapshot_rosters.py` (`--dry-run` previews without network or writes).
+- **News sources and their terms (2026-11-28, S9)**: RSS/Atom feeds are publisher-approved headline-only sources (`NEWS_RSS_FEEDS`, comma-separated; no article bodies are fetched or stored; responses are capped at 2 MB, 10 s timeout, HTTP(S)-only redirects, HTML stripped from untrusted titles). The GNews free plan is **non-commercial** (100 requests/day, 12 h delay; two queries per refresh). NewsAPI's Developer plan says it is "for development and testing in a development environment only" and "cannot be used in a staging or production environment (including internally)", so `NEWSAPI_ENABLED=false` and the provider reports `disabled` — do not flip it without new terms. Adding a feed means reading the publisher's terms first (rule 9).
+- **Roster moves are derived, not official**: there is no free transactions feed (research 2026-11-28). `services/roster_moves.py` diffs two consecutive daily snapshots and reports team changes plus news headlines matching `trade`, `traded`, `waived`, `signs`; the dashboard labels them as detected/derived. A player who appears or disappears between snapshots is not evidence of a trade, and fewer than two snapshots yields `unavailable`.
+- **Telegram status never exposes secrets**: `services/telegram_service.py` keeps send history and a `getMe` reachability result in `logs/telegram_status.json` (mode 0600, `fcntl` lock, atomic replace, credential **fingerprint** hash only). `getMe` runs at most once per 10 minutes across processes, errors are logged by class name only, and `httpx` INFO logging is silenced because the bot token travels in the URL. An unconfigured service returns a blank status instead of stale history.
+- **Frontend icon policy**: every icon comes from `frontend/src/components/icons/registry.ts` (107 semantic names, Tabler only; the Telegram mark is the svgl SVG in `TelegramIcon.tsx`). `npm run check:icons` fails on any `lucide-react`/`@radix-ui/react-icons` import, any direct `@tabler/icons-react` import outside the registry, or two names mapping to the same component. Add a new icon by name there, never inline.
 - **Hardcoded interpreter paths**: `scripts/run_backend.bat` and `scripts/run_pipeline.bat` contain this PC's Python path. `scripts/register_tick_task.ps1` now discovers Python (`-PythonExe`, `backend/.venv`, `run_pipeline.bat` if the path exists, then PATH), but the `.bat` files still need editing on a new machine.
 - **Dependencies**: the code uses psycopg 3 (`postgresql+psycopg://`); `requirements.txt`/`pyproject.toml` were fixed to list `psycopg[binary]` (earlier they listed only `psycopg2-binary`, which would break a clean install). `ETL_BATCH_SIZE` in `config.py` is defined but unused.
 - **Feature sets are frozen per model**: `MarginFeaturesModel` raises if the stored `feature_names` differ from the code's `FEATURE_NAMES`, so adding features in place would make challenger id 2 unloadable. Version the feature set in code (keep the old list loadable) before adding any.
@@ -164,7 +173,7 @@ Rejected/not done: paid odds feeds (OpticOdds ~$5k/mo), scraping ESPN/OddsPortal
 
 | Metric | Value |
 |--------|-------|
-| Tests | ~1,090 backend tests pass (offline, deterministic); frontend `tsc --noEmit` clean |
+| Tests | 1,223 collected in `backend/tests` (1,122 `def test_` functions; 4 skipped without PowerShell), all offline and deterministic; frontend `tsc --noEmit` clean |
 | Database | PostgreSQL 18, 412 MB, Alembic head `e2a5c9d3f7b1` (upgraded 2026-11-28); 23 seasons of game logs (2003-04..2025-26) |
 | Capture | Odds API credits left: 26 on 2026-11-28 — at the 25 floor, so the opening step aborts and no fresh quotes mean no new bets since 2026-11-12; the quota resets 2026-12-01 |
 | Paper trading (2026-10-20 → 11-12) | flat 172 bets, P/L −29.13 u, ROI −18.1%; `kelly_fractional` 141 bets −35.86 u (−23.3%); `kelly_shrunk` 105 bets −6.99 u (−6.5%); `market_edge` 45 bets −11.32 u (−25.9%); `line_move` LIVE TEST 23 bets +4.32 u (tiny sample); `calibrated` 0 bets (`w = 0`) |
@@ -179,8 +188,8 @@ Honest expectation, now with data: no evidence of edge, and the system does not 
 
 - Two lazy-import cycles: `model_registry` ↔ `elo_service`, and `odds_api_service` ↔ `odds_snapshot`.
 - Layering leaks: a repository importing a service, and `analytics` (meant to be pure, no I/O) importing the database.
-- God files: `frontend/src/lib/api.ts` (1565 lines), `backend/app/services/injury_report_service.py` (1456), `backend/app/models.py` (1252).
-- Unused `frontend/src/components/reactbits/*` (6 files) and test-only `backend/app/services/elo.py` + `services/similarity.py`.
+- God files: `frontend/src/lib/api.ts` (1,643 lines), `backend/app/services/injury_report_service.py` (1456), `backend/app/models.py` (1252).
+- Unused `frontend/src/components/reactbits/*` (6 files, removed during the dashboard redesign; the directory now holds only `SplitText`, `BranchedMenu` and `Counter`) and test-only `backend/app/services/elo.py` + `services/similarity.py`.
 
 ## 10. Injuries and lineups as a model signal (shipped)
 
@@ -212,4 +221,4 @@ Full runbook: [`docs/DB_TRANSFER.md`](docs/DB_TRANSFER.md), [`docs/SETUP.md`](do
 
 ## 12. Index
 
-[`docs/README.md`](docs/README.md) · [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/QUANT_MODULE.md`](docs/QUANT_MODULE.md) · [`docs/OPERATIONS.md`](docs/OPERATIONS.md) · [`docs/SETUP.md`](docs/SETUP.md) · [`docs/DB_TRANSFER.md`](docs/DB_TRANSFER.md) · [`docs/DECISIONS.md`](docs/DECISIONS.md) · [`docs/ROADMAP.md`](docs/ROADMAP.md) · [`odd/tasks/`](odd/tasks/) (feature plans, newest = `model-learning-loop.md`).
+[`docs/README.md`](docs/README.md) · [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/QUANT_MODULE.md`](docs/QUANT_MODULE.md) · [`docs/OPERATIONS.md`](docs/OPERATIONS.md) · [`docs/SETUP.md`](docs/SETUP.md) · [`docs/DB_TRANSFER.md`](docs/DB_TRANSFER.md) · [`docs/DECISIONS.md`](docs/DECISIONS.md) · [`docs/ROADMAP.md`](docs/ROADMAP.md) · [`odd/tasks/`](odd/tasks/) (feature plans, newest = `dashboard-redesign.md`).

@@ -1,180 +1,243 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { usePreferences } from "@/context/PreferencesContext";
-import { X, Layers, Power, ShieldAlert } from "lucide-react";
+import { MODE_ROUTES } from "@/lib/modes";
+import BranchedMenu, { type BranchedMenuItem } from "@/components/reactbits/BranchedMenu";
+import { Icon, type IconName } from "@/components/icons/registry";
 import { ModeToggle } from "./ModeToggle";
-import { MODE_THEME, navRoutesForMode, routeForPathname } from "@/lib/modes";
 
 interface SidebarProps {
-  isOpen?: boolean;
-  onClose?: () => void;
-  onOpenShutdown?: () => void;
+  isOpen: boolean;
+  onClose: () => void;
+  onOpenShutdown: () => void;
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
+  theme: "dark" | "light";
+  onToggleTheme: () => void;
 }
 
-export function Sidebar({ isOpen = false, onClose, onOpenShutdown }: SidebarProps) {
+interface NavLink {
+  href: string;
+  label: string;
+  icon: IconName;
+}
+
+export function Sidebar({
+  isOpen,
+  onClose,
+  onOpenShutdown,
+  collapsed,
+  onToggleCollapsed,
+  theme,
+  onToggleTheme,
+}: SidebarProps) {
   const pathname = usePathname();
-  const { t, language, mode } = usePreferences();
-  const theme = MODE_THEME[mode];
-  const navItems = navRoutesForMode(mode);
-  const activeHref = routeForPathname(pathname)?.href;
+  const router = useRouter();
+  const { t, language } = usePreferences();
+  const renderCollapsed = collapsed && !isOpen;
+  const primaryLinks: NavLink[] = [
+    { href: "/", label: "Dashboard", icon: "dashboard" },
+    {
+      href: "/paper",
+      label: MODE_ROUTES.find((route) => route.href === "/paper")?.label[language] ?? "Paper trading",
+      icon: "paper",
+    },
+    {
+      href: "/league",
+      label: MODE_ROUTES.find((route) => route.href === "/league")?.label[language] ?? "Model league",
+      icon: "league",
+    },
+    {
+      href: "/props",
+      label: MODE_ROUTES.find((route) => route.href === "/props")?.label[language] ?? "Props",
+      icon: "props",
+    },
+    {
+      href: "/betting",
+      label: MODE_ROUTES.find((route) => route.href === "/betting")?.label[language] ?? "Betting",
+      icon: "betting",
+    },
+  ];
+  const labelFor = (href: string, fallback: string) => {
+    const route = MODE_ROUTES.find((item) => item.href === href);
+    return route?.label[language] ?? fallback;
+  };
+  const analyticsItems: BranchedMenuItem[] = [
+    {
+      label: language === "es" ? "Franquicias y jugadores" : "Teams and players",
+      children: [
+        { value: "/analytics", label: labelFor("/", "Scouting Hub"), icon: <Icon name="analytics" size={16} /> },
+        { value: "/teams", label: labelFor("/teams", "Teams"), icon: <Icon name="teams" size={16} /> },
+        { value: "/player", label: labelFor("/player", "Player scouting"), icon: <Icon name="player" size={16} /> },
+        { value: "/contracts", label: labelFor("/contracts", "Contracts"), icon: <Icon name="contracts" size={16} /> },
+      ],
+    },
+    {
+      label: language === "es" ? "Análisis de cancha" : "On-court analysis",
+      children: [
+        { value: "/matchups", label: labelFor("/matchups", "Matchups"), icon: <Icon name="matchups" size={16} /> },
+        { value: "/versus", label: labelFor("/versus", "Versus"), icon: <Icon name="versus" size={16} /> },
+        { value: "/lineup", label: labelFor("/lineup", "Lineup"), icon: <Icon name="lineup" size={16} /> },
+        { value: "/shot-zones", label: labelFor("/shot-zones", "Shot zones"), icon: <Icon name="shotZones" size={16} /> },
+        { value: "/training", label: labelFor("/training", "Training"), icon: <Icon name="training" size={16} /> },
+      ],
+    },
+    {
+      label: language === "es" ? "Historia y descubrimiento" : "History and discovery",
+      children: [
+        { value: "/galaxy", label: labelFor("/galaxy", "Galaxy"), icon: <Icon name="galaxy" size={16} /> },
+        { value: "/doppelgangers", label: labelFor("/doppelgangers", "Doppelgängers"), icon: <Icon name="doppelgangers" size={16} /> },
+        { value: "/timeline", label: labelFor("/timeline", "Timeline"), icon: <Icon name="timeline" size={16} /> },
+        { value: "/hall-of-fame", label: labelFor("/hall-of-fame", "Hall of Fame"), icon: <Icon name="hallOfFame" size={16} /> },
+      ],
+    },
+    {
+      label: language === "es" ? "Agenda" : "Schedule",
+      children: [
+        { value: "/week", label: language === "es" ? "Semana" : "Week", icon: <Icon name="schedule" size={16} /> },
+      ],
+    },
+  ];
+  const activeAnalyticsPath = analyticsItems
+    .flatMap((item) => item.children ?? [])
+    .find((item) => pathname === item.value || pathname.startsWith(`${item.value}/`))?.value;
 
   return (
     <>
-      {/* Mobile Backdrop Overlay */}
-      {isOpen && (
-        <div
+      {isOpen ? (
+        <button
+          type="button"
+          className="fixed inset-0 z-40 bg-black/55 backdrop-blur-sm md:hidden"
+          aria-label={language === "es" ? "Cerrar menú" : "Close menu"}
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs md:hidden transition-opacity"
         />
-      )}
-
-      {/* Main Sidebar Aside */}
+      ) : null}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 flex w-64 flex-col justify-between border-r border-slate-200 bg-white transition-transform duration-300 ease-in-out md:translate-x-0 ${
-          isOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full md:translate-x-0"
-        }`}
+        role={isOpen ? "dialog" : "complementary"}
+        aria-modal={isOpen || undefined}
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-border-subtle bg-surface-1/95 shadow-raised backdrop-blur-xl transition-[width,transform] duration-300 ease-premium motion-reduce:transition-none ${
+          renderCollapsed ? "w-72 md:w-[5.25rem]" : "w-72"
+        } ${isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}
+        aria-label={language === "es" ? "Navegación principal" : "Primary navigation"}
       >
-        <div className="flex min-h-0 flex-col space-y-6 overflow-y-auto p-5">
-          {/* Mode colour bar: orange = analytics, emerald = betting */}
-          <div className={`absolute inset-x-0 top-0 h-1 ${theme.topBar}`} aria-hidden="true" />
-
-          {/* Brand Header */}
-          <div className="flex items-center justify-between">
-            <Link href="/" className="group flex items-center gap-3 transition" onClick={onClose}>
-              <div className="relative h-10 w-10 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition group-hover:border-orange-500">
-                <Image
-                  src="/archetypenba-logo.jpg"
-                  alt="ArchetypeNBA Logo"
-                  fill
-                  className="object-cover"
-                  priority
-                />
-              </div>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-base font-black tracking-tight text-slate-900">
-                    Archetype<span className="text-orange-600">NBA</span>
-                  </span>
-                  <span className="rounded-md border border-orange-200 bg-orange-50 px-1.5 py-0.2 text-[9px] font-black text-orange-700">
-                    PRO
-                  </span>
-                </div>
-                <span className="text-[10px] font-medium text-slate-400 truncate max-w-[140px]">
-                  {t("brand_tagline")}
+        <div className="flex h-[4.5rem] items-center justify-between border-b border-border-subtle px-4">
+          <Link href="/" onClick={onClose} className="flex min-w-0 items-center gap-3 rounded-lg">
+            <span className="relative size-9 shrink-0 overflow-hidden rounded-xl border border-border-strong bg-surface-2">
+              <Image src="/archetypenba-logo.jpg" alt="" fill priority sizes="36px" className="object-cover" />
+            </span>
+            {!renderCollapsed ? (
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold tracking-tight text-text-primary">
+                  Archetype<span className="text-accent">NBA</span>
                 </span>
-              </div>
-            </Link>
-
-            {/* Mobile Close Button */}
-            <button
-              onClick={onClose}
-              className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 md:hidden"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
-
-          {/* Mode switch (mobile drawer; desktop has it in the top navbar) */}
-          <div className="md:hidden">
-            <ModeToggle fullWidth onSwitched={onClose} />
-          </div>
-
-          {/* Navigation Links (current mode only) */}
-          <nav className="space-y-1.5 pt-2" aria-label={theme.label[language]}>
-            <div className="flex items-center justify-between px-2 pb-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                {theme.section[language]}
+                <span className="block truncate text-[10px] text-text-muted">{t("brand_tagline")}</span>
               </span>
-              <span className={`rounded-md border px-1.5 py-0.5 text-[9px] font-black ${theme.badgeClass}`}>
-                {theme.badge[language]}
-              </span>
-            </div>
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = activeHref === item.href;
+            ) : null}
+          </Link>
+          <button
+            type="button"
+            onClick={onToggleCollapsed}
+            className="hidden size-8 shrink-0 place-items-center rounded-lg text-text-muted hover:bg-surface-3 hover:text-text-primary md:grid"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            <Icon name="chevronDown" size={16} className={collapsed ? "-rotate-90" : "rotate-90"} />
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="grid size-8 place-items-center rounded-lg text-text-muted hover:bg-surface-3 md:hidden"
+            aria-label={language === "es" ? "Cerrar menú" : "Close menu"}
+          >
+            <Icon name="close" size={17} />
+          </button>
+        </div>
+
+        <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto px-3 py-4">
+          <nav className="space-y-1" aria-label={language === "es" ? "Apuestas" : "Betting navigation"}>
+            {!collapsed ? (
+              <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted">
+                {language === "es" ? "Apuestas · paper trading" : "Betting · paper trading"}
+              </p>
+            ) : null}
+            {primaryLinks.map((item) => {
+              const active = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={onClose}
-                  className={`group flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-xs font-semibold transition-all ${
+                  aria-current={active ? "page" : undefined}
+                   title={renderCollapsed ? item.label : undefined}
+                  className={`group flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors duration-150 motion-reduce:transition-none ${
                     active
-                      ? `${theme.linkActive} shadow-2xs`
-                      : "border-transparent text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900"
-                  }`}
+                      ? "border-accent/30 bg-accent/10 font-semibold text-text-primary"
+                      : "border-transparent text-text-secondary hover:border-border-subtle hover:bg-surface-2 hover:text-text-primary"
+                  } ${renderCollapsed ? "justify-center" : ""}`}
                 >
-                  <Icon
-                    className={`h-4 w-4 shrink-0 transition-transform group-hover:scale-110 ${
-                      active ? theme.linkIcon : "text-slate-400 group-hover:text-slate-600"
-                    }`}
-                  />
-                  <span className="truncate">{item.label[language]}</span>
+                  <Icon name={item.icon} size={18} className={active ? "text-accent" : "text-text-muted group-hover:text-text-primary"} />
+                  {!renderCollapsed ? <span className="truncate">{item.label}</span> : null}
                 </Link>
               );
             })}
           </nav>
 
-          {mode === "analysis" ? (
-            <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 space-y-1.5">
-              <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wide text-slate-500">
-                <Layers className="h-3.5 w-3.5 text-orange-600" />
-                <span>{language === "es" ? "Motor Táctico 7D" : "7D Tactical Engine"}</span>
-              </div>
-              <p className="text-[11px] text-slate-600 leading-tight">
-                {language === "es"
-                  ? "Clustering K-Means Per-36 + Soft GMM y Reducción 2D UMAP."
-                  : "Per-36 K-Means Clustering + Soft GMM & 2D UMAP Projections."}
+          <div className="my-5 border-t border-border-subtle" />
+          {!renderCollapsed ? (
+            <>
+              <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted">
+                {language === "es" ? "NBA analytics" : "NBA analytics"}
               </p>
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 space-y-1.5">
-              <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wide text-emerald-800">
-                <ShieldAlert className="h-3.5 w-3.5 text-emerald-600" />
-                <span>{language === "es" ? "Solo paper trading" : "Paper trading only"}</span>
-              </div>
-              <p className="text-[11px] text-emerald-900/80 leading-tight">
-                {language === "es"
-                  ? "Dinero ficticio. Sin apuestas reales. El modelo aún no supera al mercado."
-                  : "Virtual funds. No real bets. The model does not beat the market yet."}
-              </p>
-            </div>
-          )}
-
+              <BranchedMenu
+                items={analyticsItems}
+                defaultOpen={[0, 1, 2, 3]}
+                activeValue={pathname === "/" ? "/analytics" : activeAnalyticsPath ?? pathname}
+                color="var(--text-secondary)"
+                accentColor="var(--accent)"
+                lineColor="var(--border-strong)"
+                width={255}
+                rowHeight={34}
+                indent={28}
+                fontSize={12}
+                className="w-full pl-3 text-xs"
+                onSelect={(value) => {
+                  router.push(value);
+                  onClose();
+                }}
+              />
+            </>
+          ) : null}
         </div>
 
-        {/* Sidebar Footer: System Status & Shutdown Action */}
-        <div className="border-t border-slate-100 p-4 space-y-3 bg-slate-50/40">
-          <div className="flex items-center justify-between text-[11px] text-slate-500 font-medium">
-            <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-semibold text-slate-700">PostgreSQL 18</span>
-            </div>
-            <span className="font-mono font-bold text-slate-600">23 SEASONS</span>
-          </div>
-          <p className="text-[10px] text-slate-400 leading-none">
-            {language === "es" ? "2003-04 a 2025-26 • 11.7k Registros" : "2003-04 to 2025-26 • 11.7k Records"}
-          </p>
-
-          {/* Stop Platform Services Trigger */}
-          {onOpenShutdown && (
+        <div className={`border-t border-border-subtle p-3 ${renderCollapsed ? "flex flex-col items-center" : "space-y-3"}`}>
+          <ModeToggle fullWidth />
+          <div className={`flex items-center ${renderCollapsed ? "flex-col gap-2 pt-2" : "justify-between"}`}>
+            {!renderCollapsed ? <span className="text-xs text-text-muted">{theme === "dark" ? "Dark theme" : "Light theme"}</span> : null}
             <button
               type="button"
-              onClick={() => {
-                if (onClose) onClose();
-                onOpenShutdown();
-              }}
-              className="w-full flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 hover:border-rose-300 transition-all cursor-pointer shadow-2xs group"
+              onClick={onToggleTheme}
+              className="grid size-9 place-items-center rounded-xl border border-border-subtle bg-surface-2 text-text-secondary hover:border-border-strong hover:text-accent"
+              aria-label={language === "es" ? "Cambiar tema" : "Toggle theme"}
+              title={language === "es" ? "Cambiar tema" : "Toggle theme"}
             >
-              <Power className="h-3.5 w-3.5 text-rose-600 transition-transform group-hover:scale-110" />
-              <span>{language === "es" ? "Detener Servicios" : "Stop Services"}</span>
+              <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
             </button>
-          )}
+            {onOpenShutdown ? (
+              <button
+                type="button"
+                onClick={onOpenShutdown}
+                className="grid size-9 place-items-center rounded-xl border border-border-subtle text-text-muted hover:border-danger/40 hover:text-danger"
+                aria-label={language === "es" ? "Detener servicios" : "Stop services"}
+                title={language === "es" ? "Detener servicios" : "Stop services"}
+              >
+                <Icon name="power" size={17} />
+              </button>
+            ) : null}
+          </div>
         </div>
-
       </aside>
     </>
   );

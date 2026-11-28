@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { TrendingUp, Send, Zap, RefreshCw, AlertCircle } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { usePreferences } from "@/context/PreferencesContext";
+import { PageHeader } from "@/components/PageHeader";
 import { DataFreshnessChip } from "./DataFreshnessChip";
 
 interface PropsHeaderProps {
@@ -32,13 +33,13 @@ export function PropsHeader({
   onToggleSendTelegram,
   className = "",
 }: PropsHeaderProps) {
-  const { language } = usePreferences();
+  const { language, t } = usePreferences();
   const isEs = language === "es";
 
   return (
     <section
-      aria-labelledby="props-page-title"
-      className={`relative border-b border-slate-200 bg-gradient-to-b from-orange-50/40 via-white to-white py-10 lg:py-14 shadow-2xs ${className}`}
+      aria-label={t("page_props_title")}
+      className={`relative border-b border-border-subtle bg-gradient-to-b from-accent/10 via-surface-2 to-surface-1 py-10 lg:py-14 shadow-soft ${className}`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -46,8 +47,8 @@ export function PropsHeader({
           <div className="space-y-3 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2">
               {/* Quant Pill Badge */}
-              <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3.5 py-1 text-xs font-black text-orange-800 shadow-2xs">
-                <TrendingUp className="h-3.5 w-3.5 text-orange-600" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3.5 py-1 text-caption font-black text-accent shadow-soft">
+                <Icon name="props" className="h-3.5 w-3.5 text-accent" />
                 <span>
                   {isEs
                     ? "MODELO EXPERIMENTAL • MONTE CARLO (SIN VALIDAR)"
@@ -66,24 +67,11 @@ export function PropsHeader({
               />
             </div>
 
-            {/* Headline */}
-            <h1
-              id="props-page-title"
-              className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight"
-            >
-              NBA Player Props Projections
-            </h1>
-
-            {/* Subtitle */}
-            <p className="text-sm sm:text-base text-slate-600 font-normal leading-relaxed">
-              {isEs
-                ? "Proyecciones por jugador frente a las líneas de las casas de apuestas. Experimental y sin validar: no son recomendaciones. Integramos distribución Binomial Negativa (10,000 simulaciones), análisis cualitativo con Gemini AI y cuotas en vivo."
-                : "Per-player projections against sportsbook lines. Experimental and unvalidated: not recommendations. Uses Negative Binomial distributions (10,000 Monte Carlo runs), Gemini AI qualitative injury adjustments, and live odds."}
-            </p>
+            <PageHeader icon="props" title={t("page_props_title")} description={t("page_props_subtitle")} />
 
             {/* Visible Paper Analysis Disclaimer */}
-            <div className="inline-flex items-center gap-2 rounded-xl bg-slate-100/80 px-3 py-1.5 text-[11px] font-semibold text-slate-600 border border-slate-200">
-              <AlertCircle className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+            <div className="inline-flex items-center gap-2 rounded-[var(--radius-lg)] bg-surface-2 px-3 py-1.5 text-[11px] font-semibold text-text-secondary border border-border-subtle">
+              <Icon name="info" className="h-3.5 w-3.5 text-text-muted shrink-0" />
               <span>
                 {isEs
                   ? "Análisis para simulación (paper trading) únicamente — no constituye asesoramiento financiero ni de apuestas."
@@ -95,14 +83,14 @@ export function PropsHeader({
           {/* Right: Actions */}
           <div className="flex flex-wrap items-center gap-3 shrink-0 self-start lg:self-center">
             {/* Telegram Dispatch Toggle */}
-            <label className="flex items-center gap-2 cursor-pointer select-none px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 shadow-2xs transition-all focus-within:ring-2 focus-within:ring-sky-500">
+            <label className="flex items-center gap-2 cursor-pointer select-none px-3.5 py-2.5 rounded-[var(--radius-card)] bg-surface-1 border border-border-subtle text-caption font-semibold text-text-primary hover:border-border-subtle hover:bg-surface-2 shadow-soft transition-all focus-within:ring-2 focus-within:ring-info/50">
               <input
                 type="checkbox"
                 checked={sendTelegram}
                 onChange={(e) => onToggleSendTelegram(e.target.checked)}
-                className="rounded border-slate-300 text-sky-600 focus:ring-sky-500 h-4 w-4 cursor-pointer"
+                className="rounded-[var(--radius-xs)] border-border-subtle text-info focus:ring-info/50 h-4 w-4 cursor-pointer"
               />
-              <Send className="h-3.5 w-3.5 text-sky-500" />
+              <Icon name="telegram" className="h-3.5 w-3.5 text-info" />
               <span>{isEs ? "Despachar a Telegram" : "Send to Telegram"}</span>
             </label>
 
@@ -111,12 +99,12 @@ export function PropsHeader({
               type="button"
               onClick={onRunAnalysis}
               disabled={isAnalyzing || isRefreshing}
-              className="rounded-2xl bg-gradient-to-r from-orange-600 via-orange-500 to-amber-600 px-5 py-2.5 text-xs font-black text-white shadow-md hover:from-orange-500 hover:to-amber-500 hover:shadow-orange-500/20 active:scale-[0.98] transition-all inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+              className="rounded-[var(--radius-card)] bg-gradient-to-r from-accent via-accent to-warning px-5 py-2.5 text-caption font-black text-text-inverse shadow-soft hover:from-accent hover:to-warning hover: active:scale-[0.98] transition-all inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
             >
               {isAnalyzing ? (
-                <RefreshCw className="h-4 w-4 animate-spin text-white" />
+                <Icon name="refresh" className="h-4 w-4 animate-spin text-text-inverse" />
               ) : (
-                <Zap className="h-4 w-4 text-amber-200 fill-amber-200" />
+                <Icon name="energy" className="h-4 w-4 text-warning fill-warning/30" />
               )}
               <span>
                 {isAnalyzing

@@ -10,16 +10,11 @@ import { ChallengerCard } from "@/components/league/ChallengerCard";
 import { RoleHistoryTable } from "@/components/league/RoleHistoryTable";
 import { ProposalInfoCard } from "@/components/league/ProposalInfoCard";
 import { HowToReadPanel } from "@/components/league/HowToReadPanel";
-import {
-  Trophy,
-  RefreshCw,
-  Clock,
-  AlertCircle,
-  GitCompare,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 
+import { PageHeader } from "@/components/PageHeader";
 export default function ModelLeaguePage() {
-  const { language } = usePreferences();
+  const { language, t } = usePreferences();
   const isEs = language === "es";
 
   const [data, setData] = useState<LeagueResponse | null>(null);
@@ -92,22 +87,22 @@ export default function ModelLeaguePage() {
   }, [fetchLeagueData]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 selection:bg-orange-100 selection:text-orange-900">
+    <div className="min-h-screen bg-surface-1 text-text-primary selection:bg-accent/10 selection:text-accent">
       <Navbar onOpenSearch={() => setIsCommandOpen(true)} />
       <CommandPalette isOpen={isCommandOpen} onClose={() => setIsCommandOpen(false)} />
 
       {/* Main Container offset for desktop sidebar */}
-      <main className="md:pl-64">
+      <main className="">
         {/* ========================================================================= */}
         {/* HERO SECTION */}
         {/* ========================================================================= */}
-        <section className="relative border-b border-slate-200 bg-gradient-to-b from-orange-50/40 via-white to-white py-10 lg:py-14 shadow-2xs">
+        <section className="relative border-b border-border-subtle bg-gradient-to-b from-accent/10 via-surface-2 to-surface-1 py-10 lg:py-14 shadow-soft">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-3">
                 {/* Pill Badge */}
-                <div className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3.5 py-1 text-xs font-black text-violet-800 shadow-2xs">
-                  <Trophy className="h-3.5 w-3.5 text-violet-600" />
+                <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3.5 py-1 text-caption font-black text-accent shadow-soft">
+                  <Icon name="league" className="h-3.5 w-3.5 text-accent" />
                   <span>
                     {isEs
                       ? "LIGA CUANTITATIVA DE MODELOS • GOBERNANZA ESTADÍSTICA"
@@ -116,26 +111,17 @@ export default function ModelLeaguePage() {
                 </div>
 
                 {/* Headline */}
-                <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900">
-                  {isEs ? "Model League: Campeón vs Retadores" : "Model League: Champion vs Challengers"}
-                </h1>
-
-                {/* Subtitle */}
-                <p className="max-w-3xl text-xs sm:text-sm text-slate-600 font-normal leading-relaxed">
-                  {isEs
-                    ? "Competencia continua en sombra donde modelos retadores predicen partidos en paralelo. Ningún modelo reemplaza al campeón a menos que supere rigurosas compuertas estadísticas (bootstrap log-loss gain > 0 con 95% de confianza sobre al menos 150 partidos)."
-                    : "Continuous shadow competition where candidate models predict upcoming games in parallel. No model replaces the champion unless it clears rigorous statistical gates (bootstrap log-loss gain > 0 at 95% confidence over at least 150 games)."}
-                </p>
-              </div>
+                <PageHeader icon="league" title={t("page_league_title")} description={t("page_league_subtitle")} />
+</div>
 
               {/* Action Controls & Update Status */}
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 shrink-0">
                 {lastUpdated && (
                   <div
-                    className="flex items-center gap-1.5 text-xs text-slate-500 bg-white border border-slate-200 px-3 py-2 rounded-2xl shadow-2xs font-mono"
+                    className="flex items-center gap-1.5 text-caption text-text-secondary bg-surface-1 border border-border-subtle px-3 py-2 rounded-[var(--radius-card)] shadow-soft font-mono"
                     aria-live="polite"
                   >
-                    <Clock className="h-3.5 w-3.5 text-slate-400" />
+                    <Icon name="clock" className="h-3.5 w-3.5 text-text-muted" />
                     <span>
                       {isEs ? "Actualizado:" : "Updated:"} {lastUpdated}
                     </span>
@@ -147,10 +133,10 @@ export default function ModelLeaguePage() {
                   onClick={() => fetchLeagueData(true)}
                   disabled={refreshing || loading}
                   aria-label={isEs ? "Actualizar liga de modelos" : "Refresh model league"}
-                  className="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-2xs hover:border-orange-300 hover:bg-orange-50/40 transition-all inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer focus-visible:ring-2 focus-visible:ring-orange-500 outline-none"
+                  className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 px-4 py-2 text-caption font-bold text-text-primary shadow-soft hover:border-accent/30 hover:bg-accent/10 transition-all inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer focus-visible:ring-2 focus-visible:ring-accent/50 outline-none"
                 >
-                  <RefreshCw
-                    className={`h-3.5 w-3.5 text-slate-600 ${refreshing ? "animate-spin text-orange-600" : ""}`}
+                  <Icon name="refresh"
+                    className={`h-3.5 w-3.5 text-text-secondary ${refreshing ? "animate-spin text-accent" : ""}`}
                   />
                   <span>
                     {refreshing
@@ -170,15 +156,15 @@ export default function ModelLeaguePage() {
         {/* Global Error Banner */}
         {error && (
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6">
-            <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 shadow-sm flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 text-xs sm:text-sm font-bold text-rose-950">
-                <AlertCircle className="h-5 w-5 text-rose-600 shrink-0" />
+            <div className="rounded-[var(--radius-card)] border border-danger/30 bg-danger/10 p-4 shadow-soft flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 text-caption sm:text-body font-bold text-danger">
+                <Icon name="statusError" className="h-5 w-5 text-danger shrink-0" />
                 <span>{error}</span>
               </div>
               <button
                 type="button"
                 onClick={() => fetchLeagueData(true)}
-                className="text-xs font-black text-rose-700 hover:text-rose-900 underline cursor-pointer"
+                className="text-caption font-black text-danger hover:text-danger underline cursor-pointer"
               >
                 {isEs ? "Reintentar" : "Retry"}
               </button>
@@ -208,31 +194,31 @@ export default function ModelLeaguePage() {
           <section aria-labelledby="challengers-heading" className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 id="challengers-heading" className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                <h2 id="challengers-heading" className="text-heading sm:text-title font-black text-text-primary tracking-tight">
                   {isEs ? "Retadores en Sombra (Shadow Challengers)" : "Active Shadow Challengers"}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                <p className="text-caption sm:text-body text-text-secondary mt-0.5">
                   {isEs
                     ? "Modelos evaluados partido a partido en pares idénticos contra el campeón para auditar ventaja predictiva pura."
                     : "Models evaluated game-by-game on paired outcomes against the champion to audit statistical skill."}
                 </p>
               </div>
-              <span className="text-xs font-mono font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-xl border border-slate-200">
+              <span className="text-caption font-mono font-bold bg-surface-2 text-text-secondary px-3 py-1 rounded-[var(--radius-lg)] border border-border-subtle">
                 {data?.challengers?.length || 0} {isEs ? "retadores" : "challengers"}
               </span>
             </div>
 
             {loading ? (
               <div className="space-y-4 animate-pulse">
-                <div className="h-64 bg-slate-100 rounded-3xl" />
+                <div className="h-64 bg-surface-2 rounded-[var(--radius-xl)]" />
               </div>
             ) : !data?.challengers || data.challengers.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center">
-                <GitCompare className="mx-auto h-8 w-8 text-slate-400 mb-2" />
-                <p className="text-sm font-semibold text-slate-700">
+              <div className="rounded-[var(--radius-xl)] border border-dashed border-border-subtle bg-surface-1 p-8 text-center">
+                <Icon name="compare" className="mx-auto h-8 w-8 text-text-muted mb-2" />
+                <p className="text-body font-semibold text-text-primary">
                   {isEs ? "No hay retadores en sombra activos" : "No active shadow challengers"}
                 </p>
-                <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                <p className="text-caption text-text-secondary mt-1 max-w-sm mx-auto">
                   {isEs
                     ? "El laboratorio de candidatos propondrá nuevos modelos automáticamente en la próxima corrida de optimización."
                     : "The candidate lab will automatically propose new models during its weekly search run."}

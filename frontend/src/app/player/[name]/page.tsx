@@ -3,21 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Activity,
-  Zap,
-  Shield,
-  Target,
-  Sparkles,
-  BarChart3,
-  Flame,
-  Layers,
-  Gauge,
-  PieChart,
-  Crosshair,
-  Users,
-} from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { Navbar } from "@/components/Navbar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { RadarChart } from "@/components/RadarChart";
@@ -47,6 +33,7 @@ import {
 } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
 
+import { PageHeader } from "@/components/PageHeader";
 export default function PlayerPage() {
   const params = useParams();
   const router = useRouter();
@@ -128,23 +115,23 @@ export default function PlayerPage() {
   const formatPercentage = (value?: number | null) => value == null ? "—" : `${(value * 100).toFixed(1)}%`;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-20">
+    <div className="min-h-screen bg-surface-2 text-text-primary pb-20">
       <Navbar onOpenSearch={() => setIsCommandOpen(true)} />
       <CommandPalette isOpen={isCommandOpen} onClose={() => setIsCommandOpen(false)} />
 
-      <div className="md:pl-64">
+      <div className="">
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">
           {/* Back Link */}
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-wider"
+            className="inline-flex items-center gap-2 text-caption font-bold text-text-secondary hover:text-text-primary transition-colors uppercase tracking-wider"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <Icon name="arrowLeft" className="h-4 w-4" />
             {t("nav_scouting_hub")}
           </Link>
 
         {/* Player Header Card */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs relative overflow-hidden">
+        <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft relative overflow-hidden">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div className="flex items-center gap-5">
               <div className="relative">
@@ -152,11 +139,11 @@ export default function PlayerPage() {
                   headshotUrl={profile?.headshot_url}
                   playerName={decodedName}
                   size={64}
-                  className="ring-4 ring-slate-100 shadow-md"
+                  className="ring-4 ring-border-subtle shadow-soft"
                 />
 
                 {profile?.team_abbreviation && (
-                  <div className="absolute -bottom-2 -right-2 rounded-full bg-white p-1 shadow-sm ring-1 ring-slate-200">
+                  <div className="absolute -bottom-2 -right-2 rounded-full bg-surface-1 p-1 shadow-soft ring-1 ring-border-subtle">
                     <TeamLogo abbreviation={profile.team_abbreviation} size={28} />
                   </div>
                 )}
@@ -164,19 +151,17 @@ export default function PlayerPage() {
 
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-700">
+                  <span className="rounded-full bg-surface-2 px-2.5 py-0.5 font-mono text-caption font-bold text-text-primary">
                     {profile?.position || "—"}
                   </span>
-                  <span className="text-xs font-medium text-slate-500">
+                  <span className="text-caption font-medium text-text-secondary">
                     {profile?.team_name || "—"}
                   </span>
                 </div>
-                <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 mt-1">
-                  {decodedName}
-                </h1>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-purple-50 border border-purple-200 px-2.5 py-1 text-xs font-bold text-purple-700">
-                    <Sparkles className="h-3.5 w-3.5" />
+                <PageHeader icon="player" title={decodedName} description={t("page_player_subtitle")} />
+<div className="flex items-center gap-2 mt-1">
+                  <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] bg-accent/10 border border-accent/30 px-2.5 py-1 text-caption font-bold text-accent">
+                    <Icon name="sparkle" className="h-3.5 w-3.5" />
                     {analysis?.role_name || "—"}
                   </span>
                 </div>
@@ -184,46 +169,46 @@ export default function PlayerPage() {
             </div>
 
             {/* Quick Bio Info */}
-            <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-100">
-              <div>{t("height_label")}: <strong className="text-slate-900 font-bold">{formatHeight(profile?.height, profile?.height_cm)}</strong></div>
-              <div>{t("weight_label")}: <strong className="text-slate-900 font-bold">{formatWeight(profile?.weight, profile?.weight_kg)}</strong></div>
-              {profile?.age && <div>{t("age_label")}: <strong className="text-slate-900 font-bold">{profile.age} {t("years_old")}</strong></div>}
+            <div className="flex flex-wrap items-center gap-4 text-caption font-medium text-text-secondary bg-surface-2 p-3.5 rounded-[var(--radius-card)] border border-border-subtle">
+              <div>{t("height_label")}: <strong className="text-text-primary font-bold">{formatHeight(profile?.height, profile?.height_cm)}</strong></div>
+              <div>{t("weight_label")}: <strong className="text-text-primary font-bold">{formatWeight(profile?.weight, profile?.weight_kg)}</strong></div>
+              {profile?.age && <div>{t("age_label")}: <strong className="text-text-primary font-bold">{profile.age} {t("years_old")}</strong></div>}
             </div>
           </div>
 
           {/* Quick Metrics Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-6 mt-6 border-t border-slate-100">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 text-center">
-              <div className="text-[10px] uppercase font-bold text-slate-400">{t("pts_label")} ({t("ppg_label")})</div>
-              <div className="font-mono text-2xl font-black text-slate-900">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-6 mt-6 border-t border-border-subtle">
+            <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3 text-center">
+              <div className="text-[10px] uppercase font-bold text-text-muted">{t("pts_label")} ({t("ppg_label")})</div>
+              <div className="font-mono text-title font-black text-text-primary">
                 {formatNumber(pStats.pts)}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 text-center">
-              <div className="text-[10px] uppercase font-bold text-slate-400">{t("reb_label")} ({t("rpg_label")})</div>
-              <div className="font-mono text-2xl font-black text-slate-900">
+            <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3 text-center">
+              <div className="text-[10px] uppercase font-bold text-text-muted">{t("reb_label")} ({t("rpg_label")})</div>
+              <div className="font-mono text-title font-black text-text-primary">
                 {formatNumber(pStats.reb)}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 text-center">
-              <div className="text-[10px] uppercase font-bold text-slate-400">{t("ast_label")} ({t("apg_label")})</div>
-              <div className="font-mono text-2xl font-black text-slate-900">
+            <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3 text-center">
+              <div className="text-[10px] uppercase font-bold text-text-muted">{t("ast_label")} ({t("apg_label")})</div>
+              <div className="font-mono text-title font-black text-text-primary">
                 {formatNumber(pStats.ast)}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 text-center">
-              <div className="text-[10px] uppercase font-bold text-slate-400">{t("fg_label")}</div>
-              <div className="font-mono text-2xl font-black text-orange-600">
+            <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3 text-center">
+              <div className="text-[10px] uppercase font-bold text-text-muted">{t("fg_label")}</div>
+              <div className="font-mono text-title font-black text-accent">
                 {formatPercentage(pStats.fg_pct)}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 text-center col-span-2 sm:col-span-1">
-              <div className="text-[10px] uppercase font-bold text-slate-400">{t("mpg_label")}</div>
-              <div className="font-mono text-2xl font-black text-sky-700">
+            <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3 text-center col-span-2 sm:col-span-1">
+              <div className="text-[10px] uppercase font-bold text-text-muted">{t("mpg_label")}</div>
+              <div className="font-mono text-title font-black text-info">
                 {formatNumber(pStats.min)}
               </div>
             </div>
@@ -231,7 +216,7 @@ export default function PlayerPage() {
         </div>
 
         {!loading && !hasAnalysisStats && (
-          <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-900">
+          <div role="status" className="rounded-[var(--radius-card)] border border-warning/30 bg-warning/10 p-4 text-body font-medium text-warning">
             {language === "es"
               ? "Las estadísticas de este jugador no están disponibles para la temporada seleccionada."
               : "Player statistics are unavailable for the selected season."}
@@ -239,52 +224,52 @@ export default function PlayerPage() {
         )}
 
         {/* Tactical Expansion Tabs Switcher */}
-        <div className="flex items-center gap-2 border-b border-slate-200 pb-3 overflow-x-auto">
+        <div className="flex items-center gap-2 border-b border-border-subtle pb-3 overflow-x-auto">
           <button
             onClick={() => setActiveTab("overview")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-all shrink-0 ${
               activeTab === "overview"
-                ? "bg-purple-600 text-white shadow-sm"
-                : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200"
+                ? "bg-accent text-text-inverse shadow-soft"
+                : "bg-surface-1 text-text-secondary hover:text-text-primary border border-border-subtle"
             }`}
           >
-            <Layers className="h-4 w-4" />
+            <Icon name="layers" className="h-4 w-4" />
             {language === "es" ? "Arquetipo & Radares" : "Archetypes & Radars"}
           </button>
 
           <button
             onClick={() => setActiveTab("pizza")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-all shrink-0 ${
               activeTab === "pizza"
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200"
+                ? "bg-info text-text-inverse shadow-soft"
+                : "bg-surface-1 text-text-secondary hover:text-text-primary border border-border-subtle"
             }`}
           >
-            <PieChart className="h-4 w-4" />
+            <Icon name="pie" className="h-4 w-4" />
             {language === "es" ? "Pizza Percentiles (FBref)" : "FBref Pizza Chart"}
           </button>
 
           <button
             onClick={() => setActiveTab("shotchart")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-all shrink-0 ${
               activeTab === "shotchart"
-                ? "bg-blue-600 text-white shadow-sm"
-                : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200"
+                ? "bg-info text-text-inverse shadow-soft"
+                : "bg-surface-1 text-text-secondary hover:text-text-primary border border-border-subtle"
             }`}
           >
-            <Crosshair className="h-4 w-4" />
+            <Icon name="precision" className="h-4 w-4" />
             {language === "es" ? "Mapa de Tiros Real" : "NBA Shot Chart"}
           </button>
 
           <button
             onClick={() => setActiveTab("doppelgangers")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-all shrink-0 ${
               activeTab === "doppelgangers"
-                ? "bg-emerald-600 text-white shadow-sm"
-                : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200"
+                ? "bg-success text-text-inverse shadow-soft"
+                : "bg-surface-1 text-text-secondary hover:text-text-primary border border-border-subtle"
             }`}
           >
-            <Users className="h-4 w-4" />
+            <Icon name="players" className="h-4 w-4" />
             {language === "es" ? "Clones Históricos" : "Doppelgängers"}
           </button>
         </div>
@@ -294,24 +279,24 @@ export default function PlayerPage() {
           <div className="space-y-6">
             {/* Soft Clustering Role Breakdown Section */}
             {roleBreakdown.length > 0 && (
-              <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+              <section className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-7 shadow-soft space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-subtle pb-3.5">
                   <div>
-                    <h2 className="text-base font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
-                      <Layers className="h-4 w-4 text-purple-600" />
+                    <h2 className="text-body font-extrabold tracking-tight text-text-primary flex items-center gap-2">
+                      <Icon name="layers" className="h-4 w-4 text-accent" />
                       {t("soft_clustering_title")}
                     </h2>
-                    <p className="text-xs font-medium text-slate-500 mt-0.5">
+                    <p className="text-caption font-medium text-text-secondary mt-0.5">
                       {t("soft_clustering_subtitle")}
                     </p>
                   </div>
-                  <span className="self-start sm:self-auto rounded-full border border-purple-200 bg-purple-50 px-3 py-1 font-mono text-xs font-bold text-purple-700">
+                  <span className="self-start sm:self-auto rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-caption font-bold text-accent">
                     {roleBreakdown[0]?.percentage}% {language === "es" ? roleBreakdown[0]?.role_name_es : roleBreakdown[0]?.role_name_en}
                   </span>
                 </div>
 
                 {/* Stacked Multi-Color Progress Bar */}
-                <div className="h-4 w-full overflow-hidden rounded-full bg-slate-100 flex shadow-inner">
+                <div className="h-4 w-full overflow-hidden rounded-full bg-surface-2 flex shadow-inner">
                   {roleBreakdown.map((item, idx) => (
                     <div
                       key={idx}
@@ -332,10 +317,10 @@ export default function PlayerPage() {
                     return (
                       <div
                         key={idx}
-                        className={`rounded-2xl border p-3 flex flex-col justify-between transition ${
+                        className={`rounded-[var(--radius-card)] border p-3 flex flex-col justify-between transition ${
                           isPrimary
-                            ? "border-purple-300 bg-purple-50/40 ring-1 ring-purple-400"
-                            : "border-slate-100 bg-slate-50/50"
+                            ? "border-accent/30 bg-accent/10 ring-1 ring-accent/50"
+                            : "border-border-subtle bg-surface-2"
                         }`}
                       >
                         <div>
@@ -345,17 +330,17 @@ export default function PlayerPage() {
                               style={{ backgroundColor: item.color }}
                             />
                             {isPrimary && (
-                              <span className="rounded bg-purple-100 px-1 py-0.2 text-[9px] font-bold text-purple-800">
+                              <span className="rounded-[var(--radius-xs)] bg-accent/10 px-1 py-0.2 text-[9px] font-bold text-accent">
                                 ★
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] font-bold text-slate-800 mt-2 line-clamp-2 leading-tight">
+                          <div className="text-[11px] font-bold text-text-primary mt-2 line-clamp-2 leading-tight">
                             {language === "es" ? item.role_name_es : item.role_name_en}
                           </div>
                         </div>
 
-                        <div className="mt-3 font-mono text-base font-black text-slate-900">
+                        <div className="mt-3 font-mono text-body font-black text-text-primary">
                           {item.percentage}%
                         </div>
                       </div>
@@ -371,7 +356,7 @@ export default function PlayerPage() {
                 <MoreyballWidget data={moreyball} />
               </section>
             ) : !loading && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center text-sm text-slate-500">
+              <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-5 text-center text-body text-text-secondary">
                 {language === "es" ? "Métricas Moreyball no disponibles." : "Moreyball metrics are unavailable."}
               </div>
             )}
@@ -381,11 +366,11 @@ export default function PlayerPage() {
               {/* Radar Chart (7 cols) */}
               <div className="lg:col-span-7 space-y-5">
                 <div>
-                  <h2 className="text-lg font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
-                    <Target className="h-5 w-5 text-orange-600" />
+                  <h2 className="text-heading font-extrabold tracking-tight text-text-primary flex items-center gap-2">
+                    <Icon name="goal" className="h-5 w-5 text-accent" />
                     {t("radar_title")}
                   </h2>
-                  <p className="text-xs font-medium text-slate-500 mt-0.5">
+                  <p className="text-caption font-medium text-text-secondary mt-0.5">
                     {t("radar_subtitle", {
                       role: analysis?.role_name || "—",
                     })}
@@ -400,17 +385,17 @@ export default function PlayerPage() {
                     clusterName={analysis?.role_name || t("radar_benchmark")}
                   />
                 ) : (
-                  <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+                  <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-8 text-center text-body text-text-secondary">
                     {language === "es" ? "Radar no disponible." : "Radar data is unavailable."}
                   </div>
                 )}
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-600">
-                    <Zap className="h-4 w-4" />
+                <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-5 shadow-soft">
+                  <div className="flex items-center gap-2 text-caption font-bold uppercase tracking-wider text-accent">
+                    <Icon name="energy" className="h-4 w-4" />
                     {t("diagnostic_title")}
                   </div>
-                  <p className="mt-2 text-xs text-slate-700 leading-relaxed font-medium">
+                  <p className="mt-2 text-caption text-text-primary leading-relaxed font-medium">
                     {hasAnalysisStats ? t("diagnostic_text", {
                       name: decodedName,
                       role: analysis?.role_name || "—",
@@ -427,71 +412,71 @@ export default function PlayerPage() {
               {/* Advanced Metrics (5 cols) */}
               <div className="lg:col-span-5 space-y-5">
                 <div>
-                  <h2 className="text-lg font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
-                    <BarChart3 className="h-5 w-5 text-sky-600" />
+                  <h2 className="text-heading font-extrabold tracking-tight text-text-primary flex items-center gap-2">
+                    <Icon name="barChart" className="h-5 w-5 text-info" />
                     {t("advanced_metrics_title")}
                   </h2>
-                  <p className="text-xs font-medium text-slate-500 mt-0.5">
+                  <p className="text-caption font-medium text-text-secondary mt-0.5">
                     {t("advanced_metrics_subtitle")}
                   </p>
                 </div>
 
                 <div className="space-y-3">
-                  <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-700">{t("metric_ts")}</span>
-                      <span className="font-mono font-extrabold text-orange-600">
+                  <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-4 shadow-soft">
+                    <div className="flex items-center justify-between text-caption">
+                      <span className="font-bold text-text-primary">{t("metric_ts")}</span>
+                      <span className="font-mono font-extrabold text-accent">
                         {formatPercentage(advanced?.ts_pct)}
                       </span>
                     </div>
-                    <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-surface-2">
                       <div
-                        className="h-full rounded-full bg-orange-500 transition-all duration-700"
+                        className="h-full rounded-full bg-accent transition-all duration-700"
                         style={{ width: `${advanced?.ts_pct == null ? 0 : Math.min(advanced.ts_pct * 130, 100)}%` }}
                       />
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-700">{t("metric_usg")}</span>
-                      <span className="font-mono font-extrabold text-sky-700">
+                  <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-4 shadow-soft">
+                    <div className="flex items-center justify-between text-caption">
+                      <span className="font-bold text-text-primary">{t("metric_usg")}</span>
+                      <span className="font-mono font-extrabold text-info">
                         {formatPercentage(advanced?.usg_pct)}
                       </span>
                     </div>
-                    <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-surface-2">
                       <div
-                        className="h-full rounded-full bg-sky-500 transition-all duration-700"
+                        className="h-full rounded-full bg-info transition-all duration-700"
                         style={{ width: `${advanced?.usg_pct == null ? 0 : Math.min(advanced.usg_pct * 260, 100)}%` }}
                       />
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-700">{t("metric_per")}</span>
-                      <span className="font-mono font-extrabold text-emerald-700">
+                  <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-4 shadow-soft">
+                    <div className="flex items-center justify-between text-caption">
+                      <span className="font-bold text-text-primary">{t("metric_per")}</span>
+                      <span className="font-mono font-extrabold text-success">
                         {formatNumber(advanced?.per)}
                       </span>
                     </div>
-                    <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-surface-2">
                       <div
-                        className="h-full rounded-full bg-emerald-500 transition-all duration-700"
+                        className="h-full rounded-full bg-success transition-all duration-700"
                         style={{ width: `${advanced?.per == null ? 0 : Math.min((advanced.per / 32) * 100, 100)}%` }}
                       />
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-700">{t("metric_bpm")}</span>
-                      <span className="font-mono font-extrabold text-indigo-700">
+                  <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-4 shadow-soft">
+                    <div className="flex items-center justify-between text-caption">
+                      <span className="font-bold text-text-primary">{t("metric_bpm")}</span>
+                      <span className="font-mono font-extrabold text-info">
                         {advanced?.bpm == null ? "—" : `${advanced.bpm > 0 ? "+" : ""}${advanced.bpm.toFixed(1)}`}
                       </span>
                     </div>
-                    <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-surface-2">
                       <div
-                        className="h-full rounded-full bg-indigo-500 transition-all duration-700"
+                        className="h-full rounded-full bg-info transition-all duration-700"
                         style={{ width: `${advanced?.bpm == null ? 0 : Math.max(Math.min((advanced.bpm + 5) * 10, 100), 10)}%` }}
                       />
                     </div>
@@ -508,7 +493,7 @@ export default function PlayerPage() {
             {pizzaData ? (
               <PercentilePizzaChart data={pizzaData} />
             ) : (
-              <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500">
+              <div className="bg-surface-1 p-8 rounded-[var(--radius-card)] border border-border-subtle text-center text-text-secondary">
                 {loading
                   ? (language === "es" ? "Cargando datos del gráfico de pizza..." : "Loading pizza chart metrics...")
                   : (language === "es" ? "Métricas del gráfico de pizza no disponibles." : "Pizza chart metrics are unavailable.")}
@@ -523,7 +508,7 @@ export default function PlayerPage() {
             {realShotData ? (
               <RealShotChart data={realShotData} />
             ) : (
-              <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500">
+              <div className="bg-surface-1 p-8 rounded-[var(--radius-card)] border border-border-subtle text-center text-text-secondary">
                 {loading
                   ? (language === "es" ? "Cargando mapa de tiros NBA..." : "Loading NBA spatial shot chart...")
                   : (language === "es" ? "Mapa de tiros no disponible." : "Shot chart data is unavailable.")}
@@ -536,12 +521,12 @@ export default function PlayerPage() {
         {activeTab === "doppelgangers" && (
           <div className="space-y-4">
             {doppelData ? (
-              <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-6">
+              <div className="bg-surface-1 rounded-[var(--radius-xl)] border border-border-subtle p-6 shadow-soft space-y-6">
                 <div>
-                  <h3 className="text-xl font-extrabold text-slate-900">
+                  <h3 className="text-heading font-extrabold text-text-primary">
                     {language === "es" ? "Clones Históricos de" : "Historical Clones for"} {doppelData.target_player_name}
                   </h3>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-caption text-text-secondary mt-1">
                     {language === "es"
                       ? "Calculado a través de similitud de coseno multidimensional en 40 años de estadísticas de la NBA."
                       : "Calculated via multi-dimensional cosine similarity across 40 years of NBA statistics."}
@@ -556,12 +541,12 @@ export default function PlayerPage() {
                     return (
                       <div
                         key={idx}
-                        className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 flex flex-col justify-between hover:border-purple-300 transition"
+                        className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-5 flex flex-col justify-between hover:border-accent/30 transition"
                       >
                         <div>
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-slate-400">#{idx + 1} Match</span>
-                            <span className="px-2.5 py-0.5 rounded-full text-xs font-black font-mono bg-purple-100 text-purple-700">
+                            <span className="text-caption font-bold text-text-muted">#{idx + 1} Match</span>
+                            <span className="px-2.5 py-0.5 rounded-full text-caption font-black font-mono bg-accent/10 text-accent">
                               {m.similarity_pct == null ? "—" : `${m.similarity_pct.toFixed(1)}%`} {language === "es" ? "Similitud" : "Similarity"}
                             </span>
                           </div>
@@ -571,18 +556,18 @@ export default function PlayerPage() {
                               headshotUrl={m.headshot_url}
                               playerName={m.player_name}
                               size={40}
-                              className="ring-1 ring-slate-200"
+                              className="ring-1 ring-border-subtle"
                             />
                             <div>
-                              <h4 className="text-base font-bold text-slate-900 leading-tight">{m.player_name}</h4>
-                              <div className="text-xs text-slate-500 font-medium">
+                              <h4 className="text-body font-bold text-text-primary leading-tight">{m.player_name}</h4>
+                              <div className="text-caption text-text-secondary font-medium">
                                 {m.season_label} {m.age_in_season ? `• ${m.age_in_season} ${language === "es" ? "años" : "yrs"}` : ""}
                               </div>
                             </div>
                           </div>
 
                           <div className="mt-3">
-                            <span className="px-2 py-0.5 rounded bg-white text-[11px] font-bold text-purple-700 border border-purple-200">
+                            <span className="px-2 py-0.5 rounded-[var(--radius-xs)] bg-surface-1 text-[11px] font-bold text-accent border border-accent/30">
                               {archetype}
                             </span>
                           </div>
@@ -590,7 +575,7 @@ export default function PlayerPage() {
                           {traits.length > 0 && (
                             <div className="mt-3 flex flex-wrap gap-1">
                               {traits.slice(0, 3).map((t: string, tIdx: number) => (
-                                <span key={tIdx} className="text-[10px] bg-white text-slate-700 px-2 py-0.5 rounded border border-slate-200 font-medium">
+                                <span key={tIdx} className="text-[10px] bg-surface-1 text-text-primary px-2 py-0.5 rounded-[var(--radius-xs)] border border-border-subtle font-medium">
                                   ✓ {t}
                                 </span>
                               ))}
@@ -599,11 +584,11 @@ export default function PlayerPage() {
                         </div>
 
                         {m.key_comparison_stats && (
-                          <div className="mt-4 pt-3 border-t border-slate-200 grid grid-cols-3 gap-1.5 text-center text-[10px] font-mono">
+                          <div className="mt-4 pt-3 border-t border-border-subtle grid grid-cols-3 gap-1.5 text-center text-[10px] font-mono">
                             {Object.entries(m.key_comparison_stats).slice(0, 3).map(([k, vals]: any, sIdx) => (
-                              <div key={sIdx} className="bg-white p-1 rounded border border-slate-100">
-                                <div className="text-slate-400 uppercase font-bold">{k}</div>
-                                <div className="text-slate-800 font-extrabold">{vals.comp} vs {vals.target}</div>
+                              <div key={sIdx} className="bg-surface-1 p-1 rounded-[var(--radius-xs)] border border-border-subtle">
+                                <div className="text-text-muted uppercase font-bold">{k}</div>
+                                <div className="text-text-primary font-extrabold">{vals.comp} vs {vals.target}</div>
                               </div>
                             ))}
                           </div>
@@ -614,7 +599,7 @@ export default function PlayerPage() {
                 </div>
               </div>
             ) : (
-              <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500">
+              <div className="bg-surface-1 p-8 rounded-[var(--radius-card)] border border-border-subtle text-center text-text-secondary">
                 {loading
                   ? (language === "es" ? "Cargando doppelgängers históricos..." : "Loading historical clones...")
                   : (language === "es" ? "Clones históricos no disponibles." : "Historical clones are unavailable.")}

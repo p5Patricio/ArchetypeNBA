@@ -1,5 +1,6 @@
-from typing import Optional, List, Dict, Any
-from pydantic import BaseModel
+from datetime import datetime
+from typing import Optional, List, Dict, Any, Literal
+from pydantic import BaseModel, Field
 
 
 class SeasonResponse(BaseModel):
@@ -845,5 +846,26 @@ class ParallelShotZonesResponse(BaseModel):
     league_averages: LeagueAveragesMap
     players: List[ParallelPlayerItem]
     presets: List[ShotZonePreset]
+
+
+class DashboardSection(BaseModel):
+    """One independently resolved card; errors never prevent sibling sections from loading."""
+
+    status: Literal["ok", "error", "unavailable"] = "ok"
+    reason: Optional[str] = None
+    data: Dict[str, Any] = Field(default_factory=dict)
+
+
+class DashboardSummaryResponse(BaseModel):
+    generated_at: datetime
+    games: DashboardSection
+    betting: DashboardSection
+    predictions: DashboardSection
+    models: DashboardSection
+    injuries: DashboardSection
+    roster_moves: DashboardSection
+    news: DashboardSection
+    telegram: DashboardSection
+    schedules: DashboardSection
 
 

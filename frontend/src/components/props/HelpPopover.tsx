@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { HelpCircle, X } from "lucide-react";
+import { Icon } from "@/components/icons/registry";
 import { usePreferences } from "@/context/PreferencesContext";
 
 export type HelpTopic = "EV" | "EDGE" | "MONTE_CARLO" | "DEVIGGED";
@@ -126,9 +126,9 @@ export function HelpPopover({ topic, title, className = "" }: HelpPopoverProps) 
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         aria-label={`${isEs ? "Explicación de" : "Help for"} ${heading}`}
-        className="rounded-full p-0.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-1 cursor-pointer"
+        className="rounded-full p-0.5 text-text-muted hover:text-text-secondary hover:bg-surface-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-1 cursor-pointer"
       >
-        <HelpCircle className="h-3.5 w-3.5" />
+        <Icon name="help" className="h-3.5 w-3.5" />
       </button>
 
       {isOpen && (
@@ -137,11 +137,11 @@ export function HelpPopover({ topic, title, className = "" }: HelpPopoverProps) 
           role="dialog"
           aria-modal="false"
           aria-label={heading}
-          className="absolute z-50 bottom-full mb-2 left-1/2 -translate-x-1/2 w-72 sm:w-80 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl text-slate-800 text-xs animate-in fade-in zoom-in-95 duration-150"
+          className="absolute z-50 bottom-full mb-2 left-1/2 -translate-x-1/2 w-72 sm:w-80 rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-4 shadow-raised text-text-primary text-caption animate-in fade-in zoom-in-95 duration-150"
         >
           {/* Header */}
-          <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2 mb-2.5">
-            <h4 className="font-bold text-slate-900 text-xs leading-tight">
+          <div className="flex items-start justify-between gap-2 border-b border-border-subtle pb-2 mb-2.5">
+            <h4 className="font-bold text-text-primary text-caption leading-tight">
               {heading}
             </h4>
             <button
@@ -151,22 +151,22 @@ export function HelpPopover({ topic, title, className = "" }: HelpPopoverProps) 
                 buttonRef.current?.focus();
               }}
               aria-label={isEs ? "Cerrar ayuda" : "Close help"}
-              className="rounded-lg p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 cursor-pointer"
+              className="rounded-[var(--radius-md)] p-1 text-text-muted hover:text-text-secondary hover:bg-surface-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 cursor-pointer"
             >
-              <X className="h-3.5 w-3.5" />
+              <Icon name="close" className="h-3.5 w-3.5" />
             </button>
           </div>
 
           {/* Body */}
-          <p className="font-semibold text-slate-700 leading-relaxed mb-2">
+          <p className="font-semibold text-text-primary leading-relaxed mb-2">
             {isEs ? content.short.es : content.short.en}
           </p>
-          <p className="text-[11px] text-slate-500 leading-relaxed">
+          <p className="text-[11px] text-text-secondary leading-relaxed">
             {isEs ? content.detail.es : content.detail.en}
           </p>
 
           {/* Arrow */}
-          <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px w-3 h-3 bg-white border-r border-b border-slate-200 rotate-45" />
+          <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px w-3 h-3 bg-surface-1 border-r border-b border-border-subtle rotate-45" />
         </div>
       )}
     </div>
