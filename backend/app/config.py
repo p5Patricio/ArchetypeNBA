@@ -61,7 +61,14 @@ class Settings(BaseSettings):
     ODDSPAPI_HISTORICAL_BILLABLE: bool = False  # set true if the vendor starts billing /v4/historical-odds
 
     # Low-frequency headline cache. API keys are read from env and are never written to the cache or logs.
-    NEWS_RSS_FEEDS: str = ""  # comma-separated publisher-approved RSS/Atom feed URLs
+    # Comma-separated RSS/Atom feeds whose publishers allow personal, non-commercial
+    # headline readers (terms checked 2026-11-28: theguardian.com/help/feeds,
+    # Yahoo ToS "RSS Feeds" section, rotowire.com/rss). Headline + link + source only.
+    NEWS_RSS_FEEDS: str = (
+        "https://www.theguardian.com/sport/nba/rss,"
+        "https://sports.yahoo.com/nba/rss/,"
+        "https://www.rotowire.com/rss/news.php?sport=NBA"
+    )
     NEWS_CACHE_PATH: str = "~/ArchetypeNBA-data/cache/news.json"
     GNEWS_API_KEY: str = ""
     NEWSAPI_API_KEY: str = ""

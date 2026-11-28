@@ -345,7 +345,7 @@ The betting dashboard is the home page (`/`); the scouting suite that used to be
 | `LEARNING_MAX_AGE_DAYS` | 150 | Age after which a challenger without a pass is retired (needs 300 paired games) |
 | `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | empty, `gemini-3.8-flash`, `gemini-3.6-flash` | The props AI layer |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | empty | Optional props report to Telegram; also drives the dashboard status card (token and chat id are never returned) |
-| `NEWS_RSS_FEEDS` | empty | Comma-separated publisher-approved RSS/Atom feeds for the headline cache (title, link, source, date only) |
+| `NEWS_RSS_FEEDS` | The Guardian NBA, Yahoo Sports NBA, RotoWire NBA (terms checked 2026-11-28) | Comma-separated publisher-approved RSS/Atom feeds for the headline cache (title, link, source, date only) |
 | `NEWS_CACHE_PATH` | `~/ArchetypeNBA-data/cache/news.json` | Where `fetch_news.py` writes and the dashboard reads the headline cache |
 | `GNEWS_API_KEY` | empty | Enables the GNews provider (free plan is non-commercial: 100 requests/day, 12 h delay); empty means `unavailable` |
 | `NEWSAPI_API_KEY`, `NEWSAPI_ENABLED` | empty, `false` | NewsAPI provider. Left disabled because its Developer plan forbids production and internal use; enabling it is a terms decision, not a config tweak |
