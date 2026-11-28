@@ -60,6 +60,18 @@ class Settings(BaseSettings):
     ODDSPAPI_MAX_PATHS_PER_RUN: int = 20  # historical-odds calls per tick run (5 s cooldown each)
     ODDSPAPI_HISTORICAL_BILLABLE: bool = False  # set true if the vendor starts billing /v4/historical-odds
 
+    # Low-frequency headline cache. API keys are read from env and are never written to the cache or logs.
+    NEWS_RSS_FEEDS: str = ""  # comma-separated publisher-approved RSS/Atom feed URLs
+    NEWS_CACHE_PATH: str = "~/ArchetypeNBA-data/cache/news.json"
+    GNEWS_API_KEY: str = ""
+    NEWSAPI_API_KEY: str = ""
+    # NewsAPI Developer terms: "for development and testing in a development environment only" and
+    # "cannot be used in a staging or production environment (including internally)". Keep disabled in production.
+    NEWSAPI_ENABLED: bool = False
+
+    # Daily active-player snapshots are JSON files outside git; no schema migration is needed.
+    ROSTER_CACHE_DIR: str = "~/ArchetypeNBA-data/cache/rosters"
+
     # Official NBA Injury Report PDF automated download (disabled until owner clears NBA terms)
     INJURY_PDF_ENABLED: bool = False
     INJURY_MAX_DOWNLOADS_PER_DAY: int = 3
