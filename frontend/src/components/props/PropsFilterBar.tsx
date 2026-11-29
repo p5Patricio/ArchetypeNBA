@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { usePreferences } from "@/context/PreferencesContext";
 import { Icon } from "@/components/icons/registry";
+import { Switch } from "@/components/ui/Switch";
 
 export type StatCategory = "ALL" | "POINTS" | "REBOUNDS" | "ASSISTS" | "PRA";
 export type SortOption = "EV_DESC" | "EDGE_DESC" | "LINE_DESC";
@@ -121,19 +122,14 @@ export function PropsFilterBar({
 
         {/* Desktop Value Toggle (Visible on md+) */}
         <div className="hidden md:flex items-center gap-3 shrink-0">
-          <label className="relative inline-flex items-center cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={onlyValuePicks}
-              onChange={(e) => onToggleOnlyValue(e.target.checked)}
-              className="sr-only peer"
-            />
-            <div className="w-9 h-5 bg-surface-3 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-1 after:border-border-subtle after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-success focus-visible:ring-2 focus-visible:ring-success/50"></div>
-            <span className="ml-2.5 text-caption font-bold text-text-primary flex items-center gap-1.5">
-              <Icon name="hot" className="h-3.5 w-3.5 text-success" />
-              <span>{isEs ? "Solo EV del modelo > 0" : "Only model EV > 0"}</span>
-            </span>
-          </label>
+          <Switch
+            checked={onlyValuePicks}
+            onCheckedChange={onToggleOnlyValue}
+            aria-label={isEs ? "Solo EV del modelo > 0" : "Only model EV > 0"}
+            labelLeft={<Icon name="hot" className="h-3.5 w-3.5 text-success" />}
+            labelRight={isEs ? "Solo EV del modelo > 0" : "Only model EV > 0"}
+            size="sm"
+          />
         </div>
       </div>
 
@@ -146,19 +142,14 @@ export function PropsFilterBar({
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Mobile Only: Value Toggle when expanded */}
           <div className="md:hidden pb-1 flex items-center justify-between">
-            <label className="relative inline-flex items-center cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={onlyValuePicks}
-                onChange={(e) => onToggleOnlyValue(e.target.checked)}
-                className="sr-only peer"
-              />
-              <div className="w-9 h-5 bg-surface-3 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-1 after:border-border-subtle after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-success"></div>
-              <span className="ml-2 text-caption font-bold text-text-primary flex items-center gap-1">
-                <Icon name="hot" className="h-3.5 w-3.5 text-success" />
-                <span>{isEs ? "Solo EV del modelo > 0" : "Only model EV > 0"}</span>
-              </span>
-            </label>
+            <Switch
+              checked={onlyValuePicks}
+              onCheckedChange={onToggleOnlyValue}
+              aria-label={isEs ? "Solo EV del modelo > 0" : "Only model EV > 0"}
+              labelLeft={<Icon name="hot" className="h-3.5 w-3.5 text-success" />}
+              labelRight={isEs ? "Solo EV del modelo > 0" : "Only model EV > 0"}
+              size="sm"
+            />
 
             <span className="text-[11px] font-bold text-text-muted tabular-nums">
               {totalFilteredCount} {isEs ? "props" : "props"}
@@ -219,38 +210,14 @@ export function PropsFilterBar({
             </div>
 
             {/* Grid / Table Toggle */}
-            <div
-              role="group"
+            <Switch
+              checked={viewMode === "table"}
+              onCheckedChange={(checked) => onViewModeChange(checked ? "table" : "cards")}
               aria-label={isEs ? "Modo de visualización" : "View mode"}
-              className="inline-flex items-center rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 p-0.5"
-            >
-              <button
-                type="button"
-                onClick={() => onViewModeChange("cards")}
-                aria-label={isEs ? "Vista de tarjetas" : "Cards view"}
-                aria-pressed={viewMode === "cards"}
-                className={`rounded-[var(--radius-md)] p-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 cursor-pointer ${
-                  viewMode === "cards"
-                    ? "bg-surface-1 text-text-primary shadow-soft font-bold"
-                    : "text-text-muted hover:text-text-primary"
-                }`}
-              >
-                <Icon name="viewGrid" className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onViewModeChange("table")}
-                aria-label={isEs ? "Vista de tabla" : "Table view"}
-                aria-pressed={viewMode === "table"}
-                className={`rounded-[var(--radius-md)] p-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 cursor-pointer ${
-                  viewMode === "table"
-                    ? "bg-surface-1 text-text-primary shadow-soft font-bold"
-                    : "text-text-muted hover:text-text-primary"
-                }`}
-              >
-                <Icon name="viewList" className="h-4 w-4" />
-              </button>
-            </div>
+              labelLeft={<Icon name="viewGrid" className="h-4 w-4" />}
+              labelRight={<Icon name="viewList" className="h-4 w-4" />}
+              size="sm"
+            />
           </div>
         </div>
       </div>

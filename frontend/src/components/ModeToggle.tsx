@@ -1,60 +1,47 @@
 "use client";
 
-import React from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { usePreferences } from "@/context/PreferencesContext";
-import { APP_MODES, MODE_THEME, homeForMode, type AppMode } from "@/lib/modes";
-import { Icon } from "@/components/icons/registry";
+import { MODE_THEME, homeForMode, isBettingRoute, type AppMode } from "@/lib/modes";
+import { Switch, type SwitchSize } from "@/components/ui/Switch";
 
 interface ModeToggleProps {
   className?: string;
-  /** Fill the available width (mobile drawer). */
+  /** Fill the available width when embedded in a narrow container. */
   fullWidth?: boolean;
   /** Called after a switch, e.g. to close the mobile drawer. */
   onSwitched?: () => void;
+  size?: SwitchSize;
 }
 
 /**
- * Segmented control that switches between NBA Analytics and Betting (paper trading).
- * Switching always navigates to the home of the chosen mode.
+ * Analysis/Betting switch. Betting is the left label, Analytics the right one;
+ * the checked thumb therefore means "analysis" is active.
  */
-export function ModeToggle({ className = "", fullWidth = false, onSwitched }: ModeToggleProps) {
+export function ModeToggle({ className = "", fullWidth = false, onSwitched, size = "sm" }: ModeToggleProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const { mode, setMode, language, t } = usePreferences();
 
-  const handleSelect = (next: AppMode) => {
+  const analysisActive = pathname.startsWith("/analytics")
+    || (!isBettingRoute(pathname) && mode === "analysis");
+
+  const handleCheckedChange = (checked: boolean) => {
+    const next: AppMode = checked ? "analysis" : "betting";
     setMode(next);
     router.push(homeForMode(next));
-    if (onSwitched) onSwitched();
+    onSwitched?.();
   };
 
   return (
-    <div
-      role="group"
+    <Switch
+      checked={analysisActive}
+      onCheckedChange={handleCheckedChange}
       aria-label={t("mode_switch_label")}
-      className={`inline-flex items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5 shadow-2xs ${
-        fullWidth ? "flex w-full" : ""
-      } ${className}`}
-    >
-      {APP_MODES.map((m) => {
-        const theme = MODE_THEME[m];
-            const active = mode === m;
-        return (
-          <button
-            key={m}
-            type="button"
-            onClick={() => handleSelect(m)}
-            aria-pressed={active}
-            title={theme.label[language]}
-            className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition cursor-pointer outline-none focus-visible:ring-2 ${theme.focusRing} ${
-              fullWidth ? "flex-1" : ""
-            } ${active ? theme.activeSegment : "text-slate-500 hover:text-slate-900"}`}
-          >
-            <Icon name={theme.icon} className="h-3.5 w-3.5 shrink-0" />
-            <span className="whitespace-nowrap">{theme.shortLabel[language]}</span>
-          </button>
-        );
-      })}
-    </div>
+      labelLeft={MODE_THEME.betting.shortLabel[language]}
+      labelRight={MODE_THEME.analysis.shortLabel[language]}
+      size={size}
+      className={`${fullWidth ? "w-full justify-between" : ""} ${className}`}
+    />
   );
 }

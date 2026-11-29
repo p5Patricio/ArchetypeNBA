@@ -4,6 +4,7 @@ import React from "react";
 import { Icon } from "@/components/icons/registry";
 import { usePreferences } from "@/context/PreferencesContext";
 import { PageHeader } from "@/components/PageHeader";
+import { Switch } from "@/components/ui/Switch";
 import { DataFreshnessChip } from "./DataFreshnessChip";
 
 interface PropsHeaderProps {
@@ -83,16 +84,16 @@ export function PropsHeader({
           {/* Right: Actions */}
           <div className="flex flex-wrap items-center gap-3 shrink-0 self-start lg:self-center">
             {/* Telegram Dispatch Toggle */}
-            <label className="flex items-center gap-2 cursor-pointer select-none px-3.5 py-2.5 rounded-[var(--radius-card)] bg-surface-1 border border-border-subtle text-caption font-semibold text-text-primary hover:border-border-subtle hover:bg-surface-2 shadow-soft transition-all focus-within:ring-2 focus-within:ring-info/50">
-              <input
-                type="checkbox"
+            <div className="flex items-center rounded-[var(--radius-card)] bg-surface-1 border border-border-subtle px-3.5 py-2 shadow-soft">
+              <Switch
                 checked={sendTelegram}
-                onChange={(e) => onToggleSendTelegram(e.target.checked)}
-                className="rounded-[var(--radius-xs)] border-border-subtle text-info focus:ring-info/50 h-4 w-4 cursor-pointer"
+                onCheckedChange={onToggleSendTelegram}
+                aria-label={isEs ? "Despachar a Telegram" : "Send to Telegram"}
+                labelLeft={<Icon name="telegram" className="h-3.5 w-3.5 text-info" />}
+                labelRight={isEs ? "Despachar a Telegram" : "Send to Telegram"}
+                size="sm"
               />
-              <Icon name="telegram" className="h-3.5 w-3.5 text-info" />
-              <span>{isEs ? "Despachar a Telegram" : "Send to Telegram"}</span>
-            </label>
+            </div>
 
             {/* Primary Action Button: Run AI Analysis */}
             <button

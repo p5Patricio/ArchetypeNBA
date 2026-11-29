@@ -6,6 +6,7 @@ import { type GalaxyPlayerPoint } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
 import { PlayerAvatar } from "./PlayerAvatar";
 import { Icon } from "@/components/icons/registry";
+import { Switch } from "@/components/ui/Switch";
 
 interface GalaxyMapProps {
   players: GalaxyPlayerPoint[];
@@ -101,18 +102,15 @@ export function GalaxyMap({
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Guide Toggle Button */}
-          <button
-            onClick={() => setShowGuide(!showGuide)}
-            className={`flex items-center gap-1.5 rounded-[var(--radius-lg)] border px-3.5 py-1.5 text-caption font-bold transition ${
-              showGuide
-                ? "border-accent/30 bg-accent/10 text-accent"
-                : "border-border-subtle bg-surface-2 text-text-secondary hover:bg-surface-2"
-            }`}
-          >
-            <Icon name="guide" className="h-3.5 w-3.5" />
-            {language === "es" ? "Guía de Ejes" : "Axis Guide"}
-          </button>
+          {/* Guide Toggle */}
+          <Switch
+            checked={showGuide}
+            onCheckedChange={setShowGuide}
+            aria-label={language === "es" ? "Guía de Ejes" : "Axis Guide"}
+            labelLeft={<Icon name="guide" className="h-3.5 w-3.5" />}
+            labelRight={language === "es" ? "Guía de Ejes" : "Axis Guide"}
+            size="sm"
+          />
 
           {/* Live Search Input */}
           <div className="relative flex items-center rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3.5 py-1.5 w-full md:w-72 focus-within:border-accent/30 focus-within:bg-surface-1 transition">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { PreferencesProvider } from "@/context/PreferencesContext";
 import { AppShell } from "@/components/layout/AppShell";
+import { AppBackground } from "@/components/background/AppBackground";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,9 +31,12 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <PreferencesProvider>
-          <AppShell>{children}</AppShell>
-        </PreferencesProvider>
+        <AppBackground />
+        <div className="app-content-layer">
+          <PreferencesProvider>
+            <AppShell>{children}</AppShell>
+          </PreferencesProvider>
+        </div>
       </body>
     </html>
   );
