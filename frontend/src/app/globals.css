@@ -55,7 +55,7 @@
   --surface-inverse: #172235;
   --text-primary: #172235;
   --text-secondary: #34445b;
-  --text-muted: #52647d;
+  --text-muted: #4b5c72;
   --text-inverse: #ffffff;
   --accent: #99500b;
   --accent-strong: #7e3f05;
@@ -184,6 +184,17 @@ body {
 .clean-card:hover {
   border-color: var(--border-strong);
   box-shadow: var(--shadow-raised);
+}
+
+/* Theme switch: avoid washed-out intermediate frames. */
+.transition-colors {
+  transition-property: background-color, border-color, text-decoration-color, fill, stroke !important;
+  transition-duration: 150ms !important;
+}
+
+.transition-all,
+.transition {
+  transition-duration: 150ms !important;
 }
 
 .scrollbar-thin {
