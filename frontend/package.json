@@ -11,8 +11,6 @@
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
-    "@hugeicons/core-free-icons": "^4.4.0",
-    "@hugeicons/react": "^1.1.10",
     "@tabler/icons-react": "^3.53.0",
     "chart.js": "^4.5.1",
     "class-variance-authority": "^0.7.1",
