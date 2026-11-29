@@ -7,7 +7,7 @@ import { usePreferences } from "@/context/PreferencesContext";
 import { MODE_ROUTES } from "@/lib/modes";
 import BranchedMenu, { type BranchedMenuItem } from "@/components/reactbits/BranchedMenu";
 import { Icon, type IconName } from "@/components/icons/registry";
-import { ModeToggle } from "./ModeToggle";
+import { Switch } from "@/components/ui/Switch";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -69,7 +69,7 @@ export function Sidebar({
     {
       label: language === "es" ? "Franquicias y jugadores" : "Teams and players",
       children: [
-        { value: "/analytics", label: labelFor("/", "Scouting Hub"), icon: <Icon name="analytics" size={16} /> },
+        { value: "/analytics", label: labelFor("/analytics", "Scouting Hub"), icon: <Icon name="analytics" size={16} /> },
         { value: "/teams", label: labelFor("/teams", "Teams"), icon: <Icon name="teams" size={16} /> },
         { value: "/player", label: labelFor("/player", "Player scouting"), icon: <Icon name="player" size={16} /> },
         { value: "/contracts", label: labelFor("/contracts", "Contracts"), icon: <Icon name="contracts" size={16} /> },
@@ -213,18 +213,16 @@ export function Sidebar({
         </div>
 
         <div className={`border-t border-border-subtle p-3 ${renderCollapsed ? "flex flex-col items-center" : "space-y-3"}`}>
-          <ModeToggle fullWidth />
           <div className={`flex items-center ${renderCollapsed ? "flex-col gap-2 pt-2" : "justify-between"}`}>
             {!renderCollapsed ? <span className="text-xs text-text-muted">{theme === "dark" ? "Dark theme" : "Light theme"}</span> : null}
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              className="grid size-9 place-items-center rounded-xl border border-border-subtle bg-surface-2 text-text-secondary hover:border-border-strong hover:text-accent"
+            <Switch
+              checked={theme === "dark"}
+              onCheckedChange={onToggleTheme}
               aria-label={language === "es" ? "Cambiar tema" : "Toggle theme"}
-              title={language === "es" ? "Cambiar tema" : "Toggle theme"}
-            >
-              <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
-            </button>
+              labelLeft={renderCollapsed ? undefined : <Icon name="sun" size={13} />}
+              labelRight={renderCollapsed ? undefined : <Icon name="moon" size={13} />}
+              size="sm"
+            />
             {onOpenShutdown ? (
               <button
                 type="button"

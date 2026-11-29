@@ -8,6 +8,7 @@ import {
   type ShotZonePreset,
 } from "@/lib/api";
 import { Icon } from "@/components/icons/registry";
+import { Switch } from "@/components/ui/Switch";
 
 interface ParallelShotZonesChartProps {
   players: ParallelPlayerItem[];
@@ -201,56 +202,34 @@ export function ParallelShotZonesChart({
           )}
 
           {/* Metric Switch */}
-          <div className="flex items-center rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 p-0.5 text-caption font-bold">
-            <button
-              onClick={() => setMetricMode("score")}
-              className={`rounded-[var(--radius-md)] px-3 py-1.5 transition-all ${
-                metricMode === "score"
-                  ? "bg-surface-1 text-accent shadow-soft font-extrabold"
-                  : "text-text-secondary hover:text-text-primary"
-              }`}
-              title="Volumen x Acierto: premia producción real y eficacia (Curry #1 en 3PT, Giannis #1 en Pintura)"
-            >
-              Impacto Anotador
-            </button>
-            <button
-              onClick={() => setMetricMode("pct")}
-              className={`rounded-[var(--radius-md)] px-3 py-1.5 transition-all ${
-                metricMode === "pct"
-                  ? "bg-surface-1 text-accent shadow-soft font-extrabold"
-                  : "text-text-secondary hover:text-text-primary"
-              }`}
-              title="Porcentaje Puro (% de acierto por zona)"
-            >
-              % Acierto Puro
-            </button>
-          </div>
+          <Switch
+            checked={metricMode === "pct"}
+            onCheckedChange={(checked) => setMetricMode(checked ? "pct" : "score")}
+            aria-label="Impacto Anotador / % Acierto Puro"
+            labelLeft="Impacto Anotador"
+            labelRight="% Acierto Puro"
+            size="sm"
+          />
 
           {/* 300 Players Toggle */}
-          <button
-            onClick={() => setShowCohort(!showCohort)}
-            className={`rounded-[var(--radius-lg)] border px-3 py-1.5 text-caption font-bold flex items-center gap-1.5 transition-all ${
-              showCohort
-                ? "border-border-subtle bg-surface-2 text-text-primary shadow-soft"
-                : "border-border-subtle bg-surface-1 text-text-secondary hover:bg-surface-2"
-            }`}
-          >
-            <Icon name="layers" className="h-3.5 w-3.5" />
-            300 Jugadores
-          </button>
+          <Switch
+            checked={showCohort}
+            onCheckedChange={setShowCohort}
+            aria-label="300 Jugadores"
+            labelLeft={<Icon name="layers" className="h-3.5 w-3.5" />}
+            labelRight="300 Jugadores"
+            size="sm"
+          />
 
           {/* League Avg Line Toggle */}
-          <button
-            onClick={() => setShowAverageLine(!showAverageLine)}
-            className={`rounded-[var(--radius-lg)] border px-3 py-1.5 text-caption font-bold flex items-center gap-1.5 transition-all ${
-              showAverageLine
-                ? "border-border-subtle bg-surface-2 text-text-primary shadow-soft"
-                : "border-border-subtle bg-surface-1 text-text-secondary hover:bg-surface-2"
-            }`}
-          >
-            <Icon name="filters" className="h-3.5 w-3.5" />
-            Media de Liga
-          </button>
+          <Switch
+            checked={showAverageLine}
+            onCheckedChange={setShowAverageLine}
+            aria-label="Media de Liga"
+            labelLeft={<Icon name="filters" className="h-3.5 w-3.5" />}
+            labelRight="Media de Liga"
+            size="sm"
+          />
         </div>
       </div>
 

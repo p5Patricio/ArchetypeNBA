@@ -28,7 +28,7 @@ export interface ModeRoute {
 
 export const MODE_ROUTES: ModeRoute[] = [
   // ---- NBA Analytics -------------------------------------------------------
-  { href: "/", mode: "analysis", label: { es: "Scouting Hub", en: "Scouting Hub" }, icon: "dashboard", nav: true, match: "exact" },
+  { href: "/analytics", mode: "analysis", label: { es: "Scouting Hub", en: "Scouting Hub" }, icon: "analytics", nav: true, match: "prefix" },
   { href: "/training", mode: "analysis", label: { es: "Campo de Entrenamiento", en: "Training Camp" }, icon: "training", nav: true, match: "prefix" },
   { href: "/versus", mode: "analysis", label: { es: "Coliseo 1 vs 1", en: "1 vs 1 Colosseum" }, icon: "versus", nav: true, match: "prefix" },
   { href: "/shot-zones", mode: "analysis", label: { es: "Zonas de Tiro (4 Ejes)", en: "Shot Zones (4 Axes)" }, icon: "shotZones", nav: true, match: "prefix" },
@@ -43,6 +43,7 @@ export const MODE_ROUTES: ModeRoute[] = [
   { href: "/player", mode: "analysis", label: { es: "Scouting Lab de Jugador", en: "Player Scouting Lab" }, icon: "player", nav: false, match: "prefix" },
 
   // ---- Betting (paper trading) --------------------------------------------
+  { href: "/", mode: "betting", label: { es: "Panel", en: "Dashboard" }, icon: "dashboard", nav: true, match: "exact" },
   { href: "/betting", mode: "betting", label: { es: "Hub de Apuestas", en: "Betting Hub" }, icon: "betting", nav: true, match: "prefix" },
   { href: "/week", mode: "betting", label: { es: "Semana", en: "Week" }, icon: "schedule", nav: true, match: "prefix" },
   { href: "/paper", mode: "betting", label: { es: "Paper Trading", en: "Paper Trading" }, icon: "paper", nav: true, match: "prefix" },
@@ -51,8 +52,8 @@ export const MODE_ROUTES: ModeRoute[] = [
 ];
 
 export const MODE_HOME: Record<AppMode, string> = {
-  analysis: "/",
-  betting: "/betting",
+  analysis: "/analytics",
+  betting: "/",
 };
 
 export interface ModeTheme {
@@ -123,6 +124,21 @@ export function routeForPathname(pathname: string | null | undefined): ModeRoute
 /** Mode a pathname belongs to, or null when the path is not classified. */
 export function modeForPathname(pathname: string | null | undefined): AppMode | null {
   return routeForPathname(pathname)?.mode ?? null;
+}
+
+/**
+ * Betting surfaces where NBA-only navbar controls (player search, season
+ * select, unit switch) are hidden. Kept as one list so the navbar and any
+ * future consumer do not drift apart.
+ */
+const BETTING_NAVBAR_PREFIXES = ["/", "/paper", "/league", "/props", "/betting"];
+
+export function isBettingRoute(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return BETTING_NAVBAR_PREFIXES.some((prefix) =>
+    prefix === "/" ? clean === "/" : clean === prefix || clean.startsWith(`${prefix}/`),
+  );
 }
 
 export function homeForMode(mode: AppMode): string {

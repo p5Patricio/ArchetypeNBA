@@ -12,6 +12,7 @@ import {
   type TeamInjuryEntry,
 } from "@/lib/api";
 import { Icon } from "@/components/icons/registry";
+import { Switch } from "@/components/ui/Switch";
 
 import { PageHeader } from "@/components/PageHeader";
 export default function WeekViewPage() {
@@ -334,26 +335,15 @@ export default function WeekViewPage() {
                   ))}
                 </div>
 
-                {/* Candidate Only Checkbox Button */}
-                <button
-                  type="button"
-                  onClick={() => setOnlyCandidates(!onlyCandidates)}
-                  aria-pressed={onlyCandidates}
-                  className={`inline-flex items-center gap-2 rounded-[var(--radius-lg)] border px-3 py-1.5 text-caption font-bold transition ${
-                    onlyCandidates
-                      ? "border-success/30 bg-success/10 text-success"
-                      : "border-border-subtle bg-surface-1 text-text-primary hover:bg-surface-2"
-                  }`}
-                >
-                  <Icon name="sparkle"
-                    className={`h-3.5 w-3.5 ${
-                      onlyCandidates ? "text-success" : "text-text-muted"
-                    }`}
-                  />
-                  <span>
-                    {isEs ? "Solo Candidatos Paper Bet" : "Candidate Paper Bets Only"}
-                  </span>
-                </button>
+                {/* Candidate Only Toggle */}
+                <Switch
+                  checked={onlyCandidates}
+                  onCheckedChange={setOnlyCandidates}
+                  aria-label={isEs ? "Solo Candidatos Paper Bet" : "Candidate Paper Bets Only"}
+                  labelLeft={<Icon name="sparkle" className="h-3.5 w-3.5 text-success" />}
+                  labelRight={isEs ? "Solo Candidatos Paper Bet" : "Candidate Paper Bets Only"}
+                  size="sm"
+                />
               </div>
 
               {/* Right: Team search input */}
