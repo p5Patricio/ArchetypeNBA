@@ -359,7 +359,7 @@ export default function DashboardHome() {
     "--mb-glow-alpha": 0.22,
   } as CSSProperties;
 
-  const bentoItems: MagicBentoItem[] = [
+  const kpiItems: MagicBentoItem[] = [
     {
       id: "kpi-bankroll",
       colSpan: 1,
@@ -451,6 +451,9 @@ export default function DashboardHome() {
         </div>
       ),
     },
+  ];
+
+  const cardItems: MagicBentoItem[] = [
     {
       id: "games",
       colSpan: 2,
@@ -495,26 +498,27 @@ export default function DashboardHome() {
       content: (
         <CardFrame title={t("dashboard_section_edges")} icon="marketEdges" href="/betting" label={t("dashboard_view_details")}>
           <SectionBody loading={loading} failed={requestFailed} status={summary?.predictions.status} retry={retry} t={t}>
-            {edges.length ? (
-              <div className="flex min-w-0 flex-col gap-4 lg:flex-row">
-                <div className="flex shrink-0 flex-col items-center gap-2 self-start rounded-xl border border-border-subtle bg-surface-2/60 p-3">
-                  <p className="bento-autohide max-w-32 text-center text-[11px] font-semibold leading-4 text-text-secondary" title={t("dashboard_min_edge_help")}>{t("dashboard_min_edge")}</p>
-                  <CometDial
-                    value={minEdge}
-                    onChange={setMinEdge}
-                    min={0}
-                    max={10}
-                    step={0.5}
-                    unit="pp"
-                    label={t("dashboard_min_edge")}
-                    size={104}
-                    accent="#f97316"
-                    ink="var(--text-primary)"
-                  />
-                  <p className="text-center text-[10px] tabular-nums text-text-muted">{t("dashboard_edges_shown", { count: visibleEdges.length, total: edges.length })}</p>
-                </div>
-                <div className="min-w-0 flex-1 space-y-2">
-                  {visibleEdges.length ? visibleEdges.slice(0, 5).map((edge, index) => (
+            <div className="flex min-w-0 flex-col gap-4 lg:flex-row">
+              <div className="flex shrink-0 flex-col items-center gap-2 self-start rounded-xl border border-border-subtle bg-surface-2/60 p-3">
+                <p className={`bento-autohide max-w-32 text-center text-[11px] font-semibold leading-4 ${edges.length ? "text-text-secondary" : "text-text-muted"}`} title={t("dashboard_min_edge_help")}>{t("dashboard_min_edge")}</p>
+                <CometDial
+                  value={minEdge}
+                  onChange={setMinEdge}
+                  min={0}
+                  max={10}
+                  step={0.5}
+                  unit="pp"
+                  label={t("dashboard_min_edge")}
+                  size={104}
+                  accent="#f97316"
+                  ink="var(--text-primary)"
+                  disabled={edges.length === 0}
+                />
+                <p className="text-center text-[10px] tabular-nums text-text-muted">{t("dashboard_edges_shown", { count: visibleEdges.length, total: edges.length })}</p>
+              </div>
+              <div className="min-w-0 flex-1 space-y-2">
+                {edges.length ? (
+                  visibleEdges.length ? visibleEdges.slice(0, 5).map((edge, index) => (
                     <article key={`${edge.game_id}-${edge.side}-${index}`} className="flex items-start justify-between gap-3 rounded-xl border border-border-subtle bg-surface-2/60 px-3 py-2.5">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-text-primary">{edge.matchup}</p>
@@ -533,10 +537,12 @@ export default function DashboardHome() {
                       description={t("dashboard_edges_none_filtered", { value: formatNumber(minEdge, language, 1) })}
                       icon="marketEdges"
                     />
-                  )}
-                </div>
+                  )
+                ) : (
+                  <p className="max-w-prose text-sm leading-6 text-text-secondary">{t("dashboard_edges_no_market")}</p>
+                )}
               </div>
-            ) : <Empty text="dashboard_empty_edges" t={t} icon="marketEdges" />}
+            </div>
           </SectionBody>
         </CardFrame>
       ),
@@ -721,7 +727,7 @@ export default function DashboardHome() {
     },
     {
       id: "telegram",
-      colSpan: 2,
+      colSpan: 4,
       rowSpan: 1,
       content: (
         <CardFrame title={t("dashboard_section_telegram")} icon="telegram" href="/betting" label={t("dashboard_view_details")}>
@@ -751,7 +757,7 @@ export default function DashboardHome() {
     {
       id: "schedules",
       colSpan: 4,
-      rowSpan: 2,
+      rowSpan: 3,
       content: (
         <CardFrame title={t("dashboard_section_schedules")} icon="schedule" href="/betting" label={t("dashboard_view_details")}>
           <SectionBody loading={loading} failed={requestFailed} status={summary?.schedules.status} retry={retry} t={t}>
@@ -828,6 +834,14 @@ export default function DashboardHome() {
             </div>
           </header>
 
+          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-5">
+            {kpiItems.map((item) => (
+              <div key={String(item.id)} className="min-h-0 min-w-0">
+                {item.content}
+              </div>
+            ))}
+          </div>
+
           <MagicBento
             columns={4}
             rowHeight={200}
@@ -845,7 +859,7 @@ export default function DashboardHome() {
             textAutoHide
             intro
             style={bentoStyle}
-            items={bentoItems}
+            items={cardItems}
           />
         </div>
       </main>
