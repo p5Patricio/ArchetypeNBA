@@ -260,6 +260,9 @@ export const translations = {
 
     // Command Palette
     cmd_placeholder: "Buscar jugador o ir a una página...",
+    cmd_title: "Paleta de comandos",
+    cmd_search_label: "Buscar jugador o página",
+    cmd_clear_search: "Limpiar búsqueda",
     cmd_loading: "Cargando catálogo de jugadores de la base de datos...",
     cmd_no_results: "No se encontraron jugadores para \"{query}\"",
     cmd_hint: "Seleccioná con click para ingresar al Scouting Lab",
@@ -267,6 +270,7 @@ export const translations = {
     cmd_group_pages: "Páginas",
     cmd_group_players: "Jugadores",
     mode_switch_label: "Cambiar de modo",
+    skip_to_content: "Saltar al contenido",
 
     // Training Camp & Positional Analysis
     nav_training_camp: "Campo de Entrenamiento",
@@ -653,6 +657,9 @@ export const translations = {
 
     // Command Palette
     cmd_placeholder: "Search a player or jump to a page...",
+    cmd_title: "Command palette",
+    cmd_search_label: "Search player or page",
+    cmd_clear_search: "Clear search",
     cmd_loading: "Loading player database catalog...",
     cmd_no_results: "No players found for \"{query}\"",
     cmd_hint: "Click or press Enter to open Scouting Lab",
@@ -660,6 +667,7 @@ export const translations = {
     cmd_group_pages: "Pages",
     cmd_group_players: "Players",
     mode_switch_label: "Switch mode",
+    skip_to_content: "Skip to content",
 
     // Training Camp & Positional Analysis
     training_page_title: "Positional Analysis & Training Camp",

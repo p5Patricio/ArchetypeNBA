@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Sidebar } from "@/components/Sidebar";
 import { ShutdownModal } from "@/components/ShutdownModal";
+import { usePreferences } from "@/context/PreferencesContext";
 
 type ThemeMode = "dark" | "light";
 
@@ -22,6 +23,7 @@ export function useAppShell() {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const { t } = usePreferences();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isShutdownOpen, setIsShutdownOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -79,6 +81,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <AppShellContext.Provider value={contextValue}>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[var(--radius-md)] focus:bg-surface-1 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-text-primary focus:shadow-raised"
+      >
+        {t("skip_to_content")}
+      </a>
       <Sidebar
         isOpen={isMobileOpen}
         onClose={() => setIsMobileOpen(false)}
@@ -88,7 +96,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         theme={theme}
         onToggleTheme={() => setTheme((current) => current === "dark" ? "light" : "dark")}
       />
-      <div className={`min-h-screen transition-[padding] duration-300 ease-premium motion-reduce:transition-none ${collapsed ? "md:pl-[5.25rem]" : "md:pl-72"}`}>
+      <div
+        id="main-content"
+        tabIndex={-1}
+        className={`min-h-screen transition-[padding] duration-300 ease-premium motion-reduce:transition-none ${collapsed ? "md:pl-[5.25rem]" : "md:pl-72"}`}
+      >
         {children}
       </div>
       <ShutdownModal isOpen={isShutdownOpen} onClose={() => setIsShutdownOpen(false)} />

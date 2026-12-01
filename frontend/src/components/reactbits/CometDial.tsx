@@ -364,7 +364,6 @@ const CometDial: React.FC<CometDialProps> = ({
     L.text = '';
     L.valueText = '';
     paintRef.current?.(performance.now());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [min, max, step, sweep, thickness, cometReach, cometWidth, unit]);
   useEffect(() => {
     if (value === undefined || grip.current) return;
@@ -399,7 +398,7 @@ const CometDial: React.FC<CometDialProps> = ({
     >
       <svg
         ref={svgRef}
-        className="absolute inset-0 block h-full w-full cursor-grab touch-none rounded-full outline-none group-data-[dragging]:cursor-grabbing group-data-[disabled]:pointer-events-none group-data-[disabled]:cursor-default"
+        className="absolute inset-0 block h-full w-full cursor-grab touch-none rounded-full outline-none focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible:[outline-offset:3px] group-data-[dragging]:cursor-grabbing group-data-[disabled]:pointer-events-none group-data-[disabled]:cursor-default"
         viewBox="0 0 200 200"
         role="slider"
         tabIndex={disabled ? -1 : 0}

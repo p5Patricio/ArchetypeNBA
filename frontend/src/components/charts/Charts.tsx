@@ -15,6 +15,8 @@ import {
   type PieArcDatum,
 } from "d3";
 
+/** Minimum readable size for SVG axis and value labels (WCAG-friendly floor). */
+const AXIS_FONT_SIZE = 12;
 
 export interface ChartDatum {
   label: string;
@@ -133,7 +135,7 @@ export function LineAreaChart({
             {y.ticks(4).map((tick) => (
               <g key={tick} transform={`translate(0,${y(tick)})`}>
                 <line x1={0} x2={innerWidth} stroke="var(--border-subtle)" strokeDasharray="3 5" />
-                <text x={-10} y={4} textAnchor="end" fill="var(--text-muted)" fontSize="11">
+                <text x={-10} y={4} textAnchor="end" fill="var(--text-muted)" fontSize={AXIS_FONT_SIZE}>
                   {formatValue(tick)}
                 </text>
               </g>
@@ -179,7 +181,7 @@ export function LineAreaChart({
                   y={innerHeight + 22}
                   textAnchor={index === 0 ? "start" : index === lastIndex ? "end" : "middle"}
                   fill="var(--text-muted)"
-                  fontSize="11"
+                  fontSize={AXIS_FONT_SIZE}
                 >
                   {point.label}
                 </text>
@@ -227,7 +229,7 @@ export function HorizontalBarChart({
           {x.ticks(4).map((tick) => (
             <g key={tick} transform={`translate(${x(tick)},0)`}>
               <line y1={0} y2={innerHeight} stroke="var(--border-subtle)" strokeDasharray="3 5" />
-              <text y={innerHeight + 16} textAnchor="middle" fill="var(--text-muted)" fontSize="10">
+              <text y={innerHeight + 16} textAnchor="middle" fill="var(--text-muted)" fontSize={AXIS_FONT_SIZE}>
                 {formatValue(tick)}
               </text>
             </g>
@@ -237,7 +239,7 @@ export function HorizontalBarChart({
             const barWidth = Math.max(0, x(datum.value));
             return (
               <g key={`${datum.label}-${index}`}>
-                <text x={-12} y={rowY + y.bandwidth() / 2 + 4} textAnchor="end" fill="var(--text-secondary)" fontSize="11">
+                <text x={-12} y={rowY + y.bandwidth() / 2 + 4} textAnchor="end" fill="var(--text-secondary)" fontSize={AXIS_FONT_SIZE}>
                   {datum.label}
                 </text>
                 <rect
@@ -253,7 +255,7 @@ export function HorizontalBarChart({
                 >
                   <title>{`${datum.label}: ${formatValue(datum.value)}`}</title>
                 </rect>
-                <text x={barWidth + 8} y={rowY + y.bandwidth() / 2 + 4} fill="var(--text-secondary)" fontSize="11">
+                <text x={barWidth + 8} y={rowY + y.bandwidth() / 2 + 4} fill="var(--text-secondary)" fontSize={AXIS_FONT_SIZE}>
                   {formatValue(datum.value)}
                 </text>
               </g>
@@ -292,7 +294,7 @@ export function VerticalBarChart({
           {y.ticks(4).map((tick) => (
             <g key={tick} transform={`translate(0,${y(tick)})`}>
               <line x1={0} x2={innerWidth} stroke="var(--border-subtle)" strokeDasharray="3 5" />
-              <text x={-8} y={4} textAnchor="end" fill="var(--text-muted)" fontSize="10">
+              <text x={-8} y={4} textAnchor="end" fill="var(--text-muted)" fontSize={AXIS_FONT_SIZE}>
                 {formatValue(tick)}
               </text>
             </g>
@@ -320,7 +322,7 @@ export function VerticalBarChart({
                   y={innerHeight + 18}
                   textAnchor="middle"
                   fill="var(--text-muted)"
-                  fontSize="10"
+                  fontSize={AXIS_FONT_SIZE}
                 >
                   {datum.label}
                 </text>
@@ -372,7 +374,7 @@ export function DivergingBarChart({
                 />
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-y-0 rounded-full motion-safe:transition-[width,left] motion-safe:duration-500 ${negative ? "bg-danger" : "bg-success"}`}
+                  className={`absolute inset-y-0 rounded-full ${negative ? "bg-danger" : "bg-success"}`}
                   style={{ left: `${leftPct}%`, width: `${Math.max(widthPct, 0.5)}%` }}
                 />
               </div>
@@ -492,7 +494,7 @@ export function HeatmapChart({
               y={top - 12}
               textAnchor="middle"
               fill="var(--text-muted)"
-              fontSize="10"
+              fontSize={AXIS_FONT_SIZE}
             >
               {column}
             </text>
@@ -504,7 +506,7 @@ export function HeatmapChart({
               y={(y(row) ?? 0) + y.bandwidth() / 2 + 4}
               textAnchor="end"
               fill="var(--text-secondary)"
-              fontSize="11"
+              fontSize={AXIS_FONT_SIZE}
             >
               {row}
             </text>

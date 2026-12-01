@@ -19,7 +19,7 @@ interface SwitchProps {
 }
 
 const SIZES: Record<SwitchSize, { width: number; height: number; radius: number; gap: string; label: string }> = {
-  sm: { width: 46, height: 26, radius: 13, gap: "gap-1.5", label: "text-[10px]" },
+  sm: { width: 46, height: 26, radius: 13, gap: "gap-1.5", label: "text-[11px]" },
   md: { width: 60, height: 32, radius: 16, gap: "gap-2", label: "text-xs" },
 };
 

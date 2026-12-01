@@ -37,7 +37,7 @@ export function Navbar({ currentSeasonId, onSeasonChange, onOpenSearch }: Navbar
         <button
           type="button"
           onClick={openMobileMenu}
-          className="grid size-9 shrink-0 place-items-center rounded-xl border border-border-subtle bg-surface-1 text-text-secondary hover:text-text-primary md:hidden"
+          className="grid size-11 shrink-0 place-items-center rounded-xl border border-border-subtle bg-surface-1 text-text-secondary hover:text-text-primary md:hidden"
           aria-label={language === "es" ? "Abrir menú" : "Open menu"}
         >
           <Icon name="menu" size={18} />
@@ -95,7 +95,7 @@ export function Navbar({ currentSeasonId, onSeasonChange, onOpenSearch }: Navbar
         <button
           type="button"
           onClick={openShutdown}
-          className="hidden size-9 place-items-center rounded-xl border border-border-subtle text-text-muted hover:border-danger/40 hover:text-danger md:grid"
+          className="hidden size-11 place-items-center rounded-xl border border-border-subtle text-text-muted hover:border-danger/40 hover:text-danger md:grid"
           aria-label={language === "es" ? "Detener servicios" : "Stop services"}
           title={language === "es" ? "Detener servicios" : "Stop services"}
         >

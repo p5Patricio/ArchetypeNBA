@@ -155,7 +155,7 @@ export function BetsTable({
                 onStrategyFilterChange(e.target.value);
                 onPageChange(1);
               }}
-              className="bg-transparent font-bold text-text-primary outline-none cursor-pointer pr-1"
+              className="cursor-pointer rounded-[var(--radius-xs)] bg-transparent pr-1 text-base font-bold text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-2)] sm:text-caption"
             >
               <option value="all">{isEs ? "Todas" : "All"}</option>
               <option value="flat">Flat (1 u)</option>
@@ -178,7 +178,7 @@ export function BetsTable({
                 onStatusFilterChange(e.target.value);
                 onPageChange(1);
               }}
-              className="bg-transparent font-bold text-text-primary outline-none cursor-pointer pr-1"
+              className="cursor-pointer rounded-[var(--radius-xs)] bg-transparent pr-1 text-base font-bold text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-2)] sm:text-caption"
             >
               <option value="all">{isEs ? "Todos" : "All"}</option>
               <option value="pending">{isEs ? "Pendientes" : "Pending"}</option>
@@ -252,7 +252,7 @@ export function BetsTable({
                   className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-4 shadow-soft space-y-3"
                 >
                   <div className="flex items-center justify-between text-caption">
-                    <span className="font-mono text-[11px] text-text-secondary flex items-center gap-1">
+                    <span className="font-mono text-xs text-text-secondary flex items-center gap-1">
                       <Icon name="date" className="h-3.5 w-3.5 text-text-muted" />
                       {new Date(bet.game.commence_time).toLocaleDateString(
                         isEs ? "es-MX" : "en-US",
@@ -260,7 +260,7 @@ export function BetsTable({
                       )}
                     </span>
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black border ${statusBadge.styles}`}
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-black border ${statusBadge.styles}`}
                     >
                       {statusBadge.label}
                     </span>
@@ -271,14 +271,14 @@ export function BetsTable({
                     <div className="flex items-center gap-2">
                       <TeamLogo abbreviation={bet.game.away_team} size={28} />
                       <span className="text-caption font-black text-text-primary">{bet.game.away_team}</span>
-                      <span className="text-[10px] text-text-muted font-bold">@</span>
+                      <span className="text-xs text-text-muted font-bold">@</span>
                       <TeamLogo abbreviation={bet.game.home_team} size={28} />
                       <span className="text-caption font-black text-text-primary">{bet.game.home_team}</span>
                     </div>
 
                     <div className="text-right">
                       <div className="text-caption font-black text-text-primary">{formatSelection(bet)}</div>
-                      <div className="text-[10px] font-semibold text-text-secondary">
+                      <div className="text-xs font-semibold text-text-secondary">
                         {formatMarketName(bet.market)}
                       </div>
                     </div>
@@ -287,7 +287,7 @@ export function BetsTable({
                   {/* Details grid */}
                   <div className="grid grid-cols-2 gap-2 text-caption">
                     <div className="p-2 rounded-[var(--radius-lg)] bg-surface-2">
-                      <div className="text-[10px] text-text-muted uppercase font-semibold">
+                      <div className="text-xs text-text-muted uppercase font-semibold">
                         {isEs ? "Casa / Cuota" : "Book / Odds"}
                       </div>
                       <div className="font-bold text-text-primary mt-0.5">
@@ -299,12 +299,12 @@ export function BetsTable({
                     </div>
 
                     <div className="p-2 rounded-[var(--radius-lg)] bg-surface-2">
-                      <div className="text-[10px] text-text-muted uppercase font-semibold">
+                      <div className="text-xs text-text-muted uppercase font-semibold">
                         {isEs ? "Estrategia / Stake" : "Strategy / Stake"}
                       </div>
                       <div className="font-bold text-text-primary mt-0.5 font-mono">
                         {bet.stake_units.toFixed(2)} u{" "}
-                        <span className="text-[10px] text-text-secondary font-sans font-normal">
+                        <span className="text-xs text-text-secondary font-sans font-normal">
                           ({bet.strategy.replace(/_/g, " ")})
                         </span>
                       </div>
@@ -314,7 +314,7 @@ export function BetsTable({
                   {/* P/L & CLV Bottom Row */}
                   <div className="flex items-center justify-between pt-1 text-caption">
                     <div>
-                      <span className="text-text-muted text-[10px] uppercase font-semibold mr-1">
+                      <span className="text-text-muted text-xs uppercase font-semibold mr-1">
                         CLV:
                       </span>
                       <span
@@ -333,7 +333,7 @@ export function BetsTable({
                     </div>
 
                     <div>
-                      <span className="text-text-muted text-[10px] uppercase font-semibold mr-1">
+                      <span className="text-text-muted text-xs uppercase font-semibold mr-1">
                         P/L:
                       </span>
                       <span
@@ -369,7 +369,7 @@ export function BetsTable({
               <caption className="sr-only">
                 {isEs ? "Listado completo de apuestas simuladas" : "Full list of simulated paper bets"}
               </caption>
-              <thead className="border-b border-border-subtle bg-surface-2 text-[11px] font-black uppercase tracking-wider text-text-secondary">
+              <thead className="border-b border-border-subtle bg-surface-2 text-xs font-black uppercase tracking-wider text-text-secondary">
                 <tr>
                   <th scope="col" className="px-3.5 py-3 rounded-l-xl">
                     {isEs ? "Fecha & Hora" : "Date & Time"}
@@ -414,7 +414,7 @@ export function BetsTable({
                       className="hover:bg-surface-2 transition-colors duration-150"
                     >
                       {/* Date */}
-                      <td className="px-3.5 py-3 text-text-secondary font-mono text-[11px] whitespace-nowrap">
+                      <td className="px-3.5 py-3 text-text-secondary font-mono text-xs whitespace-nowrap">
                         {new Date(bet.game.commence_time).toLocaleDateString(
                           isEs ? "es-MX" : "en-US",
                           { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }
@@ -426,7 +426,7 @@ export function BetsTable({
                         <div className="flex items-center gap-1.5 font-bold text-text-primary">
                           <TeamLogo abbreviation={bet.game.away_team} size={20} />
                           <span>{bet.game.away_team}</span>
-                          <span className="text-text-muted font-normal text-[10px]">@</span>
+                          <span className="text-text-muted font-normal text-xs">@</span>
                           <TeamLogo abbreviation={bet.game.home_team} size={20} />
                           <span>{bet.game.home_team}</span>
                         </div>
@@ -435,7 +435,7 @@ export function BetsTable({
                       {/* Market / Selection */}
                       <td className="px-3 py-3">
                         <div className="font-black text-text-primary">{formatSelection(bet)}</div>
-                        <div className="text-[10px] text-text-muted font-medium">
+                        <div className="text-xs text-text-muted font-medium">
                           {formatMarketName(bet.market)} • {bet.strategy.replace(/_/g, " ")}
                         </div>
                       </td>
@@ -458,7 +458,7 @@ export function BetsTable({
                       {/* Status */}
                       <td className="px-3 py-3 text-center whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black border ${statusBadge.styles}`}
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black border ${statusBadge.styles}`}
                         >
                           {statusBadge.label}
                         </span>
@@ -523,7 +523,7 @@ export function BetsTable({
                 onClick={() => onPageChange(page - 1)}
                 disabled={page <= 1}
                 aria-label={isEs ? "Página anterior" : "Previous page"}
-                className="flex items-center gap-1 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 px-3 py-1.5 text-caption font-bold text-text-primary shadow-soft hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition focus-visible:ring-2 focus-visible:ring-accent/50 outline-none"
+                className="flex items-center gap-1 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 px-3 py-1.5 text-caption font-bold text-text-primary shadow-soft hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-1)] outline-none"
               >
                 <Icon name="chevronLeft" className="h-4 w-4" />
                 <span>{isEs ? "Anterior" : "Previous"}</span>
@@ -534,7 +534,7 @@ export function BetsTable({
                 onClick={() => onPageChange(page + 1)}
                 disabled={page >= totalPages}
                 aria-label={isEs ? "Página siguiente" : "Next page"}
-                className="flex items-center gap-1 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 px-3 py-1.5 text-caption font-bold text-text-primary shadow-soft hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition focus-visible:ring-2 focus-visible:ring-accent/50 outline-none"
+                className="flex items-center gap-1 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 px-3 py-1.5 text-caption font-bold text-text-primary shadow-soft hover:bg-surface-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-1)] outline-none"
               >
                 <span>{isEs ? "Siguiente" : "Next"}</span>
                 <Icon name="chevronRight" className="h-4 w-4" />

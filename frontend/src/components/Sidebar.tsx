@@ -140,7 +140,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onToggleCollapsed}
-            className="hidden size-8 shrink-0 place-items-center rounded-lg text-text-muted hover:bg-surface-3 hover:text-text-primary md:grid"
+            className="hidden size-11 shrink-0 place-items-center rounded-lg text-text-muted hover:bg-surface-3 hover:text-text-primary md:grid"
             aria-label={t(collapsed ? "sidebar_expand" : "sidebar_collapse")}
             title={t(collapsed ? "sidebar_expand" : "sidebar_collapse")}
           >
@@ -149,7 +149,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onClose}
-            className="grid size-8 place-items-center rounded-lg text-text-muted hover:bg-surface-3 md:hidden"
+            className="grid size-11 place-items-center rounded-lg text-text-muted hover:bg-surface-3 md:hidden"
             aria-label={language === "es" ? "Cerrar menú" : "Close menu"}
           >
             <Icon name="close" size={17} />
@@ -170,8 +170,9 @@ export function Sidebar({
                   key={item.href}
                   href={item.href}
                   onClick={onClose}
+                  aria-label={item.label}
                   aria-current={active ? "page" : undefined}
-                   title={renderCollapsed ? item.label : undefined}
+                  title={renderCollapsed ? item.label : undefined}
                   className={`group flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors duration-150 motion-reduce:transition-none ${
                     active
                       ? "border-accent/30 bg-accent/10 font-semibold text-text-primary"
@@ -227,7 +228,7 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={onOpenShutdown}
-                className="grid size-9 place-items-center rounded-xl border border-border-subtle text-text-muted hover:border-danger/40 hover:text-danger"
+                className="grid size-11 place-items-center rounded-xl border border-border-subtle text-text-muted hover:border-danger/40 hover:text-danger"
                 aria-label={language === "es" ? "Detener servicios" : "Stop services"}
                 title={language === "es" ? "Detener servicios" : "Stop services"}
               >

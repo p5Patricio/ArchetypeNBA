@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons/registry";
 import { getPlayers, type PlayerListItem } from "@/lib/api";
@@ -19,9 +19,10 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
   const { t, language, mode } = usePreferences();
   const [query, setQuery] = useState("");
   const [players, setPlayers] = useState<PlayerListItem[]>([]);
-  const [filtered, setFiltered] = useState<PlayerListItem[]>([]);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -37,13 +38,54 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
+  // Dialog behaviour: remember the trigger, trap Tab inside the panel and restore
+  // focus to the trigger when the palette closes.
+  useEffect(() => {
+    if (!isOpen) return;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const getFocusable = () =>
+      Array.from(
+        panelRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.offsetParent !== null);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const items = getFocusable();
+      if (items.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (
+        event.shiftKey &&
+        (document.activeElement === first || !panelRef.current?.contains(document.activeElement))
+      ) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      previousFocusRef.current?.focus();
+    };
+  }, [isOpen]);
+
   useEffect(() => {
     if (isOpen) {
+      // Keep the existing loading feedback while the request settles; this state
+      // update is the fetch trigger, matching the project's hooks-lint convention.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(true);
       getPlayers(undefined, seasonId || undefined)
         .then((data) => {
           setPlayers(data);
-          setFiltered(data.slice(0, 10));
         })
         .catch(console.error)
         .finally(() => setLoading(false));
@@ -56,20 +98,19 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
     }
   }, [isOpen, seasonId]);
 
-  useEffect(() => {
-    if (!query.trim()) {
-      setFiltered(players.slice(0, 10));
-    } else {
-      const q = query.toLowerCase();
-      const res = players.filter(
+  // Results are derived from the query and the loaded players, never stored twice.
+  const filtered = useMemo(() => {
+    if (!query.trim()) return players.slice(0, 10);
+    const q = query.toLowerCase();
+    return players
+      .filter(
         (p) =>
           p.player_name.toLowerCase().includes(q) ||
           (p.team_name && p.team_name.toLowerCase().includes(q)) ||
           (p.team_abbreviation && p.team_abbreviation.toLowerCase().includes(q)) ||
           (p.role_name && p.role_name.toLowerCase().includes(q))
-      );
-      setFiltered(res.slice(0, 15));
-    }
+      )
+      .slice(0, 15);
   }, [query, players]);
 
   // Page entries: the two mode homes when idle, every navigable page when searching.
@@ -112,11 +153,18 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
       onClick={onClose}
     >
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="command-palette-title"
         className="w-full max-w-2xl overflow-hidden rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 shadow-raised"
         onClick={(e) => e.stopPropagation()}
       >
+        <h2 id="command-palette-title" className="sr-only">
+          {t("cmd_title")}
+        </h2>
         {/* Search Bar */}
-        <div className="relative flex items-center border-b border-border-subtle px-4 py-3.5 bg-surface-2">
+        <div className="relative flex items-center border-b border-border-subtle px-4 py-3.5 bg-surface-2 focus-within:ring-2 focus-within:ring-inset focus-within:ring-[color:var(--focus-ring)]">
           <Icon name="search" className="h-5 w-5 text-accent mr-3 shrink-0" />
           <input
             ref={inputRef}
@@ -124,12 +172,16 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("cmd_placeholder")}
-            className="w-full bg-transparent text-body font-medium text-text-primary placeholder:text-text-muted outline-none"
+            aria-label={t("cmd_search_label")}
+            autoComplete="off"
+            className="w-full bg-transparent text-base font-medium text-text-primary placeholder:text-text-muted outline-none sm:text-body"
           />
           {query && (
             <button
+              type="button"
               onClick={() => setQuery("")}
-              className="rounded-[var(--radius-md)] p-1 text-text-muted hover:text-text-secondary"
+              aria-label={t("cmd_clear_search")}
+              className="grid size-11 shrink-0 place-items-center rounded-[var(--radius-md)] text-text-muted hover:text-text-secondary focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-2)]"
             >
               <Icon name="close" className="h-4 w-4" />
             </button>
@@ -144,10 +196,10 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
             return (
               <div key={group.mode} role="group" aria-label={theme.label[language]}>
                 <div className="flex items-center gap-2 px-3 pb-1 pt-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
                     {t("cmd_group_pages")}
                   </span>
-                  <span className={`rounded-[var(--radius-sm)] border px-1.5 py-0.5 text-[9px] font-black ${theme.badgeClass}`}>
+                  <span className={`rounded-[var(--radius-sm)] border px-1.5 py-0.5 text-[11px] font-black ${theme.badgeClass}`}>
                     {theme.badge[language]}
                   </span>
                 </div>
@@ -183,10 +235,10 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
             filtered.length > 0 && (
               <div role="group" aria-label={t("cmd_group_players")}>
                 <div className="flex items-center gap-2 px-3 pb-1 pt-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
                     {t("cmd_group_players")}
                   </span>
-                  <span className={`rounded-[var(--radius-sm)] border px-1.5 py-0.5 text-[9px] font-black ${MODE_THEME.analysis.badgeClass}`}>
+                  <span className={`rounded-[var(--radius-sm)] border px-1.5 py-0.5 text-[11px] font-black ${MODE_THEME.analysis.badgeClass}`}>
                     {MODE_THEME.analysis.badge[language]}
                   </span>
                 </div>
@@ -236,7 +288,7 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
         {/* Footer info */}
         <div className="flex items-center justify-between border-t border-border-subtle bg-surface-2 px-4 py-2 text-[11px] text-text-secondary">
           <span>{t("cmd_hint")}</span>
-          <kbd className="rounded-[var(--radius-xs)] border border-border-subtle bg-surface-1 px-1.5 py-0.5 font-mono text-[10px] shadow-soft">
+          <kbd className="rounded-[var(--radius-xs)] border border-border-subtle bg-surface-1 px-1.5 py-0.5 font-mono text-[11px] shadow-soft">
             {t("cmd_close")}
           </kbd>
         </div>
