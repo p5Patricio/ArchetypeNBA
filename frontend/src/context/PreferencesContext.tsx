@@ -53,6 +53,12 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     }
   }, []);
 
+  // Keep the document language in sync with the active UI language so assistive
+  // technology pronounces the content correctly after an EN/ES switch.
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   // A route that belongs to a mode always wins (deep links); remember it as the preference
   // so unclassified routes (e.g. a 404) keep showing the side the user was last on.
   const routeMode = modeForPathname(pathname);

@@ -31,6 +31,13 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        {/* Apply the stored UI language before hydration so `lang` matches the rendered copy. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var l=localStorage.getItem('archetype_nba_lang');if(l==='en'||l==='es'){document.documentElement.lang=l;}}catch(e){}",
+          }}
+        />
         <AppBackground />
         <div className="app-content-layer">
           <PreferencesProvider>
