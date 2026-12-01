@@ -46,7 +46,8 @@ desktop.ini
 # AI Agents & Assistants Workspace caches
 .atl/
 .codegraph/
-.claude/
+.claude/*
+!.claude/skills/
 .gemini/
 .agents/
 skills-lock.json
