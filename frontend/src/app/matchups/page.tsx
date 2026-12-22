@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { MatchupTrackingCard } from "@/components/MatchupTrackingCard";
@@ -11,6 +11,7 @@ import {
 } from "@/lib/api";
 import { Icon } from "@/components/icons/registry";
 import { usePreferences } from "@/context/PreferencesContext";
+import { PageHeader } from "@/components/PageHeader";
 
 const SUGGESTED_PLAYERS = [
   { name: "Luka Dončić", id: 1629029 },
@@ -19,9 +20,14 @@ const SUGGESTED_PLAYERS = [
   { name: "Giannis Antetokounmpo", id: 203507 },
 ];
 
-import { PageHeader } from "@/components/PageHeader";
 export default function MatchupsPage() {
   const { t } = usePreferences();
+  const searchId = useId();
+  const lastRequestRef = useRef<{ target: number | string; minPoss: number }>({
+    target: 1629029,
+    minPoss: 10,
+  });
+
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("Luka Doncic");
   const [selectedPlayerId, setSelectedPlayerId] = useState<number | null>(1629029);
@@ -30,31 +36,33 @@ export default function MatchupsPage() {
   const [error, setError] = useState<string | null>(null);
   const [matchupData, setMatchupData] = useState<PlayerMatchupAnalysisResponse | null>(null);
 
-  const loadData = async (playerIdOrName: number | string, minPoss: number) => {
-    try {
-      setLoading(true);
-      setError(null);
-      let res: PlayerMatchupAnalysisResponse;
-      if (typeof playerIdOrName === "number") {
-        res = await fetchPlayerMatchups(playerIdOrName, undefined, minPoss);
-      } else {
-        res = await searchPlayerMatchups(playerIdOrName, undefined, minPoss);
+  const loadData = useCallback(
+    async (playerIdOrName: number | string, minPoss: number) => {
+      lastRequestRef.current = { target: playerIdOrName, minPoss };
+      try {
+        setLoading(true);
+        setError(null);
+        let res: PlayerMatchupAnalysisResponse;
+        if (typeof playerIdOrName === "number") {
+          res = await fetchPlayerMatchups(playerIdOrName, undefined, minPoss);
+        } else {
+          res = await searchPlayerMatchups(playerIdOrName, undefined, minPoss);
+        }
+        setMatchupData(res);
+        setSelectedPlayerId(res.player_id);
+      } catch (err: unknown) {
+        console.error("Error loading matchups:", err);
+        setError(err instanceof Error && err.message ? err.message : t("matchups_error_fallback"));
+      } finally {
+        setLoading(false);
       }
-      setMatchupData(res);
-      setSelectedPlayerId(res.player_id);
-    } catch (err: any) {
-      console.error("Error loading matchups:", err);
-      setError(
-        err.message ||
-          "No se pudieron cargar los matchups para este jugador. Intenta con otro nombre de la NBA."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+    [t]
+  );
 
   useEffect(() => {
-    loadData(1629029, minPossessions);
+    loadData(1629029, 10);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -78,6 +86,11 @@ export default function MatchupsPage() {
     }
   };
 
+  const handleRetryLast = () => {
+    const { target, minPoss } = lastRequestRef.current;
+    loadData(target, minPoss);
+  };
+
   return (
     <div className="min-h-screen bg-surface-1 text-text-primary selection:bg-accent/10 selection:text-accent">
       <Navbar onOpenSearch={() => setIsCommandOpen(true)} />
@@ -91,47 +104,67 @@ export default function MatchupsPage() {
               {/* Status Pill Badge */}
               <div className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface-2 px-3.5 py-1 text-caption font-semibold text-text-primary shadow-soft">
                 <Icon name="hot" className="w-3.5 h-3.5 text-accent" />
-                <span>Scouting de Defensas Directas • 1 vs 1</span>
+                <span>{t("matchups_badge")}</span>
               </div>
 
               {/* Solid Clean Headline */}
-              <PageHeader icon="matchups" title={t("page_matchups_title")} description={t("page_matchups_subtitle")} />
-{/* Clean Live Search Input (ArchetypeNBA Signature) */}
-              <form onSubmit={handleSearchSubmit} className="w-full max-w-xl pt-2">
-                <div className="relative flex items-center rounded-[var(--radius-card)] border-2 border-border-subtle bg-surface-2 p-1.5 shadow-soft transition focus-within:border-accent/30 focus-within:bg-surface-1 focus-within:ring-4 focus-within:ring-accent/50">
+              <PageHeader
+                icon="matchups"
+                title={t("page_matchups_title")}
+                description={t("page_matchups_subtitle")}
+              />
+
+              {/* Live Search Input */}
+              <form
+                role="search"
+                onSubmit={handleSearchSubmit}
+                className="w-full max-w-xl pt-2"
+              >
+                <label htmlFor={searchId} className="sr-only">
+                  {t("matchups_search_aria")}
+                </label>
+                <div className="relative flex items-center rounded-[var(--radius-card)] border-2 border-border-subtle bg-surface-2 p-1.5 shadow-soft transition focus-within:border-[var(--focus-ring)] focus-within:bg-surface-1 focus-within:ring-2 focus-within:ring-[var(--focus-ring)]">
                   <Icon name="search" className="ml-3 h-5 w-5 text-accent shrink-0" />
                   <input
-                    type="text"
+                    id={searchId}
+                    type="search"
+                    aria-label={t("matchups_search_aria")}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Buscar jugador (ej. Luka Doncic, Stephen Curry, Shai...)"
-                    className="w-full bg-transparent px-3 py-2 text-body font-medium text-text-primary placeholder:text-text-muted outline-none"
+                    placeholder={t("matchups_search_placeholder")}
+                    className="w-full min-h-11 bg-transparent px-3 py-2 text-base sm:text-body font-medium text-text-primary placeholder:text-text-muted rounded-[var(--radius-md)]"
                   />
                   <button
                     type="submit"
-                    className="rounded-[var(--radius-lg)] bg-accent hover:bg-accent text-text-inverse px-5 py-2 text-caption font-bold transition shadow-soft shrink-0"
+                    className="min-h-11 rounded-[var(--radius-lg)] bg-accent hover:bg-accent text-text-inverse px-5 py-2 text-caption font-bold transition shadow-soft shrink-0 cursor-pointer"
                   >
-                    Buscar
+                    {t("common_search")}
                   </button>
                 </div>
               </form>
 
               {/* Quick Player Suggestions */}
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                <span className="text-caption font-medium text-text-muted">Populares:</span>
-                {SUGGESTED_PLAYERS.map((p) => (
-                  <button
-                    key={p.id}
-                    onClick={() => handleSelectSuggested(p)}
-                    className={`px-3 py-1 rounded-[var(--radius-lg)] text-caption font-semibold border transition shadow-soft ${
-                      selectedPlayerId === p.id
-                        ? "bg-surface-3 text-text-primary border-transparent"
-                        : "bg-surface-1 text-text-primary border-border-subtle hover:border-accent/30 hover:text-accent"
-                    }`}
-                  >
-                    {p.name}
-                  </button>
-                ))}
+                <span className="text-caption font-medium text-text-muted">{t("matchups_popular")}</span>
+                {SUGGESTED_PLAYERS.map((p) => {
+                  const isActive = selectedPlayerId === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => handleSelectSuggested(p)}
+                      className={`inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-lg)] text-caption font-semibold border transition shadow-soft cursor-pointer ${
+                        isActive
+                          ? "bg-accent text-text-inverse border-accent"
+                          : "bg-surface-1 text-text-primary border-border-subtle hover:border-accent/30 hover:text-accent"
+                      }`}
+                    >
+                      {isActive && <Icon name="check" className="h-3.5 w-3.5 shrink-0" />}
+                      <span>{p.name}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -143,27 +176,44 @@ export default function MatchupsPage() {
             <div className="p-12 rounded-[var(--radius-xl)] bg-surface-1 border border-border-subtle text-center space-y-4 shadow-soft">
               <div className="w-10 h-10 border-3 border-accent/30 border-t-transparent rounded-full animate-spin mx-auto" />
               <div className="text-body font-bold text-text-primary">
-                Analizando matchups y calculando diferenciales por 75 posesiones...
+                {t("matchups_loading_title")}
               </div>
               <p className="text-caption text-text-muted">
-                Si es la primera consulta para este jugador, estamos extrayendo su tracking oficial de la NBA.
+                {t("matchups_loading_desc")}
               </p>
             </div>
           ) : error ? (
-            <div className="p-8 rounded-[var(--radius-xl)] bg-surface-1 border border-border-subtle text-center space-y-3 shadow-soft">
-              <Icon name="matchups" className="w-10 h-10 text-accent mx-auto" />
-              <h3 className="text-body font-bold text-text-primary">
-                No se pudo obtener el análisis
-              </h3>
+            <div
+              role="alert"
+              className="p-8 rounded-[var(--radius-xl)] bg-surface-1 border border-danger/30 text-center space-y-3 shadow-soft"
+            >
+              <Icon name="statusError" className="w-10 h-10 text-danger mx-auto" />
+              <h2 className="text-body font-bold text-text-primary">
+                {t("matchups_error_title")}
+              </h2>
               <p className="text-caption text-text-secondary max-w-md mx-auto">
                 {error}
               </p>
-              <button
-                onClick={() => loadData(1629029, minPossessions)}
-                className="mt-2 px-4 py-2 bg-accent hover:bg-accent text-text-inverse text-caption font-bold rounded-[var(--radius-lg)] transition shadow-soft"
-              >
-                Volver a Luka Dončić
-              </button>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleRetryLast}
+                  className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 bg-accent text-text-inverse text-caption font-bold rounded-[var(--radius-lg)] transition shadow-soft cursor-pointer"
+                >
+                  <Icon name="refresh" className="h-4 w-4" />
+                  <span>{t("page_retry")}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("Luka Doncic");
+                    loadData(1629029, minPossessions);
+                  }}
+                  className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 border border-border-subtle bg-surface-2 hover:bg-surface-3 text-text-primary text-caption font-bold rounded-[var(--radius-lg)] transition shadow-soft cursor-pointer"
+                >
+                  <span>{t("matchups_back_default")}</span>
+                </button>
+              </div>
             </div>
           ) : matchupData ? (
             <MatchupTrackingCard
@@ -175,37 +225,37 @@ export default function MatchupsPage() {
 
           {/* Clean Methodology Card */}
           <div className="p-6 sm:p-8 rounded-[var(--radius-xl)] bg-surface-1 border border-border-subtle shadow-soft">
-            <h3 className="text-body font-black uppercase tracking-wider text-text-primary mb-4 flex items-center gap-2">
+            <h2 className="text-body font-black uppercase tracking-wider text-text-primary mb-4 flex items-center gap-2">
               <Icon name="info" className="w-4 h-4 text-accent" />
-              Metodología Analítica de Matchups 1v1
-            </h3>
+              {t("matchups_methodology_title")}
+            </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-caption text-text-secondary leading-relaxed">
               <div className="p-4 rounded-[var(--radius-card)] bg-surface-2 border border-border-subtle">
-                <h4 className="font-extrabold text-text-primary text-body mb-1.5 flex items-center gap-1.5">
+                <h3 className="font-extrabold text-text-primary text-body mb-1.5 flex items-center gap-1.5">
                   <Icon name="metric" className="w-4 h-4 text-accent" />
-                  Ritmo: 75 Posesiones
-                </h4>
-                Neutraliza el ritmo de juego por equipo. Permite comparar defensas con volumen parejo, equivalente a la participación en un partido completo regular.
+                  {t("matchups_method_pace_title")}
+                </h3>
+                {t("matchups_method_pace_desc")}
               </div>
 
               <div className="p-4 rounded-[var(--radius-card)] bg-surface-2 border border-border-subtle">
-                <h4 className="font-extrabold text-text-primary text-body mb-1.5 flex items-center gap-1.5">
+                <h3 className="font-extrabold text-text-primary text-body mb-1.5 flex items-center gap-1.5">
                   <Icon name="sparkle" className="w-4 h-4 text-accent" />
-                  True Shooting % (TS%)
-                </h4>
-                Pondera el valor real del triple y de los tiros libres. Evidencia si el defensor realmente fuerza fallos o si simplemente concede pocos tiros.
-                <div className="my-2 p-2 bg-surface-1 rounded-[var(--radius-md)] font-mono text-[11px] text-center border border-border-subtle text-text-primary">
+                  {t("matchups_method_ts_title")}
+                </h3>
+                {t("matchups_method_ts_desc")}
+                <div className="my-2 p-2 bg-surface-1 rounded-[var(--radius-md)] font-mono text-caption text-center border border-border-subtle text-text-primary">
                   PTS / [2 × (FGA + 0.44 × FTA)]
                 </div>
               </div>
 
               <div className="p-4 rounded-[var(--radius-card)] bg-surface-2 border border-border-subtle">
-                <h4 className="font-extrabold text-text-primary text-body mb-1.5 flex items-center gap-1.5">
+                <h3 className="font-extrabold text-text-primary text-body mb-1.5 flex items-center gap-1.5">
                   <Icon name="goal" className="w-4 h-4 text-accent" />
-                  Kryptonita vs. Switch
-                </h4>
-                Los diferenciales (<span className="font-mono font-bold">Δ</span>) contrastan frente al promedio del atacante. El sistema clasifica automáticamente quién lo frena y a quién ataca deliberadamente.
+                  {t("matchups_method_krypt_title")}
+                </h3>
+                {t("matchups_method_krypt_desc")}
               </div>
             </div>
           </div>

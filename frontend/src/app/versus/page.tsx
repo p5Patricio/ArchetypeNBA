@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { Icon } from "@/components/icons/registry";
 import { Navbar } from "@/components/Navbar";
 import { CommandPalette } from "@/components/CommandPalette";
@@ -11,9 +10,10 @@ import {
   getVersusMatchup,
   type VersusPlayerOption,
   type VersusMatchupResponse,
-  type VersusSeasonOption,
 } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
+import { contrastTextClassForBg } from "@/lib/utils";
+import { PageHeader } from "@/components/PageHeader";
 
 function cleanStr(s: string) {
   return (s || "")
@@ -44,13 +44,24 @@ const PRESET_MATCHUPS: PresetMatchup[] = [
   { p1: "Dirk Nowitzki", p2: "Tim Duncan", label: "Dirk '06 vs Duncan '04", s1: "2005-06", s2: "2003-04" },
 ];
 
-import { PageHeader } from "@/components/PageHeader";
 export default function VersusPage() {
   const { language, unitSystem, t } = usePreferences();
   const isEs = language === "es";
 
+  const p1ListboxId = useId();
+  const p2ListboxId = useId();
+  const p1SearchId = useId();
+  const p2SearchId = useId();
+  const season1SelectId = useId();
+  const season2SelectId = useId();
+  const tabsId = useId();
+
+  const p1ContainerRef = useRef<HTMLDivElement>(null);
+  const p2ContainerRef = useRef<HTMLDivElement>(null);
+  const p1TriggerRef = useRef<HTMLButtonElement>(null);
+  const p2TriggerRef = useRef<HTMLButtonElement>(null);
+
   const [allPlayers, setAllPlayers] = useState<VersusPlayerOption[]>([]);
-  const [loadingPlayers, setLoadingPlayers] = useState<boolean>(true);
   const [isCommandOpen, setIsCommandOpen] = useState<boolean>(false);
 
   // Selected player IDs & seasons
@@ -74,6 +85,36 @@ export default function VersusPage() {
   // Active view tab in comparison: "dimensions" | "stats" | "accolades" | "tactics"
   const [activeTab, setActiveTab] = useState<"dimensions" | "stats" | "accolades" | "tactics">("dimensions");
 
+  // Close player dropdowns on outside click or Escape key
+  useEffect(() => {
+    const handlePointerDown = (e: MouseEvent) => {
+      if (p1DropdownOpen && p1ContainerRef.current && !p1ContainerRef.current.contains(e.target as Node)) {
+        setP1DropdownOpen(false);
+      }
+      if (p2DropdownOpen && p2ContainerRef.current && !p2ContainerRef.current.contains(e.target as Node)) {
+        setP2DropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (p1DropdownOpen) {
+          setP1DropdownOpen(false);
+          p1TriggerRef.current?.focus();
+        }
+        if (p2DropdownOpen) {
+          setP2DropdownOpen(false);
+          p2TriggerRef.current?.focus();
+        }
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [p1DropdownOpen, p2DropdownOpen]);
+
   // Robust accent-insensitive search finder
   const findPlayer = (name: string) => {
     const target = cleanStr(name);
@@ -87,7 +128,6 @@ export default function VersusPage() {
   useEffect(() => {
     async function loadCatalog() {
       try {
-        setLoadingPlayers(true);
         const data = await getVersusPlayers();
         setAllPlayers(data);
 
@@ -105,8 +145,6 @@ export default function VersusPage() {
         }
       } catch (err) {
         console.error("Error loading players for versus:", err);
-      } finally {
-        setLoadingPlayers(false);
       }
     }
     loadCatalog();
@@ -129,16 +167,16 @@ export default function VersusPage() {
           season2Id || undefined
         );
         setMatchup(res);
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Error fetching versus matchup:", err);
-        setMatchupError(err?.message || "No se pudo calcular el duelo");
+        setMatchupError(err instanceof Error ? err.message : t("page_error_title"));
       } finally {
         setLoadingMatchup(false);
       }
     }
 
     fetchMatchupData();
-  }, [player1Id, season1Id, player2Id, season2Id]);
+  }, [player1Id, season1Id, player2Id, season2Id, t]);
 
   // Selected player objects from list
   const selectedP1Obj = useMemo(
@@ -233,8 +271,9 @@ export default function VersusPage() {
                   {PRESET_MATCHUPS.map((preset, idx) => (
                     <button
                       key={idx}
+                      type="button"
                       onClick={() => applyPreset(preset)}
-                      className="rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 px-3 py-1.5 text-caption font-bold text-text-primary shadow-soft transition hover:border-accent/30 hover:bg-accent/10 hover:text-accent"
+                      className="min-h-11 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 px-3.5 py-2 text-caption font-bold text-text-primary shadow-soft transition hover:border-accent/30 hover:bg-accent/10 hover:text-accent cursor-pointer"
                     >
                       {preset.label}
                     </button>
@@ -256,11 +295,11 @@ export default function VersusPage() {
             <div className="md:col-span-5 rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-4 sm:p-5 shadow-soft">
               <div className="flex items-center justify-between mb-2.5">
                 <span className="text-caption font-mono font-black uppercase tracking-wider text-accent flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-accent" />
+                  <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
                   {isEs ? "JUGADOR 1 (LADO ROJO)" : "PLAYER 1 (RED CORNER)"}
                 </span>
                 {matchup?.player1.is_best_season && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-[10px] font-black text-warning shadow-soft">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/10 px-2.5 py-0.5 text-caption font-black text-warning shadow-soft">
                     <Icon name="star" className="h-3 w-3 fill-warning text-warning" />
                     {isEs ? "Mejor Temporada" : "Peak Season"}
                   </span>
@@ -268,56 +307,90 @@ export default function VersusPage() {
               </div>
 
               {/* Player Search Trigger */}
-              <div className="relative mb-3">
-                <div
+              <div className="relative mb-3" ref={p1ContainerRef}>
+                <button
+                  ref={p1TriggerRef}
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded={p1DropdownOpen}
+                  aria-controls={p1ListboxId}
                   onClick={() => setP1DropdownOpen(!p1DropdownOpen)}
-                  className="flex items-center justify-between cursor-pointer rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3.5 py-2.5 text-body font-extrabold text-text-primary hover:border-accent/30 hover:bg-surface-1 transition shadow-soft"
+                  className="flex w-full min-h-11 items-center justify-between cursor-pointer rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3.5 py-2.5 text-left text-body font-extrabold text-text-primary hover:border-accent/30 hover:bg-surface-1 transition shadow-soft"
                 >
                   <div className="flex items-center gap-2 truncate">
                     <Icon name="search" className="h-4 w-4 text-text-muted shrink-0" />
                     <span className="truncate">{selectedP1Obj?.player_name || (isEs ? "Seleccionar jugador..." : "Select player...")}</span>
                   </div>
                   <Icon name="chevronDown" className="h-4 w-4 text-text-muted shrink-0" />
-                </div>
+                </button>
 
                 {p1DropdownOpen && (
                   <div className="absolute top-full left-0 z-50 mt-1 w-full rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-2 shadow-raised">
+                    <label htmlFor={p1SearchId} className="sr-only">
+                      {t("versus_search_p1_aria")}
+                    </label>
                     <input
-                      type="text"
+                      id={p1SearchId}
+                      type="search"
+                      aria-label={t("versus_search_p1_aria")}
                       placeholder={isEs ? "Buscar jugador por nombre..." : "Search player by name..."}
                       value={p1Search}
                       onChange={(e) => setP1Search(e.target.value)}
-                      className="w-full rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-2 text-caption font-semibold text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent/30 focus:bg-surface-1 mb-2"
+                      className="w-full min-h-11 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-2 text-base sm:text-caption font-semibold text-text-primary placeholder:text-text-muted focus:border-accent/50 focus:bg-surface-1 mb-2"
                       autoFocus
                     />
-                    <div className="max-h-56 overflow-y-auto space-y-1">
-                      {filteredP1.map((p) => (
-                        <div
-                          key={p.player_id}
-                          onClick={() => {
-                            setPlayer1Id(p.player_id);
-                            setSeason1Id(p.best_season_id);
-                            setP1DropdownOpen(false);
-                            setP1Search("");
-                          }}
-                          className={`flex items-center justify-between px-3 py-2 rounded-[var(--radius-lg)] cursor-pointer text-caption font-bold transition ${
-                            p.player_id === player1Id
-                              ? "bg-accent text-text-inverse"
-                              : "text-text-primary hover:bg-surface-2 hover:text-text-primary"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <span className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded-[var(--radius-xs)] ${p.player_id === player1Id ? "bg-accent text-text-inverse" : "bg-surface-2 text-text-secondary"}`}>
-                              {p.team_abbreviation}
-                            </span>
-                            <span>{p.player_name}</span>
-                          </div>
-                          <span className={`text-[10px] font-mono ${p.player_id === player1Id ? "text-accent" : "text-warning"}`}>
-                            Peak: {p.best_season_label}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
+                    <ul
+                      id={p1ListboxId}
+                      role="listbox"
+                      tabIndex={0}
+                      aria-label={t("versus_list_p1_aria")}
+                      className="max-h-56 overflow-y-auto space-y-1"
+                    >
+                      {filteredP1.map((p) => {
+                        const isSelected = p.player_id === player1Id;
+                        return (
+                          <li key={p.player_id} role="presentation">
+                            <button
+                              type="button"
+                              role="option"
+                              aria-selected={isSelected}
+                              onClick={() => {
+                                setPlayer1Id(p.player_id);
+                                setSeason1Id(p.best_season_id);
+                                setP1DropdownOpen(false);
+                                setP1Search("");
+                                p1TriggerRef.current?.focus();
+                              }}
+                              className={`flex w-full min-h-11 items-center justify-between px-3 py-2 rounded-[var(--radius-lg)] cursor-pointer text-left text-caption font-bold transition ${
+                                isSelected
+                                  ? "bg-accent text-text-inverse"
+                                  : "text-text-primary hover:bg-surface-2 hover:text-text-primary"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={`text-caption font-mono uppercase px-1.5 py-0.5 rounded-[var(--radius-xs)] ${
+                                    isSelected
+                                      ? "bg-text-inverse/15 text-text-inverse"
+                                      : "bg-surface-2 text-text-secondary"
+                                  }`}
+                                >
+                                  {p.team_abbreviation}
+                                </span>
+                                <span>{p.player_name}</span>
+                              </div>
+                              <span
+                                className={`text-caption font-mono ${
+                                  isSelected ? "text-text-inverse" : "text-warning"
+                                }`}
+                              >
+                                {t("common_peak_short")}: {p.best_season_label}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   </div>
                 )}
               </div>
@@ -325,18 +398,22 @@ export default function VersusPage() {
               {/* Season Selector */}
               {selectedP1Obj && (
                 <div>
-                  <label className="block text-[11px] font-mono font-bold uppercase text-text-secondary mb-1">
+                  <label
+                    htmlFor={season1SelectId}
+                    className="block text-caption font-mono font-bold uppercase text-text-secondary mb-1"
+                  >
                     {isEs ? "Temporada a Evaluar:" : "Season to Evaluate:"}
                   </label>
                   <select
+                    id={season1SelectId}
                     value={season1Id || selectedP1Obj.best_season_id}
                     onChange={(e) => setSeason1Id(Number(e.target.value))}
-                    className="w-full rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-2 text-caption font-bold text-text-primary focus:outline-none focus:border-accent/30 focus:bg-surface-1 shadow-soft"
+                    className="w-full min-h-11 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-2 text-base sm:text-caption font-bold text-text-primary focus:border-accent/50 focus:bg-surface-1 shadow-soft"
                   >
                     {selectedP1Obj.seasons.map((s) => (
                       <option key={s.season_id} value={s.season_id}>
-                        {s.season_label} ({s.team_abbreviation}) — {s.pts_pg} PPG, {s.reb_pg} RPG, {s.ast_pg} APG{" "}
-                        {s.is_best_season ? "⭐ [PEAK]" : ""}
+                        {s.season_label} ({s.team_abbreviation}) — {s.pts_pg} PPG, {s.reb_pg} RPG, {s.ast_pg} APG
+                        {s.is_best_season ? ` ${t("versus_peak_tag")}` : ""}
                       </option>
                     ))}
                   </select>
@@ -347,13 +424,15 @@ export default function VersusPage() {
             {/* Center Swap Action Button (2 cols) */}
             <div className="md:col-span-2 flex flex-col items-center justify-center">
               <button
+                type="button"
                 onClick={swapPlayers}
-                className="group flex h-12 w-12 items-center justify-center rounded-full border-2 border-border-subtle bg-surface-1 text-text-secondary shadow-soft transition hover:border-accent/30 hover:bg-accent/10 hover:text-accent hover:scale-105 active:scale-95"
-                title={isEs ? "Invertir posiciones" : "Swap positions"}
+                aria-label={t("versus_swap_aria")}
+                className="group flex h-12 w-12 items-center justify-center rounded-full border-2 border-border-subtle bg-surface-1 text-text-secondary shadow-soft transition hover:border-accent/30 hover:bg-accent/10 hover:text-accent hover:scale-105 active:scale-95 cursor-pointer"
+                title={t("versus_swap_aria")}
               >
                 <Icon name="swap" className="h-5 w-5 transition-transform group-hover:rotate-180 duration-300" />
               </button>
-              <span className="text-[10px] font-mono font-bold text-text-muted uppercase mt-1">
+              <span className="text-caption font-mono font-bold text-text-muted uppercase mt-1">
                 {isEs ? "Invertir" : "Swap"}
               </span>
             </div>
@@ -362,11 +441,11 @@ export default function VersusPage() {
             <div className="md:col-span-5 rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-4 sm:p-5 shadow-soft">
               <div className="flex items-center justify-between mb-2.5">
                 <span className="text-caption font-mono font-black uppercase tracking-wider text-info flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-info" />
+                  <span className="h-2 w-2 rounded-full bg-info" aria-hidden="true" />
                   {isEs ? "JUGADOR 2 (LADO AZUL)" : "PLAYER 2 (BLUE CORNER)"}
                 </span>
                 {matchup?.player2.is_best_season && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-[10px] font-black text-warning shadow-soft">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/10 px-2.5 py-0.5 text-caption font-black text-warning shadow-soft">
                     <Icon name="star" className="h-3 w-3 fill-warning text-warning" />
                     {isEs ? "Mejor Temporada" : "Peak Season"}
                   </span>
@@ -374,56 +453,90 @@ export default function VersusPage() {
               </div>
 
               {/* Player Search Trigger */}
-              <div className="relative mb-3">
-                <div
+              <div className="relative mb-3" ref={p2ContainerRef}>
+                <button
+                  ref={p2TriggerRef}
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded={p2DropdownOpen}
+                  aria-controls={p2ListboxId}
                   onClick={() => setP2DropdownOpen(!p2DropdownOpen)}
-                  className="flex items-center justify-between cursor-pointer rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3.5 py-2.5 text-body font-extrabold text-text-primary hover:border-info/30 hover:bg-surface-1 transition shadow-soft"
+                  className="flex w-full min-h-11 items-center justify-between cursor-pointer rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3.5 py-2.5 text-left text-body font-extrabold text-text-primary hover:border-info/30 hover:bg-surface-1 transition shadow-soft"
                 >
                   <div className="flex items-center gap-2 truncate">
                     <Icon name="search" className="h-4 w-4 text-text-muted shrink-0" />
                     <span className="truncate">{selectedP2Obj?.player_name || (isEs ? "Seleccionar jugador..." : "Select player...")}</span>
                   </div>
                   <Icon name="chevronDown" className="h-4 w-4 text-text-muted shrink-0" />
-                </div>
+                </button>
 
                 {p2DropdownOpen && (
                   <div className="absolute top-full left-0 z-50 mt-1 w-full rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-2 shadow-raised">
+                    <label htmlFor={p2SearchId} className="sr-only">
+                      {t("versus_search_p2_aria")}
+                    </label>
                     <input
-                      type="text"
+                      id={p2SearchId}
+                      type="search"
+                      aria-label={t("versus_search_p2_aria")}
                       placeholder={isEs ? "Buscar jugador por nombre..." : "Search player by name..."}
                       value={p2Search}
                       onChange={(e) => setP2Search(e.target.value)}
-                      className="w-full rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-2 text-caption font-semibold text-text-primary placeholder:text-text-muted focus:outline-none focus:border-info/30 focus:bg-surface-1 mb-2"
+                      className="w-full min-h-11 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-2 text-base sm:text-caption font-semibold text-text-primary placeholder:text-text-muted focus:border-info/50 focus:bg-surface-1 mb-2"
                       autoFocus
                     />
-                    <div className="max-h-56 overflow-y-auto space-y-1">
-                      {filteredP2.map((p) => (
-                        <div
-                          key={p.player_id}
-                          onClick={() => {
-                            setPlayer2Id(p.player_id);
-                            setSeason2Id(p.best_season_id);
-                            setP2DropdownOpen(false);
-                            setP2Search("");
-                          }}
-                          className={`flex items-center justify-between px-3 py-2 rounded-[var(--radius-lg)] cursor-pointer text-caption font-bold transition ${
-                            p.player_id === player2Id
-                              ? "bg-info text-text-inverse"
-                              : "text-text-primary hover:bg-surface-2 hover:text-text-primary"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <span className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded-[var(--radius-xs)] ${p.player_id === player2Id ? "bg-info text-text-inverse" : "bg-surface-2 text-text-secondary"}`}>
-                              {p.team_abbreviation}
-                            </span>
-                            <span>{p.player_name}</span>
-                          </div>
-                          <span className={`text-[10px] font-mono ${p.player_id === player2Id ? "text-info" : "text-warning"}`}>
-                            Peak: {p.best_season_label}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
+                    <ul
+                      id={p2ListboxId}
+                      role="listbox"
+                      tabIndex={0}
+                      aria-label={t("versus_list_p2_aria")}
+                      className="max-h-56 overflow-y-auto space-y-1"
+                    >
+                      {filteredP2.map((p) => {
+                        const isSelected = p.player_id === player2Id;
+                        return (
+                          <li key={p.player_id} role="presentation">
+                            <button
+                              type="button"
+                              role="option"
+                              aria-selected={isSelected}
+                              onClick={() => {
+                                setPlayer2Id(p.player_id);
+                                setSeason2Id(p.best_season_id);
+                                setP2DropdownOpen(false);
+                                setP2Search("");
+                                p2TriggerRef.current?.focus();
+                              }}
+                              className={`flex w-full min-h-11 items-center justify-between px-3 py-2 rounded-[var(--radius-lg)] cursor-pointer text-left text-caption font-bold transition ${
+                                isSelected
+                                  ? "bg-info text-text-inverse"
+                                  : "text-text-primary hover:bg-surface-2 hover:text-text-primary"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={`text-caption font-mono uppercase px-1.5 py-0.5 rounded-[var(--radius-xs)] ${
+                                    isSelected
+                                      ? "bg-text-inverse/15 text-text-inverse"
+                                      : "bg-surface-2 text-text-secondary"
+                                  }`}
+                                >
+                                  {p.team_abbreviation}
+                                </span>
+                                <span>{p.player_name}</span>
+                              </div>
+                              <span
+                                className={`text-caption font-mono ${
+                                  isSelected ? "text-text-inverse" : "text-warning"
+                                }`}
+                              >
+                                {t("common_peak_short")}: {p.best_season_label}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   </div>
                 )}
               </div>
@@ -431,18 +544,22 @@ export default function VersusPage() {
               {/* Season Selector */}
               {selectedP2Obj && (
                 <div>
-                  <label className="block text-[11px] font-mono font-bold uppercase text-text-secondary mb-1">
+                  <label
+                    htmlFor={season2SelectId}
+                    className="block text-caption font-mono font-bold uppercase text-text-secondary mb-1"
+                  >
                     {isEs ? "Temporada a Evaluar:" : "Season to Evaluate:"}
                   </label>
                   <select
+                    id={season2SelectId}
                     value={season2Id || selectedP2Obj.best_season_id}
                     onChange={(e) => setSeason2Id(Number(e.target.value))}
-                    className="w-full rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-2 text-caption font-bold text-text-primary focus:outline-none focus:border-info/30 focus:bg-surface-1 shadow-soft"
+                    className="w-full min-h-11 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-2 text-base sm:text-caption font-bold text-text-primary focus:border-info/50 focus:bg-surface-1 shadow-soft"
                   >
                     {selectedP2Obj.seasons.map((s) => (
                       <option key={s.season_id} value={s.season_id}>
-                        {s.season_label} ({s.team_abbreviation}) — {s.pts_pg} PPG, {s.reb_pg} RPG, {s.ast_pg} APG{" "}
-                        {s.is_best_season ? "⭐ [PEAK]" : ""}
+                        {s.season_label} ({s.team_abbreviation}) — {s.pts_pg} PPG, {s.reb_pg} RPG, {s.ast_pg} APG
+                        {s.is_best_season ? ` ${t("versus_peak_tag")}` : ""}
                       </option>
                     ))}
                   </select>
@@ -462,7 +579,7 @@ export default function VersusPage() {
               </p>
             </div>
           ) : matchupError ? (
-            <div className="p-6 rounded-[var(--radius-card)] border border-danger/30 bg-danger/10 text-danger text-center font-medium shadow-soft">
+            <div role="alert" className="p-6 rounded-[var(--radius-card)] border border-danger/30 bg-danger/10 text-danger text-center font-medium shadow-soft">
               {matchupError}
             </div>
           ) : matchup ? (
@@ -478,7 +595,7 @@ export default function VersusPage() {
                         {matchup.player1.team_abbreviation} • {matchup.player1.selected_season_label}
                       </span>
                       <span
-                        className="rounded-full px-3 py-1 text-[11px] font-black uppercase text-text-primary shadow-soft"
+                        className={`rounded-full px-3 py-1 text-caption font-black uppercase shadow-soft ${contrastTextClassForBg(matchup.player1.archetype_color)}`}
                         style={{ backgroundColor: matchup.player1.archetype_color }}
                       >
                         {isEs ? matchup.player1.archetype_es : matchup.player1.archetype_en}
@@ -512,19 +629,19 @@ export default function VersusPage() {
                   {/* Player 1 Stats Summary Pill */}
                   <div className="grid grid-cols-4 gap-2 pt-4 border-t border-border-subtle text-center">
                     <div className="bg-surface-2 rounded-[var(--radius-card)] p-2.5 border border-border-subtle">
-                      <span className="block text-[10px] font-mono font-bold text-text-secondary uppercase">PTS</span>
+                      <span className="block text-caption font-mono font-bold text-text-secondary uppercase">PTS</span>
                       <span className="text-body font-black text-text-primary">{matchup.player1.stats.pts_pg}</span>
                     </div>
                     <div className="bg-surface-2 rounded-[var(--radius-card)] p-2.5 border border-border-subtle">
-                      <span className="block text-[10px] font-mono font-bold text-text-secondary uppercase">REB</span>
+                      <span className="block text-caption font-mono font-bold text-text-secondary uppercase">REB</span>
                       <span className="text-body font-black text-text-primary">{matchup.player1.stats.reb_pg}</span>
                     </div>
                     <div className="bg-surface-2 rounded-[var(--radius-card)] p-2.5 border border-border-subtle">
-                      <span className="block text-[10px] font-mono font-bold text-text-secondary uppercase">AST</span>
+                      <span className="block text-caption font-mono font-bold text-text-secondary uppercase">AST</span>
                       <span className="text-body font-black text-text-primary">{matchup.player1.stats.ast_pg}</span>
                     </div>
                     <div className="bg-accent/10 rounded-[var(--radius-card)] p-2.5 border border-accent/30">
-                      <span className="block text-[10px] font-mono font-bold text-accent uppercase">PER</span>
+                      <span className="block text-caption font-mono font-bold text-accent uppercase">PER</span>
                       <span className="text-body font-black text-accent">{matchup.player1.stats.per || "—"}</span>
                     </div>
                   </div>
@@ -539,13 +656,13 @@ export default function VersusPage() {
                     </div>
 
                     <div>
-                      <span className="text-[10px] font-mono font-black uppercase tracking-widest text-text-muted block mb-1">
+                      <span className="text-caption font-mono font-black uppercase tracking-widest text-text-muted block mb-1">
                         {isEs ? "PROYECCIÓN 1v1" : "1v1 PREDICTION"}
                       </span>
 
                       {/* Projected Score to 21 */}
                       <div className="my-2 py-2.5 px-3 rounded-[var(--radius-card)] border border-border-subtle bg-surface-2">
-                        <div className="text-[10px] font-mono font-bold text-text-secondary uppercase mb-1">
+                        <div className="text-caption font-mono font-bold text-text-secondary uppercase mb-1">
                           {isEs ? "Marcador a 21 Pts" : "Game to 21 Pts"}
                         </div>
                         <div className="text-title font-black tracking-tight text-text-primary flex items-center justify-center gap-2">
@@ -566,29 +683,36 @@ export default function VersusPage() {
                         <span className="text-accent">{matchup.simulation.p1_win_prob}%</span>
                         <span className="text-info">{matchup.simulation.p2_win_prob}%</span>
                       </div>
-                      {/* Dual Progress Bar */}
-                      <div className="h-3 w-full rounded-full bg-surface-2 overflow-hidden flex p-0.5 border border-border-subtle">
+                      {/* Dual Progress Bar (transform: scaleX only, no width layout thrash) */}
+                      <div
+                        role="img"
+                        aria-label={t("versus_win_prob_aria", {
+                          p1: matchup.player1.player_name,
+                          p1Prob: matchup.simulation.p1_win_prob,
+                          p2: matchup.player2.player_name,
+                          p2Prob: matchup.simulation.p2_win_prob,
+                        })}
+                        className="relative h-3 w-full rounded-full bg-info overflow-hidden border border-border-subtle"
+                      >
                         <div
-                          className="h-full rounded-l-full bg-gradient-to-r from-accent to-warning transition-all duration-700"
-                          style={{ width: `${matchup.simulation.p1_win_prob}%` }}
-                        />
-                        <div
-                          className="h-full rounded-r-full bg-gradient-to-l from-info to-info transition-all duration-700"
-                          style={{ width: `${matchup.simulation.p2_win_prob}%` }}
+                          className="h-full w-full origin-left bg-accent transition-transform duration-500"
+                          style={{
+                            transform: `scaleX(${Math.min(100, Math.max(0, matchup.simulation.p1_win_prob)) / 100})`,
+                          }}
                         />
                       </div>
                     </div>
 
                     {/* Winner Crown Banner */}
                     <div className="pt-3 border-t border-border-subtle">
-                      <span className="text-[10px] font-mono font-bold text-text-secondary uppercase block mb-1">
+                      <span className="text-caption font-mono font-bold text-text-secondary uppercase block mb-1">
                         {isEs ? "Ganador Proyectado" : "Projected Winner"}
                       </span>
                       <div className="inline-flex items-center gap-1.5 text-caption font-black text-warning bg-warning/10 border border-warning/30 px-3 py-1.5 rounded-[var(--radius-lg)] shadow-soft">
                         <Icon name="champion" className="h-3.5 w-3.5 text-warning" />
                         <span className="truncate max-w-[125px]">{matchup.simulation.predicted_winner_name}</span>
                       </div>
-                      <div className="text-[11px] font-mono text-text-secondary mt-2">
+                      <div className="text-caption font-mono text-text-secondary mt-2">
                         {isEs ? "Serie al mejor de 7:" : "Best-of-7 Series:"}{" "}
                         <strong className="text-text-primary">{matchup.simulation.series_score}</strong>
                       </div>
@@ -604,7 +728,7 @@ export default function VersusPage() {
                         {matchup.player2.team_abbreviation} • {matchup.player2.selected_season_label}
                       </span>
                       <span
-                        className="rounded-full px-3 py-1 text-[11px] font-black uppercase text-text-primary shadow-soft"
+                        className={`rounded-full px-3 py-1 text-caption font-black uppercase shadow-soft ${contrastTextClassForBg(matchup.player2.archetype_color)}`}
                         style={{ backgroundColor: matchup.player2.archetype_color }}
                       >
                         {isEs ? matchup.player2.archetype_es : matchup.player2.archetype_en}
@@ -638,19 +762,19 @@ export default function VersusPage() {
                   {/* Player 2 Stats Summary Pill */}
                   <div className="grid grid-cols-4 gap-2 pt-4 border-t border-border-subtle text-center">
                     <div className="bg-surface-2 rounded-[var(--radius-card)] p-2.5 border border-border-subtle">
-                      <span className="block text-[10px] font-mono font-bold text-text-secondary uppercase">PTS</span>
+                      <span className="block text-caption font-mono font-bold text-text-secondary uppercase">PTS</span>
                       <span className="text-body font-black text-text-primary">{matchup.player2.stats.pts_pg}</span>
                     </div>
                     <div className="bg-surface-2 rounded-[var(--radius-card)] p-2.5 border border-border-subtle">
-                      <span className="block text-[10px] font-mono font-bold text-text-secondary uppercase">REB</span>
+                      <span className="block text-caption font-mono font-bold text-text-secondary uppercase">REB</span>
                       <span className="text-body font-black text-text-primary">{matchup.player2.stats.reb_pg}</span>
                     </div>
                     <div className="bg-surface-2 rounded-[var(--radius-card)] p-2.5 border border-border-subtle">
-                      <span className="block text-[10px] font-mono font-bold text-text-secondary uppercase">AST</span>
+                      <span className="block text-caption font-mono font-bold text-text-secondary uppercase">AST</span>
                       <span className="text-body font-black text-text-primary">{matchup.player2.stats.ast_pg}</span>
                     </div>
                     <div className="bg-info/10 rounded-[var(--radius-card)] p-2.5 border border-info/30">
-                      <span className="block text-[10px] font-mono font-bold text-info uppercase">PER</span>
+                      <span className="block text-caption font-mono font-bold text-info uppercase">PER</span>
                       <span className="text-body font-black text-info">{matchup.player2.stats.per || "—"}</span>
                     </div>
                   </div>
@@ -660,10 +784,19 @@ export default function VersusPage() {
               {/* ========================================================================= */}
               {/* TACTICAL NAVIGATION TABS */}
               {/* ========================================================================= */}
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+              <div
+                role="tablist"
+                aria-label={t("versus_tabs_aria")}
+                className="flex flex-wrap items-center justify-center gap-2 pt-2"
+              >
                 <button
+                  type="button"
+                  role="tab"
+                  id={`${tabsId}-tab-dimensions`}
+                  aria-selected={activeTab === "dimensions"}
+                  aria-controls={`${tabsId}-panel-dimensions`}
                   onClick={() => setActiveTab("dimensions")}
-                  className={`flex items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition ${
+                  className={`flex min-h-11 items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition cursor-pointer ${
                     activeTab === "dimensions"
                       ? "bg-accent text-text-inverse shadow-soft"
                       : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
@@ -674,8 +807,13 @@ export default function VersusPage() {
                 </button>
 
                 <button
+                  type="button"
+                  role="tab"
+                  id={`${tabsId}-tab-stats`}
+                  aria-selected={activeTab === "stats"}
+                  aria-controls={`${tabsId}-panel-stats`}
                   onClick={() => setActiveTab("stats")}
-                  className={`flex items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition ${
+                  className={`flex min-h-11 items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition cursor-pointer ${
                     activeTab === "stats"
                       ? "bg-accent text-text-inverse shadow-soft"
                       : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
@@ -686,8 +824,13 @@ export default function VersusPage() {
                 </button>
 
                 <button
+                  type="button"
+                  role="tab"
+                  id={`${tabsId}-tab-accolades`}
+                  aria-selected={activeTab === "accolades"}
+                  aria-controls={`${tabsId}-panel-accolades`}
                   onClick={() => setActiveTab("accolades")}
-                  className={`flex items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition ${
+                  className={`flex min-h-11 items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition cursor-pointer ${
                     activeTab === "accolades"
                       ? "bg-accent text-text-inverse shadow-soft"
                       : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
@@ -698,8 +841,13 @@ export default function VersusPage() {
                 </button>
 
                 <button
+                  type="button"
+                  role="tab"
+                  id={`${tabsId}-tab-tactics`}
+                  aria-selected={activeTab === "tactics"}
+                  aria-controls={`${tabsId}-panel-tactics`}
                   onClick={() => setActiveTab("tactics")}
-                  className={`flex items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition ${
+                  className={`flex min-h-11 items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition cursor-pointer ${
                     activeTab === "tactics"
                       ? "bg-accent text-text-inverse shadow-soft"
                       : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
@@ -714,7 +862,12 @@ export default function VersusPage() {
               {/* TAB 1: 7 DIMENSIONES TÁCTICAS */}
               {/* ========================================================================= */}
               {activeTab === "dimensions" && (
-                <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft space-y-6">
+                <div
+                  role="tabpanel"
+                  id={`${tabsId}-panel-dimensions`}
+                  aria-labelledby={`${tabsId}-tab-dimensions`}
+                  className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft space-y-6"
+                >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-subtle pb-4">
                     <div>
                       <h3 className="text-heading font-extrabold text-text-primary flex items-center gap-2">
@@ -764,18 +917,22 @@ export default function VersusPage() {
                             </div>
                           </div>
 
-                          {/* Dual Progress Bar */}
+                          {/* Dual Progress Bar (transform: scaleX only) */}
                           <div className="grid grid-cols-2 gap-3 mt-3">
-                            <div className="h-3 w-full bg-surface-3 rounded-full overflow-hidden flex justify-end">
+                            <div className="h-3 w-full bg-surface-3 rounded-full overflow-hidden">
                               <div
-                                className="h-full bg-gradient-to-l from-accent to-warning rounded-full transition-all duration-700"
-                                style={{ width: `${dim.p1_score}%` }}
+                                className="h-full w-full origin-right bg-accent rounded-full transition-transform duration-500"
+                                style={{
+                                  transform: `scaleX(${Math.min(100, Math.max(0, dim.p1_score)) / 100})`,
+                                }}
                               />
                             </div>
-                            <div className="h-3 w-full bg-surface-3 rounded-full overflow-hidden flex justify-start">
+                            <div className="h-3 w-full bg-surface-3 rounded-full overflow-hidden">
                               <div
-                                className="h-full bg-gradient-to-r from-info to-info rounded-full transition-all duration-700"
-                                style={{ width: `${dim.p2_score}%` }}
+                                className="h-full w-full origin-left bg-info rounded-full transition-transform duration-500"
+                                style={{
+                                  transform: `scaleX(${Math.min(100, Math.max(0, dim.p2_score)) / 100})`,
+                                }}
                               />
                             </div>
                           </div>
@@ -790,7 +947,12 @@ export default function VersusPage() {
               {/* TAB 2: COMPARATIVA ESTADÍSTICA COMPLETA */}
               {/* ========================================================================= */}
               {activeTab === "stats" && (
-                <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft">
+                <div
+                  role="tabpanel"
+                  id={`${tabsId}-panel-stats`}
+                  aria-labelledby={`${tabsId}-tab-stats`}
+                  className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft"
+                >
                   <div className="mb-6 border-b border-border-subtle pb-4">
                     <h3 className="text-heading font-extrabold text-text-primary flex items-center gap-2">
                       <Icon name="goal" className="h-5 w-5 text-accent" />
@@ -806,9 +968,9 @@ export default function VersusPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-caption font-mono">
                       <thead>
-                        <tr className="border-b border-border-subtle text-text-secondary uppercase text-[11px]">
+                        <tr className="border-b border-border-subtle text-text-secondary uppercase text-caption">
                           <th className="pb-3 text-accent font-black">{matchup.player1.player_name}</th>
-                          <th className="pb-3 text-center text-text-primary font-bold">Métrica / Categoría</th>
+                          <th className="pb-3 text-center text-text-primary font-bold">{t("versus_metric_col")}</th>
                           <th className="pb-3 text-right text-info font-black">{matchup.player2.player_name}</th>
                         </tr>
                       </thead>
@@ -871,7 +1033,12 @@ export default function VersusPage() {
               {/* TAB 3: VITRINA DE TÍTULOS & PALMARÉS */}
               {/* ========================================================================= */}
               {activeTab === "accolades" && (
-                <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft space-y-6">
+                <div
+                  role="tabpanel"
+                  id={`${tabsId}-panel-accolades`}
+                  aria-labelledby={`${tabsId}-tab-accolades`}
+                  className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft space-y-6"
+                >
                   <div className="border-b border-border-subtle pb-4">
                     <h3 className="text-heading font-extrabold text-text-primary flex items-center gap-2">
                       <Icon name="honors" className="h-5 w-5 text-warning" />
@@ -902,7 +1069,7 @@ export default function VersusPage() {
                               <span className="text-caption font-black text-text-primary block">
                                 {isEs ? acc.label_es : acc.label_en}
                               </span>
-                              <span className="text-[10px] text-text-secondary font-mono">
+                              <span className="text-caption text-text-secondary font-mono">
                                 {acc.diff === 0
                                   ? isEs ? "Empate histórico" : "All-time Tie"
                                   : p1Lead
@@ -944,7 +1111,12 @@ export default function VersusPage() {
               {/* TAB 4: INFORME TÁCTICO DE SCOUTING */}
               {/* ========================================================================= */}
               {activeTab === "tactics" && (
-                <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft space-y-6">
+                <div
+                  role="tabpanel"
+                  id={`${tabsId}-panel-tactics`}
+                  aria-labelledby={`${tabsId}-tab-tactics`}
+                  className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft space-y-6"
+                >
                   <div>
                     <h3 className="text-heading font-extrabold text-text-primary flex items-center gap-2 mb-3">
                       <Icon name="energy" className="h-5 w-5 text-accent" />

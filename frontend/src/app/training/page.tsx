@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { Icon } from "@/components/icons/registry";
 import { Navbar } from "@/components/Navbar";
 import { TrainingTriRadar } from "@/components/TrainingTriRadar";
@@ -13,10 +12,11 @@ import {
   type TrainingAnalysisResponse,
   type SeasonItem,
   type PlayerListItem,
-  type DrillRecommendation,
   type StatGapItem,
 } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
+import { contrastTextClassForBg } from "@/lib/utils";
+import { PageHeader } from "@/components/PageHeader";
 
 const PRESET_PLAYERS = [
   { name: "Stephen Curry", season: "2015-16", label: "Curry '16 (PG)", pos: "PG" },
@@ -27,9 +27,12 @@ const PRESET_PLAYERS = [
   { name: "Giannis Antetokounmpo", season: "2019-20", label: "Giannis '20 (PF)", pos: "PF" },
 ];
 
-import { PageHeader } from "@/components/PageHeader";
 export default function TrainingCampPage() {
   const { t, language } = usePreferences();
+  const seasonSelectId = useId();
+  const searchInputId = useId();
+  const searchListboxId = useId();
+  const regimeTabsId = useId();
 
   // State
   const [selectedPlayer, setSelectedPlayer] = useState<string>("Stephen Curry");
@@ -46,9 +49,9 @@ export default function TrainingCampPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [highlightedStat, setHighlightedStat] = useState<string | null>(null);
-  const searchContainerRef = React.useRef<HTMLDivElement>(null);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
 
-  // Click outside to close player search dropdown
+  // Click outside or Escape to close player search dropdown
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -58,9 +61,16 @@ export default function TrainingCampPage() {
         setIsSearchOpen(false);
       }
     }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsSearchOpen(false);
+      }
+    }
     document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
 
@@ -101,9 +111,9 @@ export default function TrainingCampPage() {
         if (!isCancelled) {
           setAnalysis(res);
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (!isCancelled) {
-          setError(err?.message || "No se pudo cargar el análisis de entrenamiento");
+          setError(err instanceof Error && err.message ? err.message : t("training_error_title"));
         }
       } finally {
         if (!isCancelled) {
@@ -119,7 +129,7 @@ export default function TrainingCampPage() {
     return () => {
       isCancelled = true;
     };
-  }, [selectedPlayer, selectedSeasonId, trainingIntensity]);
+  }, [selectedPlayer, selectedSeasonId, trainingIntensity, t]);
 
   // Filtered Players for Autocomplete
   const filteredPlayers = useMemo(() => {
@@ -204,7 +214,7 @@ export default function TrainingCampPage() {
           {analysis && (
             <div className="flex items-center gap-2 rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-2 shadow-soft">
               <div className="rounded-[var(--radius-lg)] bg-info/10 px-3 py-1.5 text-center">
-                <span className="block text-[10px] font-extrabold uppercase text-info">
+                <span className="block text-caption font-extrabold uppercase text-info">
                   {analysis.position_group} ({analysis.position})
                 </span>
                 <span className="text-caption font-black text-text-primary">
@@ -212,8 +222,8 @@ export default function TrainingCampPage() {
                 </span>
               </div>
               <div className="rounded-[var(--radius-lg)] bg-accent/10 px-3 py-1.5 text-center">
-                <span className="block text-[10px] font-extrabold uppercase text-accent">
-                  {t("training_fulfillment_score") || "Cumplimiento"}
+                <span className="block text-caption font-extrabold uppercase text-accent">
+                  {t("training_fulfillment_score")}
                 </span>
                 <span className="text-caption font-black text-accent">
                   {analysis.role_fulfillment.overall_score}%
@@ -231,44 +241,61 @@ export default function TrainingCampPage() {
               {language === "es" ? "Exploración Rápida de Casos Tácticos:" : "Quick Tactical Presets:"}
             </span>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {/* Intensity Switcher */}
-              <div className="flex items-center rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 p-0.5">
-                {(["standard", "high", "elite"] as const).map((lvl) => (
-                  <button
-                    key={lvl}
-                    onClick={() => setTrainingIntensity(lvl)}
-                    className={`rounded-[var(--radius-md)] px-2.5 py-1 text-[11px] font-bold capitalize transition ${
-                      trainingIntensity === lvl
-                        ? "bg-surface-1 text-info shadow-soft font-extrabold"
-                        : "text-text-secondary hover:text-text-primary"
-                    }`}
-                  >
-                    {lvl === "standard"
-                      ? language === "es"
-                        ? "Estándar"
-                        : "Standard"
-                      : lvl === "high"
-                      ? "Pro"
-                      : "Élite NBA"}
-                  </button>
-                ))}
+              <div
+                role="group"
+                aria-label={t("training_intensity_aria")}
+                className="flex items-center gap-1 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 p-1"
+              >
+                {(["standard", "high", "elite"] as const).map((lvl) => {
+                  const isActive = trainingIntensity === lvl;
+                  return (
+                    <button
+                      key={lvl}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => setTrainingIntensity(lvl)}
+                      className={`inline-flex min-h-11 items-center gap-1 rounded-[var(--radius-md)] px-3 py-1.5 text-caption font-bold capitalize transition cursor-pointer ${
+                        isActive
+                          ? "bg-accent text-text-inverse shadow-soft font-extrabold"
+                          : "text-text-secondary hover:text-text-primary"
+                      }`}
+                    >
+                      {isActive && <Icon name="check" className="h-3.5 w-3.5 shrink-0" />}
+                      <span>
+                        {lvl === "standard"
+                          ? language === "es"
+                            ? "Estándar"
+                            : "Standard"
+                          : lvl === "high"
+                          ? "Pro"
+                          : "Élite NBA"}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Season Selector Dropdown */}
               {seasons.length > 0 && (
                 <div className="flex items-center gap-2">
-                  <label className="text-caption font-semibold text-text-secondary">
-                    {t("training_select_season") || "Temporada"}:
+                  <label
+                    htmlFor={seasonSelectId}
+                    className="text-caption font-semibold text-text-secondary"
+                  >
+                    {t("training_select_season")}:
                   </label>
                   <select
+                    id={seasonSelectId}
                     value={selectedSeasonId || ""}
                     onChange={(e) => setSelectedSeasonId(Number(e.target.value))}
-                    className="rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-1.5 text-caption font-bold text-text-primary focus:border-info/30 focus:outline-hidden"
+                    className="min-h-11 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-2 text-base sm:text-caption font-bold text-text-primary focus:border-info/50"
                   >
                     {seasons.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.season_label} {s.is_active ? "🔥" : ""}
+                        {s.season_label}
+                        {s.is_active ? ` ${t("training_active_tag")}` : ""}
                       </option>
                     ))}
                   </select>
@@ -283,6 +310,8 @@ export default function TrainingCampPage() {
               return (
                 <button
                   key={preset.name}
+                  type="button"
+                  aria-pressed={isSelected}
                   onClick={() => {
                     setSelectedPlayer(preset.name);
                     const matchSeason = seasons.find(
@@ -292,13 +321,14 @@ export default function TrainingCampPage() {
                     );
                     if (matchSeason) setSelectedSeasonId(matchSeason.id);
                   }}
-                  className={`rounded-[var(--radius-lg)] border px-3 py-1.5 text-caption font-bold transition-all ${
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-lg)] border px-3.5 py-2 text-caption font-bold transition-all cursor-pointer ${
                     isSelected
-                      ? "border-info/30 bg-info/10 text-info shadow-soft"
-                      : "border-border-subtle bg-surface-2 text-text-secondary hover:border-border-subtle hover:bg-surface-2"
+                      ? "border-accent bg-accent text-text-inverse shadow-soft"
+                      : "border-border-subtle bg-surface-2 text-text-secondary hover:border-border-strong hover:text-text-primary"
                   }`}
                 >
-                  {preset.label}
+                  {isSelected && <Icon name="check" className="h-3.5 w-3.5 shrink-0" />}
+                  <span>{preset.label}</span>
                 </button>
               );
             })}
@@ -306,53 +336,75 @@ export default function TrainingCampPage() {
 
           {/* Search Player Dropdown */}
           <div className="relative pt-2" ref={searchContainerRef}>
-
-            <div className="flex items-center gap-2 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-2">
-              <Icon name="search" className="h-4 w-4 text-text-muted" />
+            <form
+              role="search"
+              onSubmit={(e) => e.preventDefault()}
+              className="flex items-center gap-2 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-1 focus-within:border-[var(--focus-ring)] focus-within:ring-2 focus-within:ring-[var(--focus-ring)]"
+            >
+              <label htmlFor={searchInputId} className="sr-only">
+                {t("training_search_aria")}
+              </label>
+              <Icon name="search" className="h-4 w-4 text-text-muted shrink-0" />
               <input
-                type="text"
-                placeholder={t("nav_search_placeholder") || "Buscar otro jugador de la NBA..."}
+                id={searchInputId}
+                type="search"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-label={t("training_search_aria")}
+                aria-expanded={isSearchOpen}
+                aria-controls={searchListboxId}
+                placeholder={t("nav_search_placeholder")}
                 value={searchQuery}
                 onFocus={() => setIsSearchOpen(true)}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
                   setIsSearchOpen(true);
                 }}
-                className="w-full bg-transparent text-caption font-medium text-text-primary placeholder-text-muted focus:outline-hidden"
+                className="w-full min-h-11 bg-transparent text-base sm:text-caption font-medium text-text-primary placeholder:text-text-muted rounded-[var(--radius-sm)]"
               />
               {selectedPlayer && (
-                <span className="text-[11px] font-bold text-info bg-info/10 px-2 py-0.5 rounded-[var(--radius-sm)] truncate max-w-[140px]">
+                <span className="text-caption font-bold text-info bg-info/10 px-2.5 py-0.5 rounded-[var(--radius-sm)] truncate max-w-[160px] shrink-0">
                   {selectedPlayer}
                 </span>
               )}
-            </div>
+            </form>
 
             {/* Dropdown list */}
             {isSearchOpen && (
-              <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 p-1 shadow-raised">
+              <ul
+                id={searchListboxId}
+                role="listbox"
+                tabIndex={0}
+                aria-label={t("training_search_aria")}
+                className="absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 p-1 shadow-raised"
+              >
                 {filteredPlayers.length === 0 ? (
-                  <div className="p-3 text-center text-caption text-text-muted">
+                  <li className="p-3 text-center text-caption text-text-muted">
                     {language === "es" ? "No se encontraron jugadores" : "No players found"}
-                  </div>
+                  </li>
                 ) : (
                   filteredPlayers.map((p) => (
-                    <button
-                      key={p.player_id}
-                      onClick={() => {
-                        setSelectedPlayer(p.player_name);
-                        setIsSearchOpen(false);
-                        setSearchQuery("");
-                      }}
-                      className="flex w-full items-center justify-between rounded-[var(--radius-md)] px-3 py-2 text-left text-caption font-semibold text-text-primary hover:bg-info/10 hover:text-info transition"
-                    >
-                      <span>{p.player_name}</span>
-                      <span className="text-[10px] font-mono font-bold text-text-muted">
-                        {p.team_abbreviation || "NBA"}
-                      </span>
-                    </button>
+                    <li key={p.player_id} role="presentation">
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={p.player_name === selectedPlayer}
+                        onClick={() => {
+                          setSelectedPlayer(p.player_name);
+                          setIsSearchOpen(false);
+                          setSearchQuery("");
+                        }}
+                        className="flex w-full min-h-11 items-center justify-between rounded-[var(--radius-md)] px-3 py-2 text-left text-caption font-semibold text-text-primary hover:bg-info/10 hover:text-info transition cursor-pointer"
+                      >
+                        <span>{p.player_name}</span>
+                        <span className="text-caption font-mono font-bold text-text-muted">
+                          {p.team_abbreviation || "NBA"}
+                        </span>
+                      </button>
+                    </li>
                   ))
                 )}
-              </div>
+              </ul>
             )}
           </div>
         </div>
@@ -370,9 +422,12 @@ export default function TrainingCampPage() {
         )}
 
         {error && !loading && (
-          <div className="rounded-[var(--radius-xl)] border border-danger/30 bg-danger/10 p-8 text-center text-danger">
+          <div
+            role="alert"
+            className="rounded-[var(--radius-xl)] border border-danger/30 bg-danger/10 p-8 text-center text-danger"
+          >
             <Icon name="statusError" className="mx-auto h-8 w-8 text-danger mb-2" />
-            <h3 className="text-body font-bold">Error en el análisis de entrenamiento</h3>
+            <h2 className="text-body font-bold">{t("training_error_title")}</h2>
             <p className="text-caption mt-1">{error}</p>
           </div>
         )}
@@ -398,7 +453,7 @@ export default function TrainingCampPage() {
                   </div>
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="rounded-[var(--radius-sm)] border border-info/30 bg-info/10 px-2 py-0.5 text-[10px] font-black text-info">
+                      <span className="rounded-[var(--radius-sm)] border border-info/30 bg-info/10 px-2 py-0.5 text-caption font-black text-info">
                         {analysis.position} • {analysis.position_group}
                       </span>
                       <span className="text-caption font-mono font-bold text-text-muted">
@@ -424,7 +479,7 @@ export default function TrainingCampPage() {
                     />
                   </div>
                   <div
-                    className="rounded-[var(--radius-lg)] px-3 py-1.5 text-caption font-extrabold text-text-primary text-center shadow-soft"
+                    className={`rounded-[var(--radius-lg)] px-3 py-1.5 text-caption font-extrabold text-center shadow-soft ${contrastTextClassForBg(analysis.archetype_color)}`}
                     style={{ backgroundColor: analysis.archetype_color }}
                   >
                     {language === "es" ? analysis.archetype_name_es : analysis.archetype_name_en}
@@ -434,19 +489,19 @@ export default function TrainingCampPage() {
                 {/* Per-Game Stats Strip */}
                 <div className="grid grid-cols-4 gap-2 text-center pt-2 border-t border-border-subtle">
                   <div className="rounded-[var(--radius-lg)] bg-surface-2 p-2">
-                    <span className="block text-[10px] font-bold text-text-muted uppercase">PTS</span>
+                    <span className="block text-caption font-bold text-text-muted uppercase">PTS</span>
                     <span className="text-body font-black text-text-primary">{analysis.current_stats.pts}</span>
                   </div>
                   <div className="rounded-[var(--radius-lg)] bg-surface-2 p-2">
-                    <span className="block text-[10px] font-bold text-text-muted uppercase">REB</span>
+                    <span className="block text-caption font-bold text-text-muted uppercase">REB</span>
                     <span className="text-body font-black text-text-primary">{analysis.current_stats.reb}</span>
                   </div>
                   <div className="rounded-[var(--radius-lg)] bg-surface-2 p-2">
-                    <span className="block text-[10px] font-bold text-text-muted uppercase">AST</span>
+                    <span className="block text-caption font-bold text-text-muted uppercase">AST</span>
                     <span className="text-body font-black text-text-primary">{analysis.current_stats.ast}</span>
                   </div>
                   <div className="rounded-[var(--radius-lg)] bg-surface-2 p-2">
-                    <span className="block text-[10px] font-bold text-text-muted uppercase">3P%</span>
+                    <span className="block text-caption font-bold text-text-muted uppercase">3P%</span>
                     <span className="text-body font-black text-text-primary">
                       {Math.round((analysis.current_stats.fg3_pct || 0) * 100)}%
                     </span>
@@ -461,7 +516,7 @@ export default function TrainingCampPage() {
                     <div className="flex items-center gap-2">
                       <Icon name="achievement" className="h-5 w-5 text-info" />
                       <h3 className="text-body font-extrabold text-text-primary">
-                        {t("training_role_assessment") || "Diagnóstico de Cumplimiento de Rol"}
+                        {t("training_role_assessment")}
                       </h3>
                     </div>
                     <span className="text-caption font-semibold text-text-muted">
@@ -480,8 +535,8 @@ export default function TrainingCampPage() {
                         {analysis.role_fulfillment.letter_grade}
                       </div>
                       <div>
-                        <span className="block text-[10px] font-extrabold uppercase tracking-wider text-text-muted">
-                          {t("training_role_grade") || "Calificación Posicional"}
+                        <span className="block text-caption font-extrabold uppercase tracking-wider text-text-muted">
+                          {t("training_role_grade")}
                         </span>
                         <h4 className="text-body font-black text-text-primary">
                           {language === "es"
@@ -491,8 +546,10 @@ export default function TrainingCampPage() {
                         <div className="flex items-center gap-2 mt-1">
                           <div className="h-2 w-28 rounded-full bg-surface-3 overflow-hidden">
                             <div
-                              className="h-full bg-info rounded-full"
-                              style={{ width: `${analysis.role_fulfillment.overall_score}%` }}
+                              className="h-full w-full origin-left bg-info rounded-full transition-transform duration-500"
+                              style={{
+                                transform: `scaleX(${Math.min(100, Math.max(0, analysis.role_fulfillment.overall_score)) / 100})`,
+                              }}
                             />
                           </div>
                           <span className="text-caption font-black text-info">
@@ -572,13 +629,12 @@ export default function TrainingCampPage() {
                         {t("training_radar_title") || "Radar Tri-Dimensional de Rendimiento"}
                       </h3>
                     </div>
-                    <span className="rounded-[var(--radius-sm)] border border-border-subtle bg-surface-2 px-2 py-0.5 text-[10px] font-bold text-text-secondary">
-                      3 Layers
+                    <span className="rounded-[var(--radius-sm)] border border-border-subtle bg-surface-2 px-2 py-0.5 text-caption font-bold text-text-secondary">
+                      {t("training_layers_badge")}
                     </span>
                   </div>
                   <p className="text-caption text-text-secondary mt-1">
-                    {t("training_radar_sub") ||
-                      "Actual vs Benchmark Posicional vs Proyección Post-Entrenamiento"}
+                    {t("training_radar_sub")}
                   </p>
                 </div>
 
@@ -594,18 +650,18 @@ export default function TrainingCampPage() {
                 </div>
 
                 {/* Radar Legend Helper */}
-                <div className="grid grid-cols-3 gap-2 rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3 text-center text-[11px] font-bold">
+                <div className="grid grid-cols-3 gap-2 rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3 text-center text-caption font-bold">
                   <div className="flex items-center justify-center gap-1.5 text-accent">
-                    <span className="h-2.5 w-2.5 rounded-full bg-accent" />
-                    <span>{analysis.player_name}</span>
+                    <span className="h-2.5 w-2.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
+                    <span className="truncate">{analysis.player_name}</span>
                   </div>
                   <div className="flex items-center justify-center gap-1.5 text-text-secondary">
-                    <span className="h-2.5 w-2.5 rounded-full bg-surface-3" />
-                    <span>Media {analysis.position}</span>
+                    <span className="h-2.5 w-2.5 rounded-full bg-text-muted shrink-0" aria-hidden="true" />
+                    <span>{t("training_avg_prefix", { pos: analysis.position })}</span>
                   </div>
                   <div className="flex items-center justify-center gap-1.5 text-info">
-                    <span className="h-2.5 w-2.5 rounded-full bg-info" />
-                    <span>Proyección ⚡</span>
+                    <Icon name="energy" className="h-3.5 w-3.5 shrink-0" />
+                    <span>{t("training_projection_label")}</span>
                   </div>
                 </div>
               </div>
@@ -617,7 +673,7 @@ export default function TrainingCampPage() {
                     <div className="flex items-center gap-2">
                       <Icon name="barChart" className="h-5 w-5 text-info" />
                       <h3 className="text-body font-extrabold text-text-primary">
-                        {t("training_gaps_title") || "Matriz de Brechas Estadísticas"}
+                        {t("training_gaps_title")}
                       </h3>
                     </div>
                     <span className="text-caption font-semibold text-text-muted">
@@ -634,18 +690,18 @@ export default function TrainingCampPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-caption">
                     <thead>
-                      <tr className="border-b border-border-subtle text-[10px] font-extrabold uppercase text-text-muted tracking-wider">
-                        <th className="pb-2">{t("training_stat_name") || "Métrica"}</th>
+                      <tr className="border-b border-border-subtle text-caption font-extrabold uppercase text-text-muted tracking-wider">
+                        <th className="pb-2">{t("training_stat_name")}</th>
                         <th className="pb-2 text-right">{analysis.player_name.split(" ").pop()}</th>
-                        <th className="pb-2 text-right">Media {analysis.position}</th>
-                        <th className="pb-2 text-right">{t("training_diff") || "Delta"}</th>
-                        <th className="pb-2 text-right">{t("training_status") || "Estado"}</th>
+                        <th className="pb-2 text-right">{t("training_avg_prefix", { pos: analysis.position })}</th>
+                        <th className="pb-2 text-right">{t("training_diff")}</th>
+                        <th className="pb-2 text-right">{t("training_status")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border-subtle font-medium">
                       {analysis.stat_gaps.map((gap) => {
                         const statusBadge = getStatusBadge(gap.status);
-                                                const isGapSelected = highlightedStat === gap.stat_key;
+                        const isGapSelected = highlightedStat === gap.stat_key;
                         return (
                           <tr
                             key={gap.stat_key}
@@ -656,9 +712,19 @@ export default function TrainingCampPage() {
                                 : "hover:bg-surface-2"
                             }`}
                           >
-                            <td className="py-2.5 font-bold text-text-primary flex items-center gap-1.5">
-                              {isGapSelected && <span className="h-1.5 w-1.5 rounded-full bg-info animate-pulse" />}
-                              <span>{language === "es" ? gap.label_es : gap.label_en}</span>
+                            <td className="py-1.5">
+                              <button
+                                type="button"
+                                aria-pressed={isGapSelected}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setHighlightedStat(isGapSelected ? null : gap.stat_key);
+                                }}
+                                className="flex min-h-11 items-center gap-1.5 font-bold text-text-primary text-left rounded-[var(--radius-sm)] cursor-pointer"
+                              >
+                                {isGapSelected && <Icon name="check" className="h-3.5 w-3.5 text-info shrink-0" />}
+                                <span>{language === "es" ? gap.label_es : gap.label_en}</span>
+                              </button>
                             </td>
                             <td className="py-2.5 text-right font-mono font-bold text-text-primary">
                               {gap.stat_key.includes("_pct")
@@ -682,13 +748,12 @@ export default function TrainingCampPage() {
                               }`}
                             >
                               {gap.diff > 0 ? `+${gap.diff}` : gap.diff}
-                              {gap.stat_key.includes("_pct") ? "" : ""}
                             </td>
                             <td className="py-2.5 text-right">
                               <span
-                                className={`inline-flex items-center gap-1 rounded-[var(--radius-sm)] border px-2 py-0.5 text-[10px] font-bold ${statusBadge.classes}`}
+                                className={`inline-flex items-center gap-1 rounded-[var(--radius-sm)] border px-2 py-0.5 text-caption font-bold ${statusBadge.classes}`}
                               >
-                                <Icon name={statusBadge.icon} className="h-3 w-3" />
+                                <Icon name={statusBadge.icon} className="h-3.5 w-3.5" />
                                 <span>{statusBadge.label}</span>
                               </span>
                             </td>
@@ -712,27 +777,35 @@ export default function TrainingCampPage() {
                   <div className="flex items-center gap-2">
                     <Icon name="goal" className="h-5 w-5 text-info" />
                     <h3 className="text-heading font-black text-text-primary">
-                      {t("training_plans_title") || "Prescripción de Entrenamiento Personalizado"}
+                      {t("training_plans_title")}
                     </h3>
                   </div>
                   <p className="text-caption text-text-secondary mt-1">
-                    {t("training_plans_sub") ||
-                      "Drills de élite seleccionados para compensar debilidades y potenciar virtudes en su posición."}
+                    {t("training_plans_sub")}
                   </p>
                 </div>
 
                 {/* Regime Tabs */}
-                <div className="flex flex-wrap gap-2">
+                <div
+                  role="tablist"
+                  aria-label={t("training_plans_title")}
+                  className="flex flex-wrap gap-2"
+                >
                   {analysis.training_regimes.map((regime) => {
                     const isSelected = activeRegimeId === regime.regime_id;
                     return (
                       <button
                         key={regime.regime_id}
+                        type="button"
+                        role="tab"
+                        id={`${regimeTabsId}-tab-${regime.regime_id}`}
+                        aria-selected={isSelected}
+                        aria-controls={`${regimeTabsId}-panel`}
                         onClick={() => setActiveRegimeId(regime.regime_id)}
-                        className={`flex items-center gap-1.5 rounded-[var(--radius-lg)] border px-3 py-1.5 text-caption font-bold transition-all ${
+                        className={`flex min-h-11 items-center gap-1.5 rounded-[var(--radius-lg)] border px-3.5 py-2 text-caption font-bold transition-all cursor-pointer ${
                           isSelected
-                            ? "border-info/30 bg-info text-text-inverse shadow-soft "
-                            : "border-border-subtle bg-surface-2 text-text-secondary hover:border-border-subtle hover:bg-surface-2"
+                            ? "border-accent bg-accent text-text-inverse shadow-soft"
+                            : "border-border-subtle bg-surface-2 text-text-secondary hover:border-border-strong hover:text-text-primary"
                         }`}
                       >
                         {regime.regime_id === "balanced" && <Icon name="sparkle" className="h-3.5 w-3.5" />}
@@ -746,89 +819,95 @@ export default function TrainingCampPage() {
                 </div>
               </div>
 
-              {/* Regime Details Header Strip */}
+              {/* Regime Details & Drills Tab Panel */}
               {currentRegime && (
-                <div className="rounded-[var(--radius-card)] border border-info/30 bg-info/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-1">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-info">
-                      {language === "es" ? currentRegime.title_es : currentRegime.title_en}
-                    </span>
-                    <p className="text-caption text-text-primary font-medium">
-                      {language === "es" ? currentRegime.description_es : currentRegime.description_en}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <div className="rounded-[var(--radius-lg)] border border-info/30 bg-surface-1 px-3 py-1.5 text-center">
-                      <span className="block text-[9px] font-extrabold uppercase text-text-muted">
-                        {language === "es" ? "Frecuencia" : "Frequency"}
+                <div
+                  role="tabpanel"
+                  id={`${regimeTabsId}-panel`}
+                  aria-labelledby={`${regimeTabsId}-tab-${currentRegime.regime_id}`}
+                  className="space-y-6"
+                >
+                  {/* Regime Details Header Strip */}
+                  <div className="rounded-[var(--radius-card)] border border-info/30 bg-info/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <span className="text-caption font-black uppercase tracking-wider text-info">
+                        {language === "es" ? currentRegime.title_es : currentRegime.title_en}
                       </span>
-                      <span className="text-caption font-black text-info">
-                        {currentRegime.weekly_frequency}
-                      </span>
+                      <p className="text-caption text-text-primary font-medium">
+                        {language === "es" ? currentRegime.description_es : currentRegime.description_en}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <div className="rounded-[var(--radius-lg)] border border-info/30 bg-surface-1 px-3 py-1.5 text-center">
+                        <span className="block text-caption font-extrabold uppercase text-text-muted">
+                          {language === "es" ? "Frecuencia" : "Frequency"}
+                        </span>
+                        <span className="text-caption font-black text-info">
+                          {currentRegime.weekly_frequency}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
 
-              {/* Drills Grid */}
-              {currentRegime && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {currentRegime.drills.map((drill, idx) => {
-                    const isDrillHighlighted =
-                      highlightedStat &&
-                      (drill.stat_target.toLowerCase().includes(highlightedStat.toLowerCase()) ||
-                        highlightedStat.toLowerCase().includes(drill.stat_target.toLowerCase()));
-                    return (
-                      <div
-                        key={drill.id}
-                        className={`rounded-[var(--radius-card)] border bg-surface-1 p-5 shadow-soft flex flex-col justify-between space-y-4 transition ${
-                          isDrillHighlighted
-                            ? "border-info/30 ring-2 ring-info/50 bg-info/10 shadow-soft"
-                            : "border-border-subtle hover:border-info/30"
-                        }`}
-                      >
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between">
-                            <span className="rounded-[var(--radius-sm)] border border-border-subtle bg-surface-2 px-2 py-0.5 text-[10px] font-black uppercase text-text-secondary">
-                              Drill #{idx + 1} • {drill.category}
-                            </span>
-                            <span
-                              className={`rounded-[var(--radius-sm)] px-2 py-0.5 text-[10px] font-extrabold uppercase ${
-                                drill.intensity === "elite"
-                                  ? "bg-accent/10 text-accent"
-                                  : drill.intensity === "high"
-                                  ? "bg-accent/10 text-accent"
-                                  : "bg-info/10 text-info"
-                              }`}
-                            >
-                              {drill.intensity}
-                            </span>
+                  {/* Drills Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {currentRegime.drills.map((drill, idx) => {
+                      const isDrillHighlighted =
+                        highlightedStat &&
+                        (drill.stat_target.toLowerCase().includes(highlightedStat.toLowerCase()) ||
+                          highlightedStat.toLowerCase().includes(drill.stat_target.toLowerCase()));
+                      return (
+                        <div
+                          key={drill.id}
+                          className={`rounded-[var(--radius-card)] border bg-surface-1 p-5 shadow-soft flex flex-col justify-between space-y-4 transition ${
+                            isDrillHighlighted
+                              ? "border-info/30 ring-2 ring-info/50 bg-info/10 shadow-soft"
+                              : "border-border-subtle hover:border-info/30"
+                          }`}
+                        >
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="rounded-[var(--radius-sm)] border border-border-subtle bg-surface-2 px-2 py-0.5 text-caption font-black uppercase text-text-secondary">
+                                Drill #{idx + 1} • {drill.category}
+                              </span>
+                              <span
+                                className={`rounded-[var(--radius-sm)] px-2 py-0.5 text-caption font-extrabold uppercase ${
+                                  drill.intensity === "elite"
+                                    ? "bg-accent/10 text-accent"
+                                    : drill.intensity === "high"
+                                    ? "bg-accent/10 text-accent"
+                                    : "bg-info/10 text-info"
+                                }`}
+                              >
+                                {drill.intensity}
+                              </span>
+                            </div>
+
+                            <h4 className="text-body font-extrabold text-text-primary">
+                              {language === "es" ? drill.name_es : drill.name_en}
+                            </h4>
+
+                            <p className="text-caption text-text-secondary font-medium leading-relaxed">
+                              {language === "es" ? drill.description_es : drill.description_en}
+                            </p>
                           </div>
 
-                          <h4 className="text-body font-extrabold text-text-primary">
-                            {language === "es" ? drill.name_es : drill.name_en}
-                          </h4>
-
-                          <p className="text-caption text-text-secondary font-medium leading-relaxed">
-                            {language === "es" ? drill.description_es : drill.description_en}
-                          </p>
-                        </div>
-
-                        <div className="space-y-2 pt-3 border-t border-border-subtle">
-                          <div className="flex items-center gap-1.5 text-caption text-text-primary font-semibold">
-                            <Icon name="clock" className="h-3.5 w-3.5 text-text-muted shrink-0" />
-                            <span className="truncate">{drill.sets_and_reps}</span>
-                          </div>
-                          <div className="flex items-center gap-1.5 rounded-[var(--radius-lg)] bg-success/10 border border-success/30 px-3 py-1.5 text-caption font-bold text-success">
-                            <Icon name="energy" className="h-3.5 w-3.5 text-success shrink-0" />
-                            <span className="truncate">
-                              {language === "es" ? drill.projected_impact_es : drill.projected_impact_en}
-                            </span>
+                          <div className="space-y-2 pt-3 border-t border-border-subtle">
+                            <div className="flex items-center gap-1.5 text-caption text-text-primary font-semibold">
+                              <Icon name="clock" className="h-3.5 w-3.5 text-text-muted shrink-0" />
+                              <span className="truncate">{drill.sets_and_reps}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5 rounded-[var(--radius-lg)] bg-success/10 border border-success/30 px-3 py-1.5 text-caption font-bold text-success">
+                              <Icon name="energy" className="h-3.5 w-3.5 text-success shrink-0" />
+                              <span className="truncate">
+                                {language === "es" ? drill.projected_impact_es : drill.projected_impact_en}
+                              </span>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
@@ -836,15 +915,15 @@ export default function TrainingCampPage() {
 
 
             {/* SIMULATED IMPACT: BEFORE vs AFTER */}
-            <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-gradient-to-br from-slate-900 to-slate-800 text-text-primary p-6 shadow-soft space-y-6">
+            <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 text-text-primary p-6 shadow-soft space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] bg-info text-text-inverse font-black">
-                    ⚡
+                  <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] bg-info text-text-inverse font-black shrink-0">
+                    <Icon name="energy" className="h-5 w-5" />
                   </div>
                   <div>
                     <h3 className="text-body sm:text-heading font-black tracking-tight text-text-primary">
-                      {t("training_simulation_title") || "Simulación de Impacto Post-Entrenamiento"}
+                      {t("training_simulation_title")}
                     </h3>
                     <p className="text-caption text-text-muted">
                       {language === "es"
@@ -856,19 +935,19 @@ export default function TrainingCampPage() {
 
                 <div className="flex items-center gap-3">
                   <div className="rounded-[var(--radius-lg)] border border-border-strong bg-surface-3 px-3 py-1.5 text-center">
-                    <span className="block text-[9px] font-bold text-text-muted uppercase">
-                      {t("training_before") || "Antes"}
+                    <span className="block text-caption font-bold text-text-muted uppercase">
+                      {t("training_before")}
                     </span>
                     <span className="text-caption font-black text-danger">
                       {analysis.role_fulfillment.overall_score}% ({analysis.role_fulfillment.letter_grade})
                     </span>
                   </div>
-                  <span className="text-info font-black">➔</span>
-                  <div className="rounded-[var(--radius-lg)] border border-info/30 bg-info px-3 py-1.5 text-center">
-                    <span className="block text-[9px] font-bold text-info uppercase">
-                      {t("training_after") || "Después"}
+                  <Icon name="arrowRight" className="h-5 w-5 text-info shrink-0" />
+                  <div className="rounded-[var(--radius-lg)] border border-info bg-info px-3 py-1.5 text-center">
+                    <span className="block text-caption font-bold text-text-inverse uppercase">
+                      {t("training_after")}
                     </span>
-                    <span className="text-caption font-black text-info">
+                    <span className="text-caption font-black text-text-inverse">
                       {analysis.role_fulfillment.projected_score}% ({analysis.role_fulfillment.projected_grade})
                     </span>
                   </div>
@@ -877,8 +956,8 @@ export default function TrainingCampPage() {
 
               {/* Stat Deltas Comparison Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                <div className="rounded-[var(--radius-card)] border border-border-strong bg-surface-3 p-3.5 space-y-1">
-                  <span className="text-[10px] font-bold uppercase text-text-muted">Puntos (PTS)</span>
+                <div className="rounded-[var(--radius-card)] border border-border-strong bg-surface-2 p-3.5 space-y-1">
+                  <span className="text-caption font-bold uppercase text-text-muted">{t("training_pts_label")}</span>
                   <div className="flex items-baseline justify-between">
                     <span className="text-caption text-text-muted line-through">{analysis.current_stats.pts}</span>
                     <span className="text-body font-black text-info">
@@ -887,8 +966,8 @@ export default function TrainingCampPage() {
                   </div>
                 </div>
 
-                <div className="rounded-[var(--radius-card)] border border-border-strong bg-surface-3 p-3.5 space-y-1">
-                  <span className="text-[10px] font-bold uppercase text-text-muted">Triples (3P%)</span>
+                <div className="rounded-[var(--radius-card)] border border-border-strong bg-surface-2 p-3.5 space-y-1">
+                  <span className="text-caption font-bold uppercase text-text-muted">{t("training_3p_label")}</span>
                   <div className="flex items-baseline justify-between">
                     <span className="text-caption text-text-muted line-through">
                       {Math.round((analysis.current_stats.fg3_pct || 0) * 1000) / 10}%
@@ -899,8 +978,8 @@ export default function TrainingCampPage() {
                   </div>
                 </div>
 
-                <div className="rounded-[var(--radius-card)] border border-border-strong bg-surface-3 p-3.5 space-y-1">
-                  <span className="text-[10px] font-bold uppercase text-text-muted">Pérdidas (TOV)</span>
+                <div className="rounded-[var(--radius-card)] border border-border-strong bg-surface-2 p-3.5 space-y-1">
+                  <span className="text-caption font-bold uppercase text-text-muted">{t("training_tov_label")}</span>
                   <div className="flex items-baseline justify-between">
                     <span className="text-caption text-text-muted line-through">{analysis.current_stats.tov}</span>
                     <span className="text-body font-black text-success">
@@ -909,8 +988,8 @@ export default function TrainingCampPage() {
                   </div>
                 </div>
 
-                <div className="rounded-[var(--radius-card)] border border-border-strong bg-surface-3 p-3.5 space-y-1">
-                  <span className="text-[10px] font-bold uppercase text-text-muted">Tiro de Campo (FG%)</span>
+                <div className="rounded-[var(--radius-card)] border border-border-strong bg-surface-2 p-3.5 space-y-1">
+                  <span className="text-caption font-bold uppercase text-text-muted">{t("training_fg_label")}</span>
                   <div className="flex items-baseline justify-between">
                     <span className="text-caption text-text-muted line-through">
                       {Math.round((analysis.current_stats.fg_pct || 0) * 1000) / 10}%

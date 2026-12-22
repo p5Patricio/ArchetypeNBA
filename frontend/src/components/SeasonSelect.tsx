@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { getSeasons, type SeasonItem } from "@/lib/api";
+import { usePreferences } from "@/context/PreferencesContext";
 
 interface SeasonSelectProps {
   value?: number | null;
@@ -10,8 +11,19 @@ interface SeasonSelectProps {
 }
 
 export function SeasonSelect({ value, onChange, className = "" }: SeasonSelectProps) {
+  const { t } = usePreferences();
+  const selectId = useId();
   const [seasons, setSeasons] = useState<SeasonItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isCompact, setIsCompact] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const update = () => setIsCompact(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -35,14 +47,26 @@ export function SeasonSelect({ value, onChange, className = "" }: SeasonSelectPr
     return () => {
       mounted = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const selectedSeason = seasons.find((s) => s.id === value);
+  const fullTitle = selectedSeason
+    ? `${selectedSeason.season_label} (${t("season_players_count", { count: selectedSeason.players_count })})`
+    : t("season_select_label");
 
   return (
     <div className={`inline-flex items-center gap-2 ${className}`}>
-      <label className="hidden sm:inline text-caption font-semibold uppercase tracking-wider text-text-muted">
-        Temporada:
+      <label
+        htmlFor={selectId}
+        className="sr-only sm:not-sr-only text-caption font-semibold uppercase tracking-wider text-text-muted"
+      >
+        {t("season_select_label")}:
       </label>
       <select
+        id={selectId}
+        aria-label={t("season_select_label")}
+        title={fullTitle}
         value={value ?? ""}
         onChange={(e) => {
           const sId = Number(e.target.value);
@@ -50,16 +74,18 @@ export function SeasonSelect({ value, onChange, className = "" }: SeasonSelectPr
           onChange(sId, item?.season_label);
         }}
         disabled={loading || seasons.length === 0}
-        className="max-w-[6.5rem] sm:max-w-none rounded-[var(--radius-md)] border border-info/30 bg-surface-3 px-3 py-1.5 text-body font-medium text-info shadow-inner outline-none transition hover:border-info/30 focus:border-info/30 focus:ring-1 focus:ring-info/50 disabled:opacity-50"
+        className="min-h-11 rounded-[var(--radius-md)] border border-info/30 bg-surface-3 px-3 py-1.5 text-base sm:text-body font-medium text-info shadow-inner transition hover:border-info/50 focus:border-info/50 disabled:opacity-50"
       >
         {loading ? (
-          <option value="">Cargando temporadas...</option>
+          <option value="">{t("season_loading")}</option>
         ) : seasons.length === 0 ? (
-          <option value="">Sin temporadas</option>
+          <option value="">{t("season_empty")}</option>
         ) : (
           seasons.map((s) => (
             <option key={`${s.id}-${s.season_label}`} value={s.id} className="bg-surface-3 text-text-primary">
-              {s.season_label} ({s.players_count} jugadores)
+              {isCompact
+                ? s.season_label
+                : `${s.season_label} (${t("season_players_count", { count: s.players_count })})`}
             </option>
           ))
         )}
