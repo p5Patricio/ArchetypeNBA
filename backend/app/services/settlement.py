@@ -380,8 +380,9 @@ def _maybe_fill_line_adjusted_clv(
     if p_adjusted_decimal <= 1.0:
         return
     try:
+        # Stored as a decimal fraction (e.g. -0.0455 = -4.55%), matching clv_pct (Numeric(7, 5)).
         bet.clv_line_adjusted_pct = Decimal(
-            f"{(float(bet.price_taken) / float(p_adjusted_decimal) - 1.0) * 100.0:.5f}"
+            f"{float(bet.price_taken) / float(p_adjusted_decimal) - 1.0:.5f}"
         )
     except (TypeError, ValueError, ZeroDivisionError):
         return

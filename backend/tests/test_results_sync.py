@@ -580,3 +580,421 @@ def test_settlement_never_touches_postponed_game(world):
     world.refresh(bet)
     assert bet.status == BetStatus.pending
 
+
+# --- preset nba_game_id & stored-logs backlog (defect 1) -----------------------------------------------------
+
+def test_scheduled_game_with_preset_nba_game_id_and_stored_logs_finalizes(world):
+    """Logs already stored from an earlier run while game is still scheduled with nba_game_id pre-set."""
+    from app.services.results_sync import ingest_player_game_logs
+
+    game = add_game(world, "BOS", "LAC", TIPOFF_1)
+    game.nba_game_id = "0022600414"  # e.g. pre-populated by scripts/log_lineups.py before tip-off
+    world.add(game)
+    ingest_player_game_logs(
+        world,
+        log_rows("0022600414", date(2026, 10, 21), "BOS", "LAC", 112, 104),
+        world.new_season.id,
+    )
+    world.commit()
+
+    provider = FakeProvider()
+    summary = sync_results(world, provider, NOW)
+
+    game = refreshed(world, game)
+    assert (game.status, game.nba_game_id, game.home_score, game.away_score) == ("final", "0022600414", 112, 104)
+    assert summary.games_finalized == 1
+    assert summary.api_calls == 0 and provider.calls == []
+    assert summary.rating_rows_added == 2
+
+    # Idempotent on the next tick: no double Elo, no network, no work.
+    again = sync_results(world, provider, NOW + timedelta(minutes=15))
+    assert not again.did_work and again.games_finalized == 0 and again.rating_rows_added == 0
+    assert provider.calls == []
+
+
+def test_scheduled_game_with_preset_nba_game_id_finalizes_on_fresh_fetch(world):
+    """A scheduled game with nba_game_id pre-set still finalizes when logs arrive from nba_api."""
+    game = add_game(world, "BOS", "LAC", TIPOFF_1)
+    game.nba_game_id = "0022600500"
+    world.add(game)
+    world.commit()
+
+    provider = FakeProvider(log_rows("0022600500", date(2026, 10, 21), "BOS", "LAC", 108, 99))
+    summary = sync_results(world, provider, NOW)
+
+    game = refreshed(world, game)
+    assert (game.status, game.nba_game_id, game.home_score, game.away_score) == ("final", "0022600500", 108, 99)
+    assert summary.games_finalized == 1 and summary.api_calls == 1
+
+
+def test_backlog_of_postponed_and_old_games_with_stored_logs_finalizes_chronologically_and_idempotently(world):
+    """Reproduces the 24-day backlog: postponed/stale/scheduled games with stored logs finalize in one run,
+    Elo is applied chronologically without double-applying, bets settle once, genuine postponed stays postponed."""
+    from decimal import Decimal
+    from app.models import (
+        BetSide,
+        BetStatus,
+        MarketType,
+        ModelPrediction,
+        OddsHistory,
+        SimulatedBet,
+        Sportsbook,
+        StakingStrategy,
+    )
+    from app.services.results_sync import ingest_player_game_logs
+    from app.services.settlement import settle_bets
+
+    now = datetime(2026, 12, 22, 18, 0, tzinfo=timezone.utc)
+    book = Sportsbook(key="pinnacle", name="Pinnacle", region="eu", is_sharp=True)
+    model = ModelVersion(name="elo_538", version="1.1", role="champion", params={"sigma": 14.0})
+    world.add_all([book, model])
+    world.commit()
+
+    def _add_bet(game, status=BetStatus.pending, profit=None):
+        q = OddsHistory(
+            game_id=game.id,
+            sportsbook_id=book.id,
+            market=MarketType.h2h,
+            side=BetSide.home,
+            price_american=100,
+            book_last_update=game.commence_time - timedelta(hours=2),
+            captured_at=game.commence_time - timedelta(hours=2),
+        )
+        p = ModelPrediction(
+            model_version_id=model.id,
+            game_id=game.id,
+            market=MarketType.h2h,
+            side=BetSide.home,
+            model_prob=Decimal("0.60000"),
+        )
+        world.add_all([q, p])
+        world.commit()
+        b = SimulatedBet(
+            prediction_id=p.id,
+            odds_taken_id=q.id,
+            strategy=StakingStrategy.flat,
+            price_taken=Decimal("2.0000"),
+            stake_units=Decimal("1.000"),
+            bankroll_before=Decimal("100.000"),
+            ev_per_unit=Decimal("0.05000"),
+            status=status,
+            profit_units=profit,
+            placed_at=game.commence_time - timedelta(hours=2),
+            settled_at=now - timedelta(days=9) if status != BetStatus.pending else None,
+        )
+        world.add(b)
+        world.commit()
+        return b
+
+    # 1) 22 days old (older than 14d LOOKBACK), marked postponed, logs stored, NOT yet rated
+    g_old = add_game(world, "BOS", "LAC", datetime(2026, 11, 30, 0, 30, tzinfo=timezone.utc), status="postponed", event="g1")
+    g_old.nba_game_id = "0022600201"
+    # 2) 10 days old, already final + rated + settled
+    g_mid = add_game(world, "BOS", "NYK", datetime(2026, 12, 12, 0, 30, tzinfo=timezone.utc), status="final", event="g2")
+    g_mid.nba_game_id = "0022600301"
+    g_mid.home_score, g_mid.away_score = 115, 102
+    # 3) 4 days old, marked postponed, logs stored AND already rated in an earlier tick
+    g_post = add_game(world, "LAC", "LAL", datetime(2026, 12, 18, 3, 0, tzinfo=timezone.utc), status="postponed", event="g3")
+    g_post.nba_game_id = "0022600351"
+    # 4) 10 hours old, still scheduled, logs stored, NOT yet rated
+    g_sched = add_game(world, "BOS", "LAL", datetime(2026, 12, 22, 1, 0, tzinfo=timezone.utc), status="scheduled", event="g4")
+    g_sched.nba_game_id = "0022600414"
+    # 5) Genuinely postponed (no logs in player_game_log)
+    g_real_pp = add_game(world, "NYK", "LAL", datetime(2026, 12, 17, 0, 30, tzinfo=timezone.utc), status="postponed", event="g5")
+    g_real_pp.nba_game_id = "0022600360"
+    world.add_all([g_old, g_mid, g_post, g_sched, g_real_pp])
+    world.commit()
+
+    # Ingest g_mid and g_post first and rate them (so g_old predates the newest rated game).
+    ingest_player_game_logs(
+        world,
+        log_rows("0022600301", date(2026, 12, 11), "BOS", "NYK", 115, 102)
+        + log_rows("0022600351", date(2026, 12, 17), "LAC", "LAL", 98, 105),
+        world.new_season.id,
+    )
+    world.commit()
+    EloRatingService(world, model_version_id=model.id).update_new_games()
+
+    # Now store logs for g_old and g_sched without rating them yet.
+    ingest_player_game_logs(
+        world,
+        log_rows("0022600201", date(2026, 11, 29), "BOS", "LAC", 110, 100)
+        + log_rows("0022600414", date(2026, 12, 21), "BOS", "LAL", 120, 112),
+        world.new_season.id,
+    )
+    world.commit()
+
+    bet_old = _add_bet(g_old)
+    bet_mid = _add_bet(g_mid, status=BetStatus.won, profit=Decimal("1.000"))
+    bet_sched = _add_bet(g_sched)
+
+    provider = FakeProvider()
+    summary = sync_results(world, provider, now)
+    settled = settle_bets(world, now)
+
+    assert provider.calls == []
+    assert summary.games_finalized == 3
+    assert summary.elo_rebuilt is True  # g_old predated the newest rated game -> chronological rebuild
+    assert (refreshed(world, g_old).status, g_old.home_score, g_old.away_score) == ("final", 110, 100)
+    assert (refreshed(world, g_post).status, g_post.home_score, g_post.away_score) == ("final", 98, 105)
+    assert (refreshed(world, g_sched).status, g_sched.home_score, g_sched.away_score) == ("final", 120, 112)
+    assert refreshed(world, g_real_pp).status == "postponed" and g_real_pp.home_score is None
+
+    # Elo rows match a clean chronological full rebuild exactly, with no duplicates.
+    actual_ratings = {
+        (r.team_id, r.game_id): (r.rating_before, r.rating_after)
+        for r in world.exec(select(TeamEloRating).where(TeamEloRating.model_version_id == model.id)).all()
+    }
+    assert len(actual_ratings) == 8  # 4 played games x 2 teams
+    EloRatingService(world, model_version_id=model.id).rebuild_all()
+    rebuilt_ratings = {
+        (r.team_id, r.game_id): (r.rating_before, r.rating_after)
+        for r in world.exec(select(TeamEloRating).where(TeamEloRating.model_version_id == model.id)).all()
+    }
+    assert actual_ratings.keys() == rebuilt_ratings.keys()
+    for key, values in actual_ratings.items():
+        assert values == pytest.approx(rebuilt_ratings[key])
+
+    # Only the two pending bets settled; the already-settled bet was not touched.
+    assert settled.total_settled == 2
+    assert refreshed(world, bet_old).status == BetStatus.won
+    assert refreshed(world, bet_sched).status == BetStatus.won
+    assert refreshed(world, bet_mid).status == BetStatus.won
+
+    # Second tick: completely idempotent.
+    summary_2 = sync_results(world, provider, now + timedelta(minutes=15))
+    settled_2 = settle_bets(world, now + timedelta(minutes=15))
+    assert not summary_2.did_work and summary_2.games_finalized == 0 and summary_2.rating_rows_added == 0
+    assert settled_2.total_settled == 0 and provider.calls == []
+
+
+def test_scheduled_unlinked_game_with_stored_logs_finalizes_without_network(world):
+    """Scheduled game without nba_game_id whose logs are already in player_game_log finalizes locally."""
+    from app.services.results_sync import ingest_player_game_logs
+
+    game = add_game(world, "BOS", "LAC", TIPOFF_1)
+    ingest_player_game_logs(
+        world,
+        log_rows("0022600001", date(2026, 10, 21), "BOS", "LAC", 112, 104),
+        world.new_season.id,
+    )
+    world.commit()
+
+    provider = FakeProvider()
+    summary = sync_results(world, provider, NOW)
+
+    game = refreshed(world, game)
+    assert (game.status, game.nba_game_id, game.home_score, game.away_score) == ("final", "0022600001", 112, 104)
+    assert summary.games_finalized == 1 and provider.calls == []
+
+
+def test_dry_run_reports_games_ready_from_stored_logs(world):
+    """Dry run counts locally-finalizable games without claiming a network lookup."""
+    from app.services.results_sync import ingest_player_game_logs
+
+    game = add_game(world, "BOS", "LAC", NOW - timedelta(days=20), status="postponed")
+    game.nba_game_id = "0022600101"
+    world.add(game)
+    ingest_player_game_logs(
+        world,
+        log_rows("0022600101", date(2026, 10, 3), "BOS", "LAC", 105, 97),
+        world.new_season.id,
+    )
+    world.commit()
+
+    summary = sync_results(world, None, NOW, dry_run=True)
+
+    assert summary.games_ready_from_logs == 1
+    assert summary.games_pending == 0
+    assert refreshed(world, game).status == "postponed"
+
+
+# --- verifier regressions: date tolerance, game types, neutral-site Elo catch-up ------------------------------
+
+def test_replayed_postponed_game_never_finalizes_old_row_and_matches_new_row(world):
+    """Probe 2: a postponed game with pre-set nba_game_id replayed weeks later under a new Odds API event
+    must NOT finalize the stale Dec 1 row; the replay logs must match and finalize the new Dec 20 row."""
+    g_old = add_game(
+        world, "BOS", "LAC", datetime(2026, 12, 2, 0, 30, tzinfo=timezone.utc), status="postponed", event="old"
+    )
+    g_old.nba_game_id = "0022600300"
+    g_new = add_game(
+        world, "BOS", "LAC", datetime(2026, 12, 21, 0, 30, tzinfo=timezone.utc), status="scheduled", event="new"
+    )
+    world.add_all([g_old, g_new])
+    world.commit()
+
+    now = datetime(2026, 12, 21, 12, 0, tzinfo=timezone.utc)
+    replay_logs = log_rows("0022600300", date(2026, 12, 20), "BOS", "LAC", 115, 108)
+
+    # Tick 1: fetches Dec 20 replay logs -> must finalize g_new, NOT g_old.
+    s1 = sync_results(world, FakeProvider(replay_logs), now)
+    g_old, g_new = refreshed(world, g_old), refreshed(world, g_new)
+    assert s1.games_finalized == 1
+    assert (g_new.status, g_new.nba_game_id, g_new.home_score, g_new.away_score) == ("final", "0022600300", 115, 108)
+    assert (g_old.status, g_old.home_score, g_old.away_score, g_old.nba_game_id) == ("postponed", None, None, None)
+
+    # Tick 2: stored logs exist -> must remain a no-op and leave g_old postponed.
+    provider_2 = FakeProvider()
+    s2 = sync_results(world, provider_2, now + timedelta(minutes=15))
+    g_old, g_new = refreshed(world, g_old), refreshed(world, g_new)
+    assert not s2.did_work and provider_2.calls == []
+    assert (g_old.status, g_old.home_score, g_old.away_score) == ("postponed", None, None)
+    assert g_new.status == "final"
+
+
+def test_replayed_postponed_game_with_prestored_logs_matches_new_row_and_spares_old_row(world):
+    """Same Probe 2 scenario when replay logs are already stored before the tick (stored-log path)."""
+    from app.services.results_sync import ingest_player_game_logs
+
+    g_old = add_game(
+        world, "BOS", "LAC", datetime(2026, 12, 2, 0, 30, tzinfo=timezone.utc), status="postponed", event="old-stored"
+    )
+    g_old.nba_game_id = "0022600301"
+    g_new = add_game(
+        world, "BOS", "LAC", datetime(2026, 12, 21, 0, 30, tzinfo=timezone.utc), status="scheduled", event="new-stored"
+    )
+    world.add_all([g_old, g_new])
+    ingest_player_game_logs(
+        world,
+        log_rows("0022600301", date(2026, 12, 20), "BOS", "LAC", 115, 108),
+        world.new_season.id,
+    )
+    world.commit()
+
+    now = datetime(2026, 12, 21, 12, 0, tzinfo=timezone.utc)
+    dry = sync_results(world, FakeProvider(), now, dry_run=True)
+    assert dry.games_ready_from_logs == 1 and dry.games_pending == 0
+
+    provider = FakeProvider()
+    s1 = sync_results(world, provider, now)
+    g_old, g_new = refreshed(world, g_old), refreshed(world, g_new)
+    assert provider.calls == [] and s1.games_finalized == 1
+    assert (g_new.status, g_new.nba_game_id, g_new.home_score, g_new.away_score) == ("final", "0022600301", 115, 108)
+    assert (g_old.status, g_old.home_score, g_old.away_score, g_old.nba_game_id) == ("postponed", None, None, None)
+
+
+def test_postponed_game_without_new_row_is_never_finalized_by_later_replay_logs(world):
+    """Even if g_new does not exist yet, replay logs weeks later must never finalize the stale postponed row."""
+    from app.services.results_sync import ingest_player_game_logs
+
+    g_old = add_game(
+        world, "BOS", "LAC", datetime(2026, 12, 2, 0, 30, tzinfo=timezone.utc), status="postponed", event="solo-old"
+    )
+    g_old.nba_game_id = "0022600302"
+    world.add(g_old)
+    ingest_player_game_logs(
+        world,
+        log_rows("0022600302", date(2026, 12, 20), "BOS", "LAC", 115, 108),
+        world.new_season.id,
+    )
+    world.commit()
+
+    now = datetime(2026, 12, 21, 12, 0, tzinfo=timezone.utc)
+    summary = sync_results(world, FakeProvider(), now)
+    g_old = refreshed(world, g_old)
+    assert summary.games_finalized == 0
+    assert (g_old.status, g_old.home_score, g_old.away_score) == ("postponed", None, None)
+
+
+def test_linked_match_results_enforces_date_tolerance(world):
+    """match_results must reject a linked nba_game_id match outside MATCH_TOLERANCE_DAYS and let an unlinked
+    game on the replay's date claim it instead."""
+    g_old = add_game(
+        world, "BOS", "LAC", datetime(2026, 12, 2, 0, 30, tzinfo=timezone.utc), status="scheduled", event="old-m"
+    )
+    g_old.nba_game_id = "0022600303"
+    g_new = add_game(
+        world, "BOS", "LAC", datetime(2026, 12, 21, 0, 30, tzinfo=timezone.utc), status="scheduled", event="new-m"
+    )
+    world.add_all([g_old, g_new])
+    world.commit()
+
+    ids = (world.teams["BOS"].id, world.teams["LAC"].id)
+    replay = GameResult("0022600303", date(2026, 12, 20), {ids[0]: 115, ids[1]: 108})
+
+    assert match_results([g_old], {replay.nba_game_id: replay}, taken=set()) == {}
+    assert match_results([g_old, g_new], {replay.nba_game_id: replay}, taken=set()) == {g_new.id: replay}
+
+
+def test_stored_logs_only_finalize_included_nba_game_types(world):
+    """Stored logs finalize types 2, 4, 5, 6 (regular, playoffs, play-in, NBA Cup final) and leave
+    preseason (001) and All-Star (003) rows unfinalized."""
+    from app.services.results_sync import ingest_player_game_logs
+
+    base_tip = datetime(2026, 10, 21, 23, 30, tzinfo=timezone.utc)
+    cases = [
+        ("0012600001", "postponed", True, False),   # preseason, linked -> excluded
+        ("0032600001", "postponed", True, False),   # all-star, linked -> excluded
+        ("0012600002", "scheduled", False, False),  # preseason, unlinked -> excluded
+        ("0022600010", "postponed", True, True),    # regular season -> included
+        ("0042600010", "postponed", True, True),    # playoffs -> included
+        ("0052600010", "postponed", True, True),    # play-in -> included
+        ("0062600010", "postponed", True, True),    # NBA Cup final -> included
+    ]
+    games = {}
+    all_rows = []
+    for idx, (nba_id, status, linked, _should_finalize) in enumerate(cases):
+        tip = base_tip + timedelta(days=idx)
+        g = add_game(world, "BOS", "LAC", tip, status=status, event=f"gt-{idx}")
+        if linked:
+            g.nba_game_id = nba_id
+            world.add(g)
+        games[nba_id] = g
+        all_rows.extend(log_rows(nba_id, date(2026, 10, 21) + timedelta(days=idx), "BOS", "LAC", 110, 100))
+    ingest_player_game_logs(world, all_rows, world.new_season.id)
+    world.commit()
+
+    now = base_tip + timedelta(days=len(cases) + 1)
+    summary = sync_results(world, FakeProvider(), now)
+
+    assert summary.games_finalized == 4
+    for nba_id, orig_status, _linked, should_finalize in cases:
+        g = refreshed(world, games[nba_id])
+        if should_finalize:
+            assert (g.status, g.home_score, g.away_score) == ("final", 110, 100)
+        else:
+            assert g.status != "final" and g.home_score is None
+
+
+def test_neutral_site_two_away_row_game_does_not_loop_elo_catch_up(world, monkeypatch):
+    """Neutral-site games where both teams carry ' @ ' matchups are skipped by EloRatingService.load_games;
+    count_final_games_without_ratings must ignore them so subsequent ticks short-circuit cleanly."""
+    from app.services.results_sync import count_final_games_without_ratings, ingest_player_game_logs
+
+    game = add_game(world, "BOS", "LAC", TIPOFF_1, event="neutral-cup")
+    game.nba_game_id = "0022600399"
+    world.add(game)
+
+    rows = log_rows("0022600399", date(2026, 10, 21), "BOS", "LAC", 115, 108)
+    # Neutral-site format: both teams appear with ' @ ' (neither has ' vs. ').
+    for row in rows:
+        if row["TEAM_ABBREVIATION"] == "BOS":
+            row["MATCHUP"] = "BOS @ LAC"
+        else:
+            row["MATCHUP"] = "LAC @ BOS"
+    ingest_player_game_logs(world, rows, world.new_season.id)
+    world.commit()
+
+    # Tick 1: finalizes with accurate scores, Elo skips the two-away-row game.
+    s1 = sync_results(world, FakeProvider(), NOW)
+    game = refreshed(world, game)
+    assert (game.status, game.home_score, game.away_score) == ("final", 115, 108)
+    assert s1.games_finalized == 1 and s1.rating_rows_added == 0
+
+    # Must NOT appear as needing Elo catch-up.
+    assert count_final_games_without_ratings(world) == 0
+
+    # Tick 2: short-circuits completely without invoking update_active_models.
+    called = []
+    monkeypatch.setattr(
+        "app.services.results_sync.update_active_models",
+        lambda *a, **k: called.append(True) or [],
+    )
+    provider_2 = FakeProvider()
+    s2 = sync_results(world, provider_2, NOW + timedelta(minutes=15))
+    assert s2.elo_catch_up_games == 0 and not s2.did_work
+    assert provider_2.calls == [] and called == []
+
+
+
