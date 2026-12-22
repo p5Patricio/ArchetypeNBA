@@ -1,15 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Icon } from "@/components/icons/registry";
 import { Navbar } from "@/components/Navbar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { RadarChart } from "@/components/RadarChart";
-import { ShotChart } from "@/components/ShotChart";
 import { MoreyballWidget } from "@/components/MoreyballWidget";
-import { HistoricalComps } from "@/components/HistoricalComps";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { TeamLogo } from "@/components/TeamLogo";
 import { PercentilePizzaChart, type PizzaChartData } from "@/components/PercentilePizzaChart";
@@ -25,18 +23,34 @@ import {
   type PlayerAnalysisResponse,
   type PlayerProfileResponse,
   type PlayerAdvancedStatsResponse,
-  type PlayerSimilaritiesResponse,
-  type PlayerShot,
   type MoreyballMetricsResponse,
-  type HistoricalMatchResponse,
   API_BASE,
 } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
 
 import { PageHeader } from "@/components/PageHeader";
+
+interface PlayerDoppelgangerMatch {
+  player_name: string;
+  headshot_url?: string;
+  season_label?: string;
+  age_in_season?: number;
+  similarity_pct?: number | null;
+  archetype_name?: string;
+  archetype_name_es?: string;
+  archetype_name_en?: string;
+  shared_traits_es?: string[];
+  shared_traits_en?: string[];
+  key_comparison_stats?: Record<string, { target: number; comp: number }>;
+}
+
+interface PlayerDoppelgangerData {
+  target_player_name: string;
+  matches?: PlayerDoppelgangerMatch[];
+}
+
 export default function PlayerPage() {
   const params = useParams();
-  const router = useRouter();
   const rawName = params.name as string;
   const decodedName = decodeURIComponent(rawName || "");
 
@@ -46,35 +60,38 @@ export default function PlayerPage() {
   const [analysis, setAnalysis] = useState<PlayerAnalysisResponse | null>(null);
   const [profile, setProfile] = useState<PlayerProfileResponse | null>(null);
   const [advanced, setAdvanced] = useState<PlayerAdvancedStatsResponse | null>(null);
-  const [similar, setSimilar] = useState<PlayerSimilaritiesResponse | null>(null);
-  const [shots, setShots] = useState<PlayerShot[]>([]);
   const [moreyball, setMoreyball] = useState<MoreyballMetricsResponse | null>(null);
-  const [histMatches, setHistMatches] = useState<HistoricalMatchResponse | null>(null);
   
   // Advanced Expansion Analytics Data
   const [pizzaData, setPizzaData] = useState<PizzaChartData | null>(null);
   const [realShotData, setRealShotData] = useState<RealShotChartData | null>(null);
-  const [doppelData, setDoppelData] = useState<any | null>(null);
+  const [doppelData, setDoppelData] = useState<PlayerDoppelgangerData | null>(null);
 
   const [loading, setLoading] = useState<boolean>(true);
   const [isCommandOpen, setIsCommandOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (!decodedName || !seasonId) return;
-    setLoading(true);
+    let cancelled = false;
 
-    Promise.allSettled([
-      getPlayerAnalysis(decodedName, seasonId),
-      getPlayerProfile(decodedName),
-      getPlayerAdvancedStats(decodedName, seasonId),
-      getPlayerSimilarities(decodedName, seasonId),
-      getPlayerShots(decodedName, seasonId),
-      getPlayerMoreyball(decodedName, seasonId),
-      getHistoricalMatches(decodedName, seasonId),
-      fetch(`${API_BASE}/player/${encodeURIComponent(decodedName)}/pizza-chart?season_id=${seasonId}`).then((r) => r.ok ? r.json() : null),
-      fetch(`${API_BASE}/players/${encodeURIComponent(decodedName)}/shot-chart?season_id=${seasonId}&max_shots=350`).then((r) => r.ok ? r.json() : null),
-      fetch(`${API_BASE}/doppelgangers?player_id_or_name=${encodeURIComponent(decodedName)}&season_id=${seasonId}&top_k=5`).then((r) => r.ok ? r.json() : null),
-    ]).then(([analysisRes, profileRes, advancedRes, similarRes, shotsRes, moreyRes, histRes, pizzaRes, realShotRes, doppelRes]) => {
+    async function loadPlayer(name: string, activeSeasonId: number) {
+      setLoading(true);
+      const [analysisRes, profileRes, advancedRes, , , moreyRes, , pizzaRes, realShotRes, doppelRes] =
+        await Promise.allSettled([
+          getPlayerAnalysis(name, activeSeasonId),
+          getPlayerProfile(name),
+          getPlayerAdvancedStats(name, activeSeasonId),
+          getPlayerSimilarities(name, activeSeasonId),
+          getPlayerShots(name, activeSeasonId),
+          getPlayerMoreyball(name, activeSeasonId),
+          getHistoricalMatches(name, activeSeasonId),
+          fetch(`${API_BASE}/player/${encodeURIComponent(name)}/pizza-chart?season_id=${activeSeasonId}`).then((r) => r.ok ? r.json() : null),
+          fetch(`${API_BASE}/players/${encodeURIComponent(name)}/shot-chart?season_id=${activeSeasonId}&max_shots=350`).then((r) => r.ok ? r.json() : null),
+          fetch(`${API_BASE}/doppelgangers?player_id_or_name=${encodeURIComponent(name)}&season_id=${activeSeasonId}&top_k=5`).then((r) => r.ok ? r.json() : null),
+        ]);
+
+      if (cancelled) return;
+
       if (analysisRes.status === "fulfilled") setAnalysis(analysisRes.value);
       else setAnalysis(null);
 
@@ -83,17 +100,8 @@ export default function PlayerPage() {
       if (advancedRes.status === "fulfilled") setAdvanced(advancedRes.value);
       else setAdvanced(null);
 
-      if (similarRes.status === "fulfilled") setSimilar(similarRes.value);
-      else setSimilar(null);
-
-      if (shotsRes.status === "fulfilled" && shotsRes.value?.shots) setShots(shotsRes.value.shots);
-      else setShots([]);
-
       if (moreyRes.status === "fulfilled") setMoreyball(moreyRes.value);
       else setMoreyball(null);
-
-      if (histRes.status === "fulfilled") setHistMatches(histRes.value);
-      else setHistMatches(null);
 
       if (pizzaRes.status === "fulfilled" && pizzaRes.value) setPizzaData(pizzaRes.value);
       else setPizzaData(null);
@@ -103,7 +111,12 @@ export default function PlayerPage() {
       else setDoppelData(null);
 
       setLoading(false);
-    });
+    }
+
+    loadPlayer(decodedName, seasonId);
+    return () => {
+      cancelled = true;
+    };
   }, [decodedName, seasonId]);
 
   const pStats = analysis?.player_stats || {};
@@ -179,35 +192,35 @@ export default function PlayerPage() {
           {/* Quick Metrics Bar */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-6 mt-6 border-t border-border-subtle">
             <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3 text-center">
-              <div className="text-[10px] uppercase font-bold text-text-muted">{t("pts_label")} ({t("ppg_label")})</div>
+              <div className="text-caption uppercase font-bold text-text-muted">{t("pts_label")} ({t("ppg_label")})</div>
               <div className="font-mono text-title font-black text-text-primary">
                 {formatNumber(pStats.pts)}
               </div>
             </div>
 
             <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3 text-center">
-              <div className="text-[10px] uppercase font-bold text-text-muted">{t("reb_label")} ({t("rpg_label")})</div>
+              <div className="text-caption uppercase font-bold text-text-muted">{t("reb_label")} ({t("rpg_label")})</div>
               <div className="font-mono text-title font-black text-text-primary">
                 {formatNumber(pStats.reb)}
               </div>
             </div>
 
             <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3 text-center">
-              <div className="text-[10px] uppercase font-bold text-text-muted">{t("ast_label")} ({t("apg_label")})</div>
+              <div className="text-caption uppercase font-bold text-text-muted">{t("ast_label")} ({t("apg_label")})</div>
               <div className="font-mono text-title font-black text-text-primary">
                 {formatNumber(pStats.ast)}
               </div>
             </div>
 
             <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3 text-center">
-              <div className="text-[10px] uppercase font-bold text-text-muted">{t("fg_label")}</div>
+              <div className="text-caption uppercase font-bold text-text-muted">{t("fg_label")}</div>
               <div className="font-mono text-title font-black text-accent">
                 {formatPercentage(pStats.fg_pct)}
               </div>
             </div>
 
             <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3 text-center col-span-2 sm:col-span-1">
-              <div className="text-[10px] uppercase font-bold text-text-muted">{t("mpg_label")}</div>
+              <div className="text-caption uppercase font-bold text-text-muted">{t("mpg_label")}</div>
               <div className="font-mono text-title font-black text-info">
                 {formatNumber(pStats.min)}
               </div>
@@ -224,52 +237,68 @@ export default function PlayerPage() {
         )}
 
         {/* Tactical Expansion Tabs Switcher */}
-        <div className="flex items-center gap-2 border-b border-border-subtle pb-3 overflow-x-auto">
+        <div
+          className="flex items-center gap-2 border-b border-border-subtle pb-3 overflow-x-auto"
+          role="group"
+          aria-label={language === "es" ? "Secciones del jugador" : "Player sections"}
+        >
           <button
+            type="button"
+            aria-pressed={activeTab === "overview"}
             onClick={() => setActiveTab("overview")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 min-h-11 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-colors shrink-0 ${
               activeTab === "overview"
-                ? "bg-accent text-text-inverse shadow-soft"
+                ? "bg-accent text-[var(--text-inverse)] shadow-soft"
                 : "bg-surface-1 text-text-secondary hover:text-text-primary border border-border-subtle"
             }`}
           >
-            <Icon name="layers" className="h-4 w-4" />
+            {activeTab === "overview" ? <Icon name="check" className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+            <Icon name="layers" className="h-4 w-4" aria-hidden="true" />
             {language === "es" ? "Arquetipo & Radares" : "Archetypes & Radars"}
           </button>
 
           <button
+            type="button"
+            aria-pressed={activeTab === "pizza"}
             onClick={() => setActiveTab("pizza")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 min-h-11 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-colors shrink-0 ${
               activeTab === "pizza"
-                ? "bg-info text-text-inverse shadow-soft"
+                ? "bg-accent text-[var(--text-inverse)] shadow-soft"
                 : "bg-surface-1 text-text-secondary hover:text-text-primary border border-border-subtle"
             }`}
           >
-            <Icon name="pie" className="h-4 w-4" />
+            {activeTab === "pizza" ? <Icon name="check" className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+            <Icon name="pie" className="h-4 w-4" aria-hidden="true" />
             {language === "es" ? "Pizza Percentiles (FBref)" : "FBref Pizza Chart"}
           </button>
 
           <button
+            type="button"
+            aria-pressed={activeTab === "shotchart"}
             onClick={() => setActiveTab("shotchart")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 min-h-11 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-colors shrink-0 ${
               activeTab === "shotchart"
-                ? "bg-info text-text-inverse shadow-soft"
+                ? "bg-accent text-[var(--text-inverse)] shadow-soft"
                 : "bg-surface-1 text-text-secondary hover:text-text-primary border border-border-subtle"
             }`}
           >
-            <Icon name="precision" className="h-4 w-4" />
+            {activeTab === "shotchart" ? <Icon name="check" className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+            <Icon name="precision" className="h-4 w-4" aria-hidden="true" />
             {language === "es" ? "Mapa de Tiros Real" : "NBA Shot Chart"}
           </button>
 
           <button
+            type="button"
+            aria-pressed={activeTab === "doppelgangers"}
             onClick={() => setActiveTab("doppelgangers")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 min-h-11 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-colors shrink-0 ${
               activeTab === "doppelgangers"
-                ? "bg-success text-text-inverse shadow-soft"
+                ? "bg-accent text-[var(--text-inverse)] shadow-soft"
                 : "bg-surface-1 text-text-secondary hover:text-text-primary border border-border-subtle"
             }`}
           >
-            <Icon name="players" className="h-4 w-4" />
+            {activeTab === "doppelgangers" ? <Icon name="check" className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+            <Icon name="players" className="h-4 w-4" aria-hidden="true" />
             {language === "es" ? "Clones Históricos" : "Doppelgängers"}
           </button>
         </div>
@@ -296,11 +325,17 @@ export default function PlayerPage() {
                 </div>
 
                 {/* Stacked Multi-Color Progress Bar */}
-                <div className="h-4 w-full overflow-hidden rounded-full bg-surface-2 flex shadow-inner">
+                <div
+                  className="h-4 w-full overflow-hidden rounded-full bg-surface-2 flex shadow-inner"
+                  role="img"
+                  aria-label={roleBreakdown
+                    .map((item) => `${language === "es" ? item.role_name_es : item.role_name_en}: ${item.percentage}%`)
+                    .join(", ")}
+                >
                   {roleBreakdown.map((item, idx) => (
                     <div
                       key={idx}
-                      className="h-full transition-all duration-700 hover:opacity-90 cursor-pointer"
+                      className="h-full hover:opacity-90"
                       style={{
                         width: `${item.percentage}%`,
                         backgroundColor: item.color,
@@ -330,12 +365,12 @@ export default function PlayerPage() {
                               style={{ backgroundColor: item.color }}
                             />
                             {isPrimary && (
-                              <span className="rounded-[var(--radius-xs)] bg-accent/10 px-1 py-0.2 text-[9px] font-bold text-accent">
-                                ★
+                              <span className="rounded-[var(--radius-xs)] bg-accent/10 px-1 py-0.5 text-caption font-bold text-accent inline-flex items-center">
+                                <Icon name="star" className="h-3 w-3" aria-hidden />
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] font-bold text-text-primary mt-2 line-clamp-2 leading-tight">
+                          <div className="text-caption font-bold text-text-primary mt-2 line-clamp-2 leading-tight">
                             {language === "es" ? item.role_name_es : item.role_name_en}
                           </div>
                         </div>
@@ -431,8 +466,8 @@ export default function PlayerPage() {
                     </div>
                     <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-surface-2">
                       <div
-                        className="h-full rounded-full bg-accent transition-all duration-700"
-                        style={{ width: `${advanced?.ts_pct == null ? 0 : Math.min(advanced.ts_pct * 130, 100)}%` }}
+                        className="h-full w-full origin-left rounded-full bg-accent"
+                        style={{ transform: `scaleX(${advanced?.ts_pct == null ? 0 : Math.min(advanced.ts_pct * 130, 100) / 100})` }}
                       />
                     </div>
                   </div>
@@ -446,8 +481,8 @@ export default function PlayerPage() {
                     </div>
                     <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-surface-2">
                       <div
-                        className="h-full rounded-full bg-info transition-all duration-700"
-                        style={{ width: `${advanced?.usg_pct == null ? 0 : Math.min(advanced.usg_pct * 260, 100)}%` }}
+                        className="h-full w-full origin-left rounded-full bg-info"
+                        style={{ transform: `scaleX(${advanced?.usg_pct == null ? 0 : Math.min(advanced.usg_pct * 260, 100) / 100})` }}
                       />
                     </div>
                   </div>
@@ -461,8 +496,8 @@ export default function PlayerPage() {
                     </div>
                     <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-surface-2">
                       <div
-                        className="h-full rounded-full bg-success transition-all duration-700"
-                        style={{ width: `${advanced?.per == null ? 0 : Math.min((advanced.per / 32) * 100, 100)}%` }}
+                        className="h-full w-full origin-left rounded-full bg-success"
+                        style={{ transform: `scaleX(${advanced?.per == null ? 0 : Math.min((advanced.per / 32) * 100, 100) / 100})` }}
                       />
                     </div>
                   </div>
@@ -476,8 +511,8 @@ export default function PlayerPage() {
                     </div>
                     <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-surface-2">
                       <div
-                        className="h-full rounded-full bg-info transition-all duration-700"
-                        style={{ width: `${advanced?.bpm == null ? 0 : Math.max(Math.min((advanced.bpm + 5) * 10, 100), 10)}%` }}
+                        className="h-full w-full origin-left rounded-full bg-info"
+                        style={{ transform: `scaleX(${advanced?.bpm == null ? 0 : Math.max(Math.min((advanced.bpm + 5) * 10, 100), 10) / 100})` }}
                       />
                     </div>
                   </div>
@@ -534,7 +569,7 @@ export default function PlayerPage() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {doppelData.matches?.map((m: any, idx: number) => {
+                  {doppelData.matches?.map((m: PlayerDoppelgangerMatch, idx: number) => {
                     const traits = language === "es" ? (m.shared_traits_es || []) : (m.shared_traits_en || []);
                     const archetype = language === "es" ? (m.archetype_name_es || m.archetype_name) : (m.archetype_name_en || m.archetype_name);
 
@@ -567,16 +602,17 @@ export default function PlayerPage() {
                           </div>
 
                           <div className="mt-3">
-                            <span className="px-2 py-0.5 rounded-[var(--radius-xs)] bg-surface-1 text-[11px] font-bold text-accent border border-accent/30">
+                            <span className="px-2 py-0.5 rounded-[var(--radius-xs)] bg-surface-1 text-caption font-bold text-accent border border-accent/30">
                               {archetype}
                             </span>
                           </div>
 
                           {traits.length > 0 && (
                             <div className="mt-3 flex flex-wrap gap-1">
-                              {traits.slice(0, 3).map((t: string, tIdx: number) => (
-                                <span key={tIdx} className="text-[10px] bg-surface-1 text-text-primary px-2 py-0.5 rounded-[var(--radius-xs)] border border-border-subtle font-medium">
-                                  ✓ {t}
+                              {traits.slice(0, 3).map((trait: string, tIdx: number) => (
+                                <span key={tIdx} className="inline-flex items-center gap-1 text-caption bg-surface-1 text-text-primary px-2 py-0.5 rounded-[var(--radius-xs)] border border-border-subtle font-medium">
+                                  <Icon name="check" className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                  {trait}
                                 </span>
                               ))}
                             </div>
@@ -584,8 +620,8 @@ export default function PlayerPage() {
                         </div>
 
                         {m.key_comparison_stats && (
-                          <div className="mt-4 pt-3 border-t border-border-subtle grid grid-cols-3 gap-1.5 text-center text-[10px] font-mono">
-                            {Object.entries(m.key_comparison_stats).slice(0, 3).map(([k, vals]: any, sIdx) => (
+                          <div className="mt-4 pt-3 border-t border-border-subtle grid grid-cols-3 gap-1.5 text-center text-caption font-mono">
+                            {Object.entries(m.key_comparison_stats).slice(0, 3).map(([k, vals], sIdx) => (
                               <div key={sIdx} className="bg-surface-1 p-1 rounded-[var(--radius-xs)] border border-border-subtle">
                                 <div className="text-text-muted uppercase font-bold">{k}</div>
                                 <div className="text-text-primary font-extrabold">{vals.comp} vs {vals.target}</div>

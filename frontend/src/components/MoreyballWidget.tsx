@@ -57,7 +57,7 @@ export function MoreyballWidget({ data, className = "" }: MoreyballWidgetProps) 
         
         {/* Main Moreyball Percentage Box */}
         <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-4 text-center">
-          <span className="text-[10px] uppercase font-bold text-text-muted">
+          <span className="text-caption uppercase font-bold text-text-muted">
             {language === "es" ? "Volumen Moreyball" : "Moreyball Ratio"}
           </span>
           <div className="font-mono text-title font-black text-text-primary mt-0.5">
@@ -65,36 +65,36 @@ export function MoreyballWidget({ data, className = "" }: MoreyballWidgetProps) 
           </div>
           <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-surface-3">
             <div
-              className={`h-full rounded-full transition-all duration-700 ${
+              className={`h-full w-full rounded-full origin-left ${
                 isElite ? "bg-success" : "bg-accent"
               }`}
-              style={{ width: `${moreyPercent}%` }}
+              style={{ transform: `scaleX(${Math.max(0, Math.min(1, moreyPercent / 100))})` }}
             />
           </div>
         </div>
 
         {/* Expected Points Per Shot */}
         <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-4 text-center">
-          <span className="text-[10px] uppercase font-bold text-text-muted">
+          <span className="text-caption uppercase font-bold text-text-muted">
             {language === "es" ? "Puntos Esperados por Tiro" : "Expected Points Per Shot"}
           </span>
           <div className="font-mono text-title font-black text-success mt-0.5">
             {data.expected_points_per_shot.toFixed(2)}
           </div>
-          <span className="text-[11px] font-semibold text-text-secondary">
+          <span className="text-caption font-semibold text-text-secondary">
             {language === "es" ? "Media NBA: 1.08 xPPS" : "NBA Avg: 1.08 xPPS"}
           </span>
         </div>
 
         {/* Shot Quality Index (SQI) */}
         <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-4 text-center">
-          <span className="text-[10px] uppercase font-bold text-text-muted">
+          <span className="text-caption uppercase font-bold text-text-muted">
             {language === "es" ? "Shot Quality Index (SQI)" : "Shot Quality Index (SQI)"}
           </span>
           <div className="font-mono text-title font-black text-info mt-0.5">
             {data.shot_quality_index.toFixed(1)}
           </div>
-          <span className="text-[11px] font-semibold text-info">
+          <span className="text-caption font-semibold text-info">
             {language === "es" ? "Percentil Élite" : "Elite Percentile"}
           </span>
         </div>
@@ -105,51 +105,63 @@ export function MoreyballWidget({ data, className = "" }: MoreyballWidgetProps) 
       <div className="space-y-2">
         <div className="flex items-center justify-between text-caption font-bold text-text-primary">
           <span>{language === "es" ? "Desglose por Zona de Tiro" : "Shot Zone Distribution"}</span>
-          <span className="text-text-muted text-[11px] font-normal">100% de tiros intentados</span>
+          <span className="text-text-muted text-caption font-normal">
+            {language === "es" ? "100% de tiros intentados" : "100% of field goal attempts"}
+          </span>
         </div>
 
         {/* Segmented Stacked Bar */}
-        <div className="h-4 w-full overflow-hidden rounded-full bg-surface-2 flex shadow-inner">
+        <div
+          className="h-4 w-full overflow-hidden rounded-full bg-surface-2 flex shadow-inner"
+          role="img"
+          aria-label={`${language === "es" ? "Distribución de tiros" : "Shot distribution"}: ${language === "es" ? "Aro" : "Rim"} ${rimPercent}%, ${language === "es" ? "Media distancia" : "Mid-range"} ${midPercent}%, ${language === "es" ? "Triples" : "3-pointers"} ${threePercent}%`}
+        >
           <div
-            className="h-full bg-info transition-all duration-700"
+            className="h-full bg-info"
             style={{ width: `${rimPercent}%` }}
-            title={`Aro (<5ft): ${rimPercent}%`}
+            title={`${language === "es" ? "Aro (<5ft)" : "Rim (<5ft)"}: ${rimPercent}%`}
           />
           <div
-            className="h-full bg-warning transition-all duration-700"
+            className="h-full bg-warning"
             style={{ width: `${midPercent}%` }}
-            title={`Media Distancia (10-22ft): ${midPercent}%`}
+            title={`${language === "es" ? "Media Distancia (10-22ft)" : "Mid-Range (10-22ft)"}: ${midPercent}%`}
           />
           <div
-            className="h-full bg-accent transition-all duration-700"
+            className="h-full bg-accent"
             style={{ width: `${threePercent}%` }}
-            title={`Triples (>22ft): ${threePercent}%`}
+            title={`${language === "es" ? "Triples (>22ft)" : "3-Pointers (>22ft)"}: ${threePercent}%`}
           />
         </div>
 
         {/* Zone Labels Grid */}
         <div className="grid grid-cols-3 gap-2 pt-2 text-caption">
           <div className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-[var(--radius-sm)] bg-info shrink-0" />
+            <span className="h-3 w-3 rounded-[var(--radius-sm)] bg-info shrink-0" aria-hidden="true" />
             <div>
               <div className="font-bold text-text-primary">{language === "es" ? "Aro (<5ft)" : "Rim (<5ft)"}</div>
-              <div className="font-mono text-caption text-text-secondary">{rimPercent}% de tiros</div>
+              <div className="font-mono text-caption text-text-secondary">
+                {rimPercent}% {language === "es" ? "de tiros" : "of shots"}
+              </div>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-[var(--radius-sm)] bg-warning shrink-0" />
+            <span className="h-3 w-3 rounded-[var(--radius-sm)] bg-warning shrink-0" aria-hidden="true" />
             <div>
               <div className="font-bold text-text-primary">{language === "es" ? "Media Distancia" : "Mid-Range"}</div>
-              <div className="font-mono text-caption text-text-secondary">{midPercent}% de tiros</div>
+              <div className="font-mono text-caption text-text-secondary">
+                {midPercent}% {language === "es" ? "de tiros" : "of shots"}
+              </div>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-[var(--radius-sm)] bg-accent shrink-0" />
+            <span className="h-3 w-3 rounded-[var(--radius-sm)] bg-accent shrink-0" aria-hidden="true" />
             <div>
               <div className="font-bold text-text-primary">{language === "es" ? "Triples (>22ft)" : "3-Pointers"}</div>
-              <div className="font-mono text-caption text-text-secondary">{threePercent}% de tiros</div>
+              <div className="font-mono text-caption text-text-secondary">
+                {threePercent}% {language === "es" ? "de tiros" : "of shots"}
+              </div>
             </div>
           </div>
         </div>

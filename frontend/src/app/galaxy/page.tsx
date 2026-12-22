@@ -15,16 +15,37 @@ export default function GalaxyPage() {
   const [players, setPlayers] = useState<GalaxyPlayerPoint[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [retryToken, setRetryToken] = useState<number>(0);
   const [isCommandOpen, setIsCommandOpen] = useState<boolean>(false);
+
+  const handleRetry = () => {
+    setLoading(true);
+    setError(null);
+    setRetryToken((prev) => prev + 1);
+  };
 
   useEffect(() => {
     if (!seasonId) return;
-    setLoading(true);
-    getGalaxyMap(seasonId)
-      .then((data) => setPlayers(data))
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : t("page_error_description")))
-      .finally(() => setLoading(false));
-  }, [seasonId, t]);
+    let cancelled = false;
+    async function loadGalaxy(activeSeasonId: number) {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await getGalaxyMap(activeSeasonId);
+        if (!cancelled) setPlayers(data);
+      } catch (err: unknown) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : t("page_error_description"));
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    loadGalaxy(seasonId);
+    return () => {
+      cancelled = true;
+    };
+  }, [seasonId, retryToken, t]);
 
   return (
     <div className="min-h-screen bg-surface-1 text-text-primary selection:bg-accent/10 selection:text-accent">
@@ -47,7 +68,7 @@ export default function GalaxyPage() {
         {loading ? (
           <DataState variant="loading" />
         ) : error ? (
-          <DataState variant="error" description={error} onRetry={() => window.location.reload()} />
+          <DataState variant="error" description={error} onRetry={handleRetry} />
         ) : players.length === 0 ? (
           <DataState variant="empty" />
         ) : (

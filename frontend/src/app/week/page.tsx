@@ -249,7 +249,7 @@ export default function WeekViewPage() {
                   onClick={() => fetchWeekData(true)}
                   disabled={refreshing || loading}
                   aria-label={isEs ? "Actualizar datos semanales" : "Refresh week data"}
-                  className="inline-flex items-center gap-2 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 px-4 py-2 text-caption font-bold text-text-primary shadow-soft transition hover:bg-surface-2 hover:text-text-primary focus:outline-none focus:ring-2 focus:ring-info/50 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 min-h-11 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 px-4 py-2 text-caption font-bold text-text-primary shadow-soft transition hover:bg-surface-2 hover:text-text-primary focus-visible:ring-2 focus-visible:ring-info/50 disabled:opacity-50"
                 >
                   <Icon name="refresh"
                     className={`h-3.5 w-3.5 text-text-secondary ${refreshing ? "animate-spin" : ""}`}
@@ -318,18 +318,20 @@ export default function WeekViewPage() {
               {/* Left: Days selector & Candidate Toggle */}
               <div className="flex flex-wrap items-center gap-3">
                 {/* Window Range Selector */}
-                <div className="inline-flex rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 p-1">
+                <div className="inline-flex rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 p-1" role="group" aria-label={isEs ? "Ventana de días" : "Day window"}>
                   {[7, 10, 14].map((d) => (
                     <button
                       key={d}
                       type="button"
+                      aria-pressed={days === d}
                       onClick={() => setDays(d)}
-                      className={`rounded-[var(--radius-md)] px-3 py-1 text-caption font-bold transition ${
+                      className={`inline-flex items-center gap-1 min-h-11 rounded-[var(--radius-md)] px-3 py-1 text-caption font-bold transition ${
                         days === d
                           ? "bg-surface-1 text-info shadow-soft"
                           : "text-text-secondary hover:text-text-primary"
                       }`}
                     >
+                      {days === d ? <Icon name="check" className="h-3.5 w-3.5" aria-hidden="true" /> : null}
                       {d} {isEs ? "días" : "days"}
                     </button>
                   ))}
@@ -347,44 +349,48 @@ export default function WeekViewPage() {
               </div>
 
               {/* Right: Team search input */}
-              <div className="relative w-full md:w-64">
-                <Icon name="search" className="absolute left-3 top-2.5 h-4 w-4 text-text-muted" />
+              <form role="search" onSubmit={(e) => e.preventDefault()} className="relative w-full md:w-64">
+                <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted" aria-hidden="true" />
                 <input
-                  type="text"
+                  type="search"
                   value={teamSearch}
                   onChange={(e) => setTeamSearch(e.target.value)}
                   placeholder={isEs ? "Filtrar por equipo..." : "Filter by team..."}
                   aria-label={isEs ? "Buscar equipo" : "Search team"}
-                  className="w-full rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 py-1.5 pl-9 pr-3 text-caption text-text-primary placeholder:text-text-muted focus:border-info/30 focus:outline-none focus:ring-1 focus:ring-info/50"
+                  className="w-full rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 min-h-11 py-1.5 pl-9 pr-3 text-base md:text-caption text-text-primary placeholder:text-text-muted focus:border-info/30 focus-visible:ring-1 focus-visible:ring-info/50"
                 />
-              </div>
+              </form>
             </div>
 
             {/* Day Filter Chips */}
             {availableDays.length > 0 && (
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none" role="group" aria-label={isEs ? "Filtro por día" : "Day filter"}>
                 <button
                   type="button"
+                  aria-pressed={selectedDay === "all"}
                   onClick={() => setSelectedDay("all")}
-                  className={`shrink-0 rounded-[var(--radius-md)] px-3 py-1 text-caption font-semibold transition ${
+                  className={`shrink-0 inline-flex items-center gap-1 min-h-11 rounded-[var(--radius-md)] px-3 py-1 text-caption font-semibold transition ${
                     selectedDay === "all"
                       ? "bg-surface-3 text-text-primary"
                       : "bg-surface-2 text-text-primary hover:bg-surface-3"
                   }`}
                 >
+                  {selectedDay === "all" ? <Icon name="check" className="h-3.5 w-3.5" aria-hidden="true" /> : null}
                   {isEs ? "Todos los días" : "All days"}
                 </button>
                 {availableDays.map((d) => (
                   <button
                     key={d.date}
                     type="button"
+                    aria-pressed={selectedDay === d.date}
                     onClick={() => setSelectedDay(d.date)}
-                    className={`shrink-0 rounded-[var(--radius-md)] px-3 py-1 text-caption font-semibold transition ${
+                    className={`shrink-0 inline-flex items-center gap-1 min-h-11 rounded-[var(--radius-md)] px-3 py-1 text-caption font-semibold transition ${
                       selectedDay === d.date
-                        ? "bg-info text-text-inverse"
+                        ? "bg-info text-[var(--text-inverse)]"
                         : "bg-surface-2 text-text-primary hover:bg-surface-3"
                     }`}
                   >
+                    {selectedDay === d.date ? <Icon name="check" className="h-3.5 w-3.5" aria-hidden="true" /> : null}
                     <span>{isEs ? d.es : d.en}</span>
                     <span className="ml-1 opacity-70">
                       {d.date.substring(5)}
@@ -402,13 +408,13 @@ export default function WeekViewPage() {
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           {/* Error State */}
           {error && (
-            <div className="rounded-[var(--radius-card)] border border-danger/30 bg-danger/10 p-6 text-center space-y-3">
+            <div role="alert" className="rounded-[var(--radius-card)] border border-danger/30 bg-danger/10 p-6 text-center space-y-3">
               <Icon name="statusError" className="mx-auto h-8 w-8 text-danger" />
               <p className="text-body font-bold text-danger">{error}</p>
               <button
                 type="button"
                 onClick={() => fetchWeekData()}
-                className="rounded-[var(--radius-lg)] bg-danger px-4 py-2 text-caption font-bold text-text-inverse shadow-soft hover:bg-danger"
+                className="min-h-11 rounded-[var(--radius-lg)] bg-danger px-4 py-2 text-caption font-bold text-[var(--text-inverse)] shadow-soft hover:bg-danger/90"
               >
                 {isEs ? "Reintentar" : "Retry"}
               </button>
@@ -454,7 +460,7 @@ export default function WeekViewPage() {
                     setSelectedDay("all");
                     setOnlyCandidates(false);
                   }}
-                  className="rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 px-4 py-2 text-caption font-bold text-text-primary hover:bg-surface-2"
+                  className="min-h-11 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 px-4 py-2 text-caption font-bold text-text-primary hover:bg-surface-2"
                 >
                   {isEs ? "Limpiar filtros" : "Clear filters"}
                 </button>
@@ -574,7 +580,7 @@ function GameCard({
           <Icon name="clock" className="h-3.5 w-3.5 text-text-muted" />
           <span>{game.local_time} CST</span>
           {champion_prediction && (
-            <span className="rounded-[var(--radius-sm)] bg-info/10 px-2 py-0.5 text-[11px] font-extrabold text-info">
+            <span className="rounded-[var(--radius-sm)] bg-info/10 px-2 py-0.5 text-caption font-extrabold text-info">
               {champion_prediction.projected_margin >= 0
                 ? `${home_team.abbreviation} +${champion_prediction.projected_margin.toFixed(1)} pts`
                 : `${away_team.abbreviation} +${Math.abs(champion_prediction.projected_margin).toFixed(1)} pts`}
@@ -613,7 +619,7 @@ function GameCard({
               <span className="text-body font-black text-text-primary">
                 {away_team.abbreviation}
               </span>
-              <span className="text-[10px] uppercase font-bold text-text-muted">
+              <span className="text-caption uppercase font-bold text-text-muted">
                 {isEs ? "Visita" : "Away"}
               </span>
             </div>
@@ -627,7 +633,7 @@ function GameCard({
         <div className="flex items-center justify-end gap-3 text-right">
           <div>
             <div className="flex items-center justify-end gap-1.5">
-              <span className="text-[10px] uppercase font-bold text-text-muted">
+              <span className="text-caption uppercase font-bold text-text-muted">
                 {isEs ? "Local" : "Home"}
               </span>
               <span className="text-body font-black text-text-primary">
@@ -655,24 +661,32 @@ function GameCard({
             <span>
               {away_team.abbreviation} {pAwayModel != null ? `${(pAwayModel * 100).toFixed(1)}%` : "-"}
             </span>
-            <span className="text-[11px] font-extrabold text-info">
+            <span className="text-caption font-extrabold text-info">
               {isEs ? "Modelo Campeón (Elo)" : "Champion Model (Elo)"}
             </span>
             <span>
               {pHomeModel != null ? `${(pHomeModel * 100).toFixed(1)}%` : "-"} {home_team.abbreviation}
             </span>
           </div>
-          <div className="h-2 w-full rounded-full bg-surface-2 overflow-hidden flex">
+          <div
+            className="h-2 w-full rounded-full bg-surface-2 overflow-hidden flex"
+            role="img"
+            aria-label={`${isEs ? "Modelo" : "Model"}: ${away_team.abbreviation} ${pAwayModel != null ? `${(pAwayModel * 100).toFixed(1)}%` : "-"}, ${home_team.abbreviation} ${pHomeModel != null ? `${(pHomeModel * 100).toFixed(1)}%` : "-"}`}
+          >
             <div
-              className="bg-info transition-all duration-300"
+              className="bg-info"
               style={{ width: `${(pAwayModel || 0.5) * 100}%` }}
-              title={`Away Model: ${((pAwayModel || 0) * 100).toFixed(1)}%`}
+              title={`${away_team.abbreviation}: ${((pAwayModel || 0) * 100).toFixed(1)}%`}
             />
             <div
-              className="bg-info transition-all duration-300"
+              className="bg-accent"
               style={{ width: `${(pHomeModel || 0.5) * 100}%` }}
-              title={`Home Model: ${((pHomeModel || 0) * 100).toFixed(1)}%`}
+              title={`${home_team.abbreviation}: ${((pHomeModel || 0) * 100).toFixed(1)}%`}
             />
+          </div>
+          <div className="flex items-center gap-3 text-caption text-text-secondary">
+            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-info" aria-hidden="true" />{away_team.abbreviation}</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />{home_team.abbreviation}</span>
           </div>
         </div>
 
@@ -682,24 +696,22 @@ function GameCard({
             <span>
               {away_team.abbreviation} {pAwayFair != null ? `${(pAwayFair * 100).toFixed(1)}%` : "-"}
             </span>
-            <span className="text-[10px] font-bold text-text-muted">
+            <span className="text-caption font-bold text-text-muted">
               {isEs ? "Mercado Sharp (Pinnacle devig)" : "Sharp Market (Pinnacle devig)"}
             </span>
             <span>
               {pHomeFair != null ? `${(pHomeFair * 100).toFixed(1)}%` : "-"} {home_team.abbreviation}
             </span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-surface-2 overflow-hidden flex">
+          <div
+            className="h-1.5 w-full rounded-full bg-surface-2 overflow-hidden flex"
+            role="img"
+            aria-label={`${isEs ? "Mercado" : "Market"}: ${away_team.abbreviation} ${pAwayFair != null ? `${(pAwayFair * 100).toFixed(1)}%` : "-"}, ${home_team.abbreviation} ${pHomeFair != null ? `${(pHomeFair * 100).toFixed(1)}%` : "-"}`}
+          >
             {pAwayFair != null && pHomeFair != null ? (
               <>
-                <div
-                  className="bg-surface-3 transition-all duration-300"
-                  style={{ width: `${pAwayFair * 100}%` }}
-                />
-                <div
-                  className="bg-surface-3 transition-all duration-300"
-                  style={{ width: `${pHomeFair * 100}%` }}
-                />
+                <div className="bg-info/60" style={{ width: `${pAwayFair * 100}%` }} />
+                <div className="bg-accent/60" style={{ width: `${pHomeFair * 100}%` }} />
               </>
             ) : (
               <div className="w-full bg-surface-3" />
@@ -737,7 +749,7 @@ function GameCard({
             type="button"
             onClick={() => onToggleDrawer("away")}
             aria-expanded={expanded.away}
-            className="flex-1 inline-flex items-center justify-between rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-1.5 text-[11px] font-bold text-text-primary hover:bg-surface-2 transition"
+            className="flex-1 min-h-11 inline-flex items-center justify-between rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-1.5 text-caption font-bold text-text-primary hover:bg-surface-3 transition"
           >
             <div className="flex items-center gap-1.5 truncate">
               <Icon name="risk" className="h-3.5 w-3.5 text-danger shrink-0" />
@@ -758,7 +770,7 @@ function GameCard({
             type="button"
             onClick={() => onToggleDrawer("home")}
             aria-expanded={expanded.home}
-            className="flex-1 inline-flex items-center justify-between rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-1.5 text-[11px] font-bold text-text-primary hover:bg-surface-2 transition"
+            className="flex-1 min-h-11 inline-flex items-center justify-between rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-1.5 text-caption font-bold text-text-primary hover:bg-surface-3 transition"
           >
             <div className="flex items-center gap-1.5 truncate">
               <Icon name="risk" className="h-3.5 w-3.5 text-danger shrink-0" />
@@ -781,7 +793,7 @@ function GameCard({
             type="button"
             onClick={() => onToggleDrawer("challengers")}
             aria-expanded={expanded.challengers}
-            className="w-full inline-flex items-center justify-between rounded-[var(--radius-lg)] border border-accent/30 bg-accent/10 px-3 py-1 text-[11px] font-bold text-accent hover:bg-accent/10 transition"
+            className="w-full min-h-11 inline-flex items-center justify-between rounded-[var(--radius-lg)] border border-accent/30 bg-accent/10 px-3 py-1 text-caption font-bold text-accent hover:bg-accent/15 transition"
           >
             <span className="flex items-center gap-1.5">
               <Icon name="percent" className="h-3.5 w-3.5 text-accent" />
@@ -840,7 +852,7 @@ function GameCard({
                     <span className="font-extrabold text-text-primary">
                       {cp.model_name}
                     </span>
-                    <span className="text-[10px] text-text-muted ml-1">
+                    <span className="text-caption text-text-muted ml-1">
                       v{cp.model_version}
                     </span>
                   </div>
@@ -853,7 +865,7 @@ function GameCard({
                       {home_team.abbreviation} {(cp.p_home * 100).toFixed(1)}%
                     </span>
                     {cp.projected_margin != null && (
-                      <span className="text-[10px] bg-accent/10 text-accent px-1.5 py-0.5 rounded-[var(--radius-xs)] font-mono font-bold">
+                      <span className="text-caption bg-accent/10 text-accent px-1.5 py-0.5 rounded-[var(--radius-xs)] font-mono font-bold">
                         {cp.projected_margin >= 0 ? `+${cp.projected_margin}` : cp.projected_margin}
                       </span>
                     )}
@@ -903,11 +915,11 @@ function SideMarketCard({
           {teamAbbr} {isEs ? "Moneyline" : "Moneyline"}
         </span>
         {isCandidate ? (
-          <span className="rounded-[var(--radius-sm)] bg-success/10 px-1.5 py-0.5 text-[10px] font-black text-success">
+          <span className="rounded-[var(--radius-sm)] bg-success/10 px-1.5 py-0.5 text-caption font-black text-success">
             +EV
           </span>
         ) : (
-          <span className="text-[10px] font-bold text-text-muted">
+          <span className="text-caption font-bold text-text-muted">
             {market.reason === "ok" ? "OK" : formatReason(market.reason)}
           </span>
         )}
@@ -920,12 +932,12 @@ function SideMarketCard({
             {market.best_price ? market.best_price.toFixed(2) : "-"}
           </span>
           {market.best_price_american != null && (
-            <span className="text-[11px] font-mono text-text-secondary">
+            <span className="text-caption font-mono text-text-secondary">
               ({market.best_price_american > 0 ? `+${market.best_price_american}` : market.best_price_american})
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1.5 text-[10px] text-text-secondary">
+        <div className="flex items-center gap-1.5 text-caption text-text-secondary">
           <span className="font-extrabold uppercase text-text-primary">
             {market.best_book || (isEs ? "Sin cuota" : "No quote")}
           </span>
@@ -942,7 +954,7 @@ function SideMarketCard({
       </div>
 
       {/* Edge & EV */}
-      <div className="pt-1 border-t border-border-subtle flex items-center justify-between text-[11px]">
+      <div className="pt-1 border-t border-border-subtle flex items-center justify-between text-caption">
         <span className="text-text-secondary">{isEs ? "Ventaja:" : "Edge:"}</span>
         <span
           className={`font-black ${
@@ -999,20 +1011,20 @@ function InjuryEntriesList({
             <div className="space-y-0.5">
               <p className="font-bold text-text-primary">{ent.player_name}</p>
               {ent.reason && (
-                <p className="text-[11px] text-text-secondary leading-tight">
+                <p className="text-caption text-text-secondary leading-tight">
                   {ent.reason}
                 </p>
               )}
             </div>
             <div className="text-right shrink-0">
               <span
-                className={`inline-block rounded-[var(--radius-xs)] px-1.5 py-0.5 text-[10px] font-black border ${badgeClass}`}
+                className={`inline-block rounded-[var(--radius-xs)] px-1.5 py-0.5 text-caption font-black border ${badgeClass}`}
               >
                 {ent.status}
               </span>
               {ent.impact != null && ent.impact >= 0.5 && (
                 <p
-                  className="text-[10px] font-mono font-bold text-danger mt-0.5"
+                  className="text-caption font-mono font-bold text-danger mt-0.5"
                   title={
                     isEs
                       ? "Puntos de margen estimados que pierde el equipo sin este jugador (modelo de lesiones)"
@@ -1023,7 +1035,7 @@ function InjuryEntriesList({
                 </p>
               )}
               {ent.availability_prob != null && (
-                <p className="text-[10px] font-mono text-text-muted mt-0.5">
+                <p className="text-caption font-mono text-text-muted mt-0.5">
                   {Math.round(ent.availability_prob * 100)}% prob
                 </p>
               )}
