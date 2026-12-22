@@ -21,7 +21,7 @@ cd backend && python -m pytest tests -q                   # 1,223 collected (1,1
 python scripts/run_tick.py --dry-run                      # what the scheduled tick would do (no network, no writes)
 python scripts/paper_report.py                            # performance, CLV, model skill, model league
 python scripts/model_league.py status                     # champion/challenger table
-python -m alembic current                                 # must equal the head (e2a5c9d3f7b1)
+python -m alembic current                                 # must equal the head (f4b8d2e6a1c9)
 ```
 
 ## 2. Non-negotiable rules
@@ -56,7 +56,7 @@ backend/
     analytics/         # pure math: elo.py, features.py, betting_policy.py, props_engine.py
     services/          # business logic (see §5); tick.py orchestrates the pipeline, dashboard.py builds the read-only summary
     repositories/, etl/
-  alembic/versions/    # 001 → ad04e02dc85c → 4125a71b06bf → 9c3e5a7d1f42 → b7d41e9a2c85 → c4e8a1d63f27 → d7a2f5b81c39 → e3f8b1a4c9d2 → f1a9c3d7e5b2 → a2c4e6f8b1d3 → b3d5f7a9c1e4 → c5e7a9b1d3f6 → d6f8b0c2e4a7 → a8c2e4f6b0d1 → e9b1d3f5a7c2 → f3c5e7a9b2d4 (oddspapi tables) → a4d6f8b0c3e5 (injury backfill slots) → c7e9a1b3d5f8 (line_move strategy) → e2a5c9d3f7b1 (head: clv_line_adjusted_pct)
+  alembic/versions/    # 001 → ad04e02dc85c → 4125a71b06bf → 9c3e5a7d1f42 → b7d41e9a2c85 → c4e8a1d63f27 → d7a2f5b81c39 → e3f8b1a4c9d2 → f1a9c3d7e5b2 → a2c4e6f8b1d3 → b3d5f7a9c1e4 → c5e7a9b1d3f6 → d6f8b0c2e4a7 → a8c2e4f6b0d1 → e9b1d3f5a7c2 → f3c5e7a9b2d4 (oddspapi tables) → a4d6f8b0c3e5 (injury backfill slots) → c7e9a1b3d5f8 (line_move strategy) → e2a5c9d3f7b1 (clv_line_adjusted_pct) → f4b8d2e6a1c9 (head: clv_line_adjusted_pct stored as a fraction)
   scripts/             # CLIs: run_tick, paper_report, model_league, model_lab, backfill_elo, record_predictions, capture_odds_snapshot, bulk_ingest_nba, fetch_news, snapshot_rosters, ...
   tests/               # pytest suite (offline); tests/synthetic_league.py generates fake leagues
 frontend/              # Next.js app: `/` betting dashboard, `/analytics` the old home, AppShell + BranchedMenu shell, Tabler icon registry, D3 chart primitives; npm run dev | build | start | lint | check:icons
@@ -98,7 +98,7 @@ Each step is isolated (a failure never blocks `record`); a lock file prevents ov
 | OddsPapi paths | `services/oddspapi_client.py`, `services/oddspapi.py`, `services/line_movement.py`, `scripts/oddspapi_backfill.py`, `scripts/line_movement_report.py` | Main-line Pinnacle path per finished game, cut at the real tip; `op_pinnacle` is **not** sharp; recovered closes (`closing_oddspapi`) appear only on labelled "incl. recovered" lines of Pinnacle CLV and Brier vs market. Older seasons go to `oddspapi_quote` (no `game` rows). |
 | Line-move live test | `services/line_movement.py`, `services/line_move_strategy.py`, `services/line_move_report.py`, `scripts/register_line_move.py` | D-71. The D-68 move ridge bets only at the **bettable instant** (both teams' previous games final + 30 min, a capture at or after it), features as of that instant; offline leak-safe CLV: spreads >= 0.25 +0.39 pts (n 400), totals >= 0.5 +1.07 (n 83), ROI at Pinnacle's price spans zero. Live: `model_version` `line_move` (role `shadow`), strategy `line_move`, one decision per game/market, flat 1 u at the best price at Pinnacle's line; excluded from the aggregate report lines, shown as LIVE TEST. |
 | Settlement and CLV | `services/settlement.py`, `results_sync.py` | h2h, spreads and totals. CLV only for games with a `closing` marker, same book/market/side/line; otherwise NULL. |
-| Line-adjusted CLV | `services/settlement.py` (`_maybe_fill_line_adjusted_clv`) | `clv_line_adjusted_pct` (migration `e2a5c9d3f7b1`), spreads/totals only: Pinnacle's de-vigged close translated to the bet line with a Gaussian margin shift (`σ = 14.14`); NULL for h2h and non-Pinnacle books. |
+| Line-adjusted CLV | `services/settlement.py` (`_maybe_fill_line_adjusted_clv`) | `clv_line_adjusted_pct` (migration `e2a5c9d3f7b1`; stored as a decimal fraction like `clv_pct` since `f4b8d2e6a1c9`, which converted the legacy x100 rows on 2026-12-22), spreads/totals only: Pinnacle's de-vigged close translated to the bet line with a Gaussian margin shift (`σ = 14.14`); NULL for h2h and non-Pinnacle books. |
 | Evaluation | `services/model_evaluation.py`, `league_report.py`, `paper_report.py` | Paired per-game log loss (primary), Brier, margin NLL, Brier vs Pinnacle's de-vigged close; seeded paired bootstrap. |
 | Promotion | `services/model_promotion.py`, `scripts/model_league.py` | Gates in §6. Audit trail in `model_evaluation`. Kill switch `LEARNING_AUTOPROMOTE`. |
 | Candidate lab | `services/model_lab.py`, `scripts/model_lab.py` | Time-split: select on seasons [T-9, T-2], hold-out [T-1, T]; Elo random search (40 configs, seed) + `margin_features`; historical gate: hold-out log-loss gain ≥ 0.0005 and materially different. |
@@ -170,12 +170,14 @@ Rejected/not done: paid odds feeds (OpticOdds ~$5k/mo), scraping ESPN/OddsPortal
 - **Retained legacy data and ETL**: The three tracked `nba_active_player_stats_*.xlsx` files and `backend/app/etl/pipeline.py` are deliberately retained because `backend/scripts/seed_database.py` and `backend/app/services/data_update.py` actively read them. Dead prototype files (`api.py`, `nba_data_processor.py`, `nba_player_analyzer.py`, `nba_player_data.py`, `cluster_means_report.xlsx`) were removed under ROADMAP item 10, and report generation logic was moved to `backend/app/services/scouting_report/`.
 - **Deploy discipline incident (2026-11-12 → 11-28)**: Mejora 1 (`feat/clv-line-adjusted-api-guard`) and Mejora 3 (`feat/tick-segregation-shrinkage`) were merged into the local `main` checkout but (a) `alembic upgrade head` was never run, so the tick's `settle` and `clv` stages failed with `UndefinedColumn` for 16 days and `paper_report.py` crashed; (b) the new systemd units were never installed; (c) the merges were never pushed to `origin`. Rule: after merging anything to `main` on the production PC, run the full lockstep deploy of §7 — `alembic current` must equal the head, reinstall any changed `scripts/systemd/` units, and `git push` — not just `git pull`.
 
+- **Results finalization stall (2026-11-28 → 12-22)**: `log_lineups.py` pre-sets `game.nba_game_id`, and `results_sync.py` treated those ids as already `taken`, so games whose player logs were stored never finalized (137 games, ~440 bets unsettled, Elo frozen). Fixed in `fix/results-finalization-stall`: games finalize from stored `player_game_log` rows, linked matches keep the date tolerance (a postponed game replayed weeks later never inherits the replay score), only game types 2/4/5/6 finalize, and the Elo catch-up count matches `EloRatingService.load_games`. The first tick after deploy finalized 136 games and settled 442 bets. Watch `results: 0 game(s) finalized` for days while games are being played: it is a stall, not a quiet day.
+
 ## 9. State of the system (as of 2026-11-28)
 
 | Metric | Value |
 |--------|-------|
 | Tests | 1,223 collected in `backend/tests` (1,122 `def test_` functions; 4 skipped without PowerShell), all offline and deterministic; frontend `tsc --noEmit` clean |
-| Database | PostgreSQL 18, 412 MB, Alembic head `e2a5c9d3f7b1` (upgraded 2026-11-28); 23 seasons of game logs (2003-04..2025-26) |
+| Database | PostgreSQL 18, 412 MB, Alembic head `f4b8d2e6a1c9` (upgraded 2026-12-22); 23 seasons of game logs (2003-04..2025-26) |
 | Capture | Odds API credits left: 26 on 2026-11-28 — at the 25 floor, so the opening step aborts and no fresh quotes mean no new bets since 2026-11-12; the quota resets 2026-12-01 |
 | Paper trading (2026-10-20 → 11-12) | flat 172 bets, P/L −29.13 u, ROI −18.1%; `kelly_fractional` 141 bets −35.86 u (−23.3%); `kelly_shrunk` 105 bets −6.99 u (−6.5%); `market_edge` 45 bets −11.32 u (−25.9%); `line_move` LIVE TEST 23 bets +4.32 u (tiny sample); `calibrated` 0 bets (`w = 0`) |
 | CLV | Pinnacle-referenced per-game CLV: 78 games mean +0.49%, SE 1.28% (not significant); the same-book average +3.7% flat is survivorship-biased (lines that did not move) |
