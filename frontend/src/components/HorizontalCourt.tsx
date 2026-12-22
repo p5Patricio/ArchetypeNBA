@@ -285,7 +285,7 @@ export function HorizontalCourt({
                       className="object-cover object-top"
                       unoptimized
                     />
-                    <span className="absolute top-0.5 left-0.5 rounded-[var(--radius-xs)] bg-accent px-1 text-[11px] leading-tight font-mono font-black tracking-tight text-text-inverse shadow-soft">
+                    <span className="absolute top-0.5 left-0.5 rounded-[var(--radius-xs)] bg-accent px-1 text-[11px] leading-tight font-mono font-black tracking-tight text-on-accent shadow-soft">
                       {p.pos}
                     </span>
                     {slot.is_best_season && (
@@ -298,12 +298,12 @@ export function HorizontalCourt({
                     )}
                   </button>
 
-                  {/* Player label pill */}
-                  <div className="mt-1 hidden sm:flex flex-col items-center">
-                    <span className="max-w-[104px] truncate rounded-[var(--radius-sm)] bg-surface-3 px-1.5 py-0.5 text-caption font-black text-text-primary shadow-soft">
+                  {/* Player label pill with opaque plate so court lines never cross text */}
+                  <div className="mt-1 hidden sm:flex flex-col items-center rounded-[var(--radius-sm)] border border-accent/35 bg-surface-1 px-1.5 py-0.5 shadow-soft">
+                    <span className="max-w-[104px] truncate text-caption leading-tight font-black text-text-primary">
                       {slot.player_name.split(" ").slice(-1)[0]}
                     </span>
-                    <span className="text-caption font-mono font-bold text-accent">
+                    <span className="text-caption leading-tight font-mono font-bold text-accent">
                       {slot.season_label} • {slot.ppg}p
                     </span>
                   </div>
@@ -331,7 +331,7 @@ export function HorizontalCourt({
                   aria-label={t("court_add_slot", { pos: p.pos, team: team1Name })}
                   className="group flex min-h-11 min-w-11 flex-col items-center justify-center rounded-[var(--radius-card)] border-2 border-dashed border-accent/40 bg-accent/10 p-1.5 sm:p-2 text-center shadow-soft backdrop-blur-xs transition hover:border-accent hover:bg-surface-1 hover:scale-105 active:scale-95 cursor-pointer"
                 >
-                  <div className="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-[var(--radius-lg)] bg-accent/10 text-accent transition group-hover:bg-accent group-hover:text-text-inverse">
+                  <div className="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-[var(--radius-lg)] bg-accent/10 text-accent transition group-hover:bg-accent group-hover:text-on-accent">
                     <Icon name="plus" className="h-4 w-4 sm:h-5 sm:w-5" />
                   </div>
                   <span className="mt-0.5 text-[11px] font-mono font-black tracking-wide text-accent">
@@ -388,12 +388,12 @@ export function HorizontalCourt({
                     )}
                   </button>
 
-                  {/* Player label pill */}
-                  <div className="mt-1 hidden sm:flex flex-col items-center">
-                    <span className="max-w-[104px] truncate rounded-[var(--radius-sm)] bg-surface-3 px-1.5 py-0.5 text-caption font-black text-text-primary shadow-soft">
+                  {/* Player label pill with opaque plate so court lines never cross text */}
+                  <div className="mt-1 hidden sm:flex flex-col items-center rounded-[var(--radius-sm)] border border-info/35 bg-surface-1 px-1.5 py-0.5 shadow-soft">
+                    <span className="max-w-[104px] truncate text-caption leading-tight font-black text-text-primary">
                       {slot.player_name.split(" ").slice(-1)[0]}
                     </span>
-                    <span className="text-caption font-mono font-bold text-info">
+                    <span className="text-caption leading-tight font-mono font-bold text-info">
                       {slot.season_label} • {slot.ppg}p
                     </span>
                   </div>

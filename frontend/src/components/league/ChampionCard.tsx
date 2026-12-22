@@ -56,7 +56,7 @@ export function ChampionCard({ champion, loading }: ChampionCardProps) {
       {/* Header Info */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-warning/30 pb-6 mb-6">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-card)] bg-gradient-to-br from-warning to-accent text-text-primary shadow-soft shadow-amber-500/20 shrink-0">
+          <div className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-card)] bg-gradient-to-br from-warning to-accent text-on-accent shadow-soft shadow-amber-500/20 shrink-0">
             <Icon name="champion" className="h-6 w-6" />
           </div>
           <div>

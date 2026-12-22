@@ -136,7 +136,7 @@ export default function MatchupsPage() {
                   />
                   <button
                     type="submit"
-                    className="min-h-11 rounded-[var(--radius-lg)] bg-accent hover:bg-accent text-text-inverse px-5 py-2 text-caption font-bold transition shadow-soft shrink-0 cursor-pointer"
+                    className="min-h-11 rounded-[var(--radius-lg)] bg-accent hover:bg-accent text-on-accent px-5 py-2 text-caption font-bold transition shadow-soft shrink-0 cursor-pointer"
                   >
                     {t("common_search")}
                   </button>
@@ -156,7 +156,7 @@ export default function MatchupsPage() {
                       onClick={() => handleSelectSuggested(p)}
                       className={`inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-lg)] text-caption font-semibold border transition shadow-soft cursor-pointer ${
                         isActive
-                          ? "bg-accent text-text-inverse border-accent"
+                          ? "bg-accent text-on-accent border-accent"
                           : "bg-surface-1 text-text-primary border-border-subtle hover:border-accent/30 hover:text-accent"
                       }`}
                     >
@@ -198,7 +198,7 @@ export default function MatchupsPage() {
                 <button
                   type="button"
                   onClick={handleRetryLast}
-                  className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 bg-accent text-text-inverse text-caption font-bold rounded-[var(--radius-lg)] transition shadow-soft cursor-pointer"
+                  className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 bg-accent text-on-accent text-caption font-bold rounded-[var(--radius-lg)] transition shadow-soft cursor-pointer"
                 >
                   <Icon name="refresh" className="h-4 w-4" />
                   <span>{t("page_retry")}</span>

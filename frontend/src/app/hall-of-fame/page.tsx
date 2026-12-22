@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Icon } from "@/components/icons/registry";
+import { Icon, type IconName } from "@/components/icons/registry";
 import { Navbar } from "@/components/Navbar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
@@ -10,6 +10,51 @@ import { getHallOfFame, type HOFPlayerItem } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
 
 import { PageHeader } from "@/components/PageHeader";
+
+interface ParsedAchievement {
+  icon: IconName;
+  iconClass: string;
+  label: string;
+}
+
+const LEADING_EMOJI_RE = /^(?:[\p{Extended_Pictographic}\uFE0F\u200D]+\s*)+/u;
+
+function parseAchievement(
+  raw: string,
+  fallbackIcon: IconName,
+  fallbackClass: string,
+  medalLabels: { gold: string; silver: string; bronze: string },
+): ParsedAchievement {
+  const trimmed = raw.trim();
+  let icon: IconName = fallbackIcon;
+  let iconClass = fallbackClass;
+  let medalPrefix: string | null = null;
+
+  if (trimmed.startsWith("🥇")) {
+    icon = "achievement";
+    iconClass = "text-warning";
+    medalPrefix = medalLabels.gold;
+  } else if (trimmed.startsWith("🥈")) {
+    icon = "achievement";
+    iconClass = "text-text-secondary";
+    medalPrefix = medalLabels.silver;
+  } else if (trimmed.startsWith("🥉")) {
+    icon = "achievement";
+    iconClass = "text-accent";
+    medalPrefix = medalLabels.bronze;
+  } else if (trimmed.startsWith("🏆")) {
+    icon = "honors";
+    iconClass = "text-warning";
+  } else if (trimmed.startsWith("🌟")) {
+    icon = "star";
+    iconClass = "text-accent";
+  }
+
+  const stripped = trimmed.replace(LEADING_EMOJI_RE, "").trim();
+  const label = medalPrefix && stripped.startsWith("(") ? `${medalPrefix} ${stripped}` : stripped || trimmed;
+
+  return { icon, iconClass, label };
+}
 export default function HallOfFamePage() {
   const { t, language } = usePreferences();
   const [hofList, setHofList] = useState<HOFPlayerItem[]>([]);
@@ -125,7 +170,7 @@ export default function HallOfFamePage() {
               onClick={() => setFilterTab("all")}
               className={`inline-flex items-center gap-1.5 min-h-11 rounded-[var(--radius-lg)] px-4 py-1.5 text-caption font-bold transition ${
                 filterTab === "all"
-                  ? "bg-accent text-[var(--text-inverse)] shadow-soft"
+                  ? "bg-accent text-on-accent shadow-soft"
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
@@ -138,7 +183,7 @@ export default function HallOfFamePage() {
               onClick={() => setFilterTab("inducted")}
               className={`inline-flex items-center gap-1.5 min-h-11 rounded-[var(--radius-lg)] px-4 py-1.5 text-caption font-bold transition ${
                 filterTab === "inducted"
-                  ? "bg-accent text-[var(--text-inverse)] shadow-soft"
+                  ? "bg-accent text-on-accent shadow-soft"
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
@@ -152,7 +197,7 @@ export default function HallOfFamePage() {
               onClick={() => setFilterTab("active")}
               className={`inline-flex items-center gap-1.5 min-h-11 rounded-[var(--radius-lg)] px-4 py-1.5 text-caption font-bold transition ${
                 filterTab === "active"
-                  ? "bg-accent text-[var(--text-inverse)] shadow-soft"
+                  ? "bg-accent text-on-accent shadow-soft"
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
@@ -166,7 +211,7 @@ export default function HallOfFamePage() {
               onClick={() => setFilterTab("international")}
               className={`inline-flex items-center gap-1.5 min-h-11 rounded-[var(--radius-lg)] px-4 py-1.5 text-caption font-bold transition ${
                 filterTab === "international"
-                  ? "bg-accent text-[var(--text-inverse)] shadow-soft"
+                  ? "bg-accent text-on-accent shadow-soft"
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
@@ -311,45 +356,76 @@ export default function HallOfFamePage() {
                   </div>
 
                   {/* International, FIBA & NCAA Accolades */}
-                  {(player.olympic_medals.length > 0 || player.fiba_accolades.length > 0 || player.ncaa_accolades.length > 0) && (
-                    <div className="space-y-2 rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3 text-caption">
-                      {player.olympic_medals.length > 0 && (
-                        <div className="flex items-start gap-2">
-                          <span className="font-bold text-text-secondary shrink-0 flex items-center gap-1">
-                            <Icon name="achievement" className="h-3.5 w-3.5 text-warning" />
-                            {t("hof_olympics_title")}
-                          </span>
-                          <span className="font-semibold text-text-primary">
-                            {player.olympic_medals.join(" • ")}
-                          </span>
-                        </div>
-                      )}
+                  {(player.olympic_medals.length > 0 || player.fiba_accolades.length > 0 || player.ncaa_accolades.length > 0) && (() => {
+                    const medalLabels = {
+                      gold: t("hof_medal_gold"),
+                      silver: t("hof_medal_silver"),
+                      bronze: t("hof_medal_bronze"),
+                    };
+                    return (
+                      <div className="space-y-2 rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3 text-caption">
+                        {player.olympic_medals.length > 0 && (
+                          <div className="flex items-start gap-2">
+                            <span className="font-bold text-text-secondary shrink-0 flex items-center gap-1">
+                              <Icon name="achievement" className="h-3.5 w-3.5 text-warning" />
+                              {t("hof_olympics_title")}
+                            </span>
+                            <ul className="flex flex-wrap gap-x-3 gap-y-1 font-semibold text-text-primary">
+                              {player.olympic_medals.map((item, idx) => {
+                                const parsed = parseAchievement(item, "achievement", "text-warning", medalLabels);
+                                return (
+                                  <li key={idx} className="inline-flex items-center gap-1">
+                                    <Icon name={parsed.icon} className={`h-3.5 w-3.5 shrink-0 ${parsed.iconClass}`} />
+                                    <span>{parsed.label}</span>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        )}
 
-                      {player.fiba_accolades.length > 0 && (
-                        <div className="flex items-start gap-2">
-                          <span className="font-bold text-text-secondary shrink-0 flex items-center gap-1">
-                            <Icon name="international" className="h-3.5 w-3.5 text-info" />
-                            FIBA:
-                          </span>
-                          <span className="font-semibold text-text-primary">
-                            {player.fiba_accolades.join(" • ")}
-                          </span>
-                        </div>
-                      )}
+                        {player.fiba_accolades.length > 0 && (
+                          <div className="flex items-start gap-2">
+                            <span className="font-bold text-text-secondary shrink-0 flex items-center gap-1">
+                              <Icon name="international" className="h-3.5 w-3.5 text-info" />
+                              FIBA:
+                            </span>
+                            <ul className="flex flex-wrap gap-x-3 gap-y-1 font-semibold text-text-primary">
+                              {player.fiba_accolades.map((item, idx) => {
+                                const parsed = parseAchievement(item, "honors", "text-warning", medalLabels);
+                                return (
+                                  <li key={idx} className="inline-flex items-center gap-1">
+                                    <Icon name={parsed.icon} className={`h-3.5 w-3.5 shrink-0 ${parsed.iconClass}`} />
+                                    <span>{parsed.label}</span>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        )}
 
-                      {player.ncaa_accolades.length > 0 && (
-                        <div className="flex items-start gap-2">
-                          <span className="font-bold text-text-secondary shrink-0 flex items-center gap-1">
-                            <Icon name="draft" className="h-3.5 w-3.5 text-info" />
-                            {t("hof_ncaa_title")}
-                          </span>
-                          <span className="font-semibold text-text-primary">
-                            {player.ncaa_accolades.join(" • ")}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                        {player.ncaa_accolades.length > 0 && (
+                          <div className="flex items-start gap-2">
+                            <span className="font-bold text-text-secondary shrink-0 flex items-center gap-1">
+                              <Icon name="draft" className="h-3.5 w-3.5 text-info" />
+                              {t("hof_ncaa_title")}
+                            </span>
+                            <ul className="flex flex-wrap gap-x-3 gap-y-1 font-semibold text-text-primary">
+                              {player.ncaa_accolades.map((item, idx) => {
+                                const parsed = parseAchievement(item, "star", "text-accent", medalLabels);
+                                return (
+                                  <li key={idx} className="inline-flex items-center gap-1">
+                                    <Icon name={parsed.icon} className={`h-3.5 w-3.5 shrink-0 ${parsed.iconClass}`} />
+                                    <span>{parsed.label}</span>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {/* Career Peak Metrics & Tactical Summary */}
                   <div className="space-y-3">

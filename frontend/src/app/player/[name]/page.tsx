@@ -248,7 +248,7 @@ export default function PlayerPage() {
             onClick={() => setActiveTab("overview")}
             className={`flex items-center gap-2 min-h-11 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-colors shrink-0 ${
               activeTab === "overview"
-                ? "bg-accent text-[var(--text-inverse)] shadow-soft"
+                ? "bg-accent text-on-accent shadow-soft"
                 : "bg-surface-1 text-text-secondary hover:text-text-primary border border-border-subtle"
             }`}
           >
@@ -263,7 +263,7 @@ export default function PlayerPage() {
             onClick={() => setActiveTab("pizza")}
             className={`flex items-center gap-2 min-h-11 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-colors shrink-0 ${
               activeTab === "pizza"
-                ? "bg-accent text-[var(--text-inverse)] shadow-soft"
+                ? "bg-accent text-on-accent shadow-soft"
                 : "bg-surface-1 text-text-secondary hover:text-text-primary border border-border-subtle"
             }`}
           >
@@ -278,7 +278,7 @@ export default function PlayerPage() {
             onClick={() => setActiveTab("shotchart")}
             className={`flex items-center gap-2 min-h-11 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-colors shrink-0 ${
               activeTab === "shotchart"
-                ? "bg-accent text-[var(--text-inverse)] shadow-soft"
+                ? "bg-accent text-on-accent shadow-soft"
                 : "bg-surface-1 text-text-secondary hover:text-text-primary border border-border-subtle"
             }`}
           >
@@ -293,7 +293,7 @@ export default function PlayerPage() {
             onClick={() => setActiveTab("doppelgangers")}
             className={`flex items-center gap-2 min-h-11 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-colors shrink-0 ${
               activeTab === "doppelgangers"
-                ? "bg-accent text-[var(--text-inverse)] shadow-soft"
+                ? "bg-accent text-on-accent shadow-soft"
                 : "bg-surface-1 text-text-secondary hover:text-text-primary border border-border-subtle"
             }`}
           >

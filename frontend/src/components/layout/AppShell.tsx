@@ -1,11 +1,52 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Sidebar } from "@/components/Sidebar";
 import { ShutdownModal } from "@/components/ShutdownModal";
 import { usePreferences } from "@/context/PreferencesContext";
 
 type ThemeMode = "dark" | "light";
+const THEME_STORAGE_KEY = "archetype_nba_theme";
+const themeListeners = new Set<() => void>();
+
+function readClientTheme(): ThemeMode {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+}
+
+function getServerTheme(): ThemeMode {
+  return "dark";
+}
+
+function subscribeTheme(listener: () => void) {
+  themeListeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === THEME_STORAGE_KEY) {
+      document.documentElement.dataset.theme = readClientTheme();
+      listener();
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    themeListeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function applyAndPersistTheme(next: ThemeMode) {
+  document.documentElement.dataset.theme = next;
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+  } catch {
+    // ignore storage errors
+  }
+  themeListeners.forEach((listener) => listener());
+}
 
 interface AppShellContextValue {
   openMobileMenu: () => void;
@@ -27,7 +68,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isShutdownOpen, setIsShutdownOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [theme, setTheme] = useState<ThemeMode>("dark");
+  const theme = useSyncExternalStore(subscribeTheme, readClientTheme, getServerTheme);
 
   useEffect(() => {
     if (!isMobileOpen) return;
@@ -67,6 +108,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
+  const handleToggleTheme = () => {
+    applyAndPersistTheme(theme === "dark" ? "light" : "dark");
+  };
+
   const contextValue = useMemo<AppShellContextValue>(
     () => ({
       openMobileMenu: () => setIsMobileOpen(true),
@@ -94,7 +139,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         collapsed={collapsed}
         onToggleCollapsed={contextValue.toggleCollapsed}
         theme={theme}
-        onToggleTheme={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+        onToggleTheme={handleToggleTheme}
       />
       <div
         id="main-content"

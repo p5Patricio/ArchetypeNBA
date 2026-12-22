@@ -140,16 +140,16 @@ export function ShutdownModal({ isOpen, onClose }: ShutdownModalProps) {
                 type="button"
                 onClick={handleConfirmShutdown}
                 disabled={loading}
-                className="rounded-[var(--radius-lg)] bg-gradient-to-r from-danger to-danger px-5 py-2.5 text-caption font-black text-text-primary shadow-soft hover:from-danger hover:to-danger hover:shadow-rose-600/20 active:scale-[0.98] transition-all inline-flex items-center gap-2 disabled:opacity-60 cursor-pointer"
+                className="rounded-[var(--radius-lg)] bg-gradient-to-r from-danger to-danger px-5 py-2.5 text-caption font-black text-text-inverse shadow-soft hover:from-danger hover:to-danger hover:shadow-rose-600/20 active:scale-[0.98] transition-all inline-flex items-center gap-2 disabled:opacity-60 cursor-pointer"
               >
                 {loading ? (
                   <>
-                    <Icon name="refresh" className="h-3.5 w-3.5 animate-spin text-text-primary" />
+                    <Icon name="refresh" className="h-3.5 w-3.5 animate-spin text-text-inverse" />
                     <span>{isEs ? "Deteniendo servicios..." : "Stopping services..."}</span>
                   </>
                 ) : (
                   <>
-                    <Icon name="power" className="h-3.5 w-3.5 text-text-primary" />
+                    <Icon name="power" className="h-3.5 w-3.5 text-text-inverse" />
                     <span>{isEs ? "Sí, Detener Servicios" : "Yes, Stop Services"}</span>
                   </>
                 )}

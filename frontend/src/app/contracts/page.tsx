@@ -164,7 +164,7 @@ export default function ContractsPage() {
             onClick={() => setActiveTab("bargains")}
             className={`inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-colors ${
               activeTab === "bargains"
-                ? "bg-accent text-[var(--text-inverse)] shadow-soft"
+                ? "bg-accent text-on-accent shadow-soft"
                 : "bg-surface-1 text-text-primary hover:text-text-primary border border-border-subtle"
             }`}
           >
@@ -178,7 +178,7 @@ export default function ContractsPage() {
             onClick={() => setActiveTab("salaries")}
             className={`inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-colors ${
               activeTab === "salaries"
-                ? "bg-accent text-[var(--text-inverse)] shadow-soft"
+                ? "bg-accent text-on-accent shadow-soft"
                 : "bg-surface-1 text-text-primary hover:text-text-primary border border-border-subtle"
             }`}
           >
@@ -192,7 +192,7 @@ export default function ContractsPage() {
             onClick={() => setActiveTab("payrolls")}
             className={`inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-colors ${
               activeTab === "payrolls"
-                ? "bg-accent text-[var(--text-inverse)] shadow-soft"
+                ? "bg-accent text-on-accent shadow-soft"
                 : "bg-surface-1 text-text-primary hover:text-text-primary border border-border-subtle"
             }`}
           >

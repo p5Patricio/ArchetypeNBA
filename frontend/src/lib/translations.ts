@@ -163,6 +163,9 @@ export const translations = {
     hof_dpoy: "{count} DPOY",
     hof_olympics_title: "Juegos Olímpicos & FIBA:",
     hof_ncaa_title: "Carrera Universitaria (NCAA):",
+    hof_medal_gold: "Oro",
+    hof_medal_silver: "Plata",
+    hof_medal_bronze: "Bronce",
     hof_peak_metrics: "Picos Históricos de Carrera",
 
     // Home / Scouting Hub
@@ -742,6 +745,9 @@ export const translations = {
     hof_dpoy: "{count} DPOY",
     hof_olympics_title: "Olympics & FIBA Honors:",
     hof_ncaa_title: "College Accolades (NCAA):",
+    hof_medal_gold: "Gold",
+    hof_medal_silver: "Silver",
+    hof_medal_bronze: "Bronze",
     hof_peak_metrics: "Career Peak Impact",
 
     // Home / Scouting Hub

@@ -164,7 +164,7 @@ export function ParallelShotZonesChart({
     <div className="w-full space-y-6">
       <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-5 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] bg-accent text-[var(--text-inverse)] shadow-soft shrink-0">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] bg-accent text-on-accent shadow-soft shrink-0">
             <Icon name="goal" className="h-5 w-5" aria-hidden />
           </div>
           <div>
@@ -245,7 +245,7 @@ export function ParallelShotZonesChart({
                   onClick={() => applyPreset(preset)}
                   className={`min-h-11 rounded-[var(--radius-lg)] px-3 py-1.5 text-caption font-bold transition-colors border ${
                     isActive
-                      ? "bg-accent text-[var(--text-inverse)] border-accent/30 shadow-soft font-extrabold"
+                      ? "bg-accent text-on-accent border-accent/30 shadow-soft font-extrabold"
                       : "border-border-subtle bg-surface-1 hover:border-accent/30 hover:bg-accent/10 text-text-primary shadow-soft"
                   }`}
                   title={preset.subtitle}

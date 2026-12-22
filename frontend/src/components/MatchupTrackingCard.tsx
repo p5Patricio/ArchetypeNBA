@@ -147,7 +147,7 @@ export function MatchupTrackingCard({
               onClick={() => setActiveTab("all")}
               className={`inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-md)] text-caption font-bold transition-all cursor-pointer ${
                 activeTab === "all"
-                  ? "bg-accent text-text-inverse shadow-soft"
+                  ? "bg-accent text-on-accent shadow-soft"
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
@@ -161,7 +161,7 @@ export function MatchupTrackingCard({
               onClick={() => setActiveTab("kryptonite")}
               className={`inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-md)] text-caption font-bold transition-all cursor-pointer ${
                 activeTab === "kryptonite"
-                  ? "bg-accent text-text-inverse shadow-soft"
+                  ? "bg-accent text-on-accent shadow-soft"
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
@@ -176,7 +176,7 @@ export function MatchupTrackingCard({
               onClick={() => setActiveTab("mismatch")}
               className={`inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-md)] text-caption font-bold transition-all cursor-pointer ${
                 activeTab === "mismatch"
-                  ? "bg-accent text-text-inverse shadow-soft"
+                  ? "bg-accent text-on-accent shadow-soft"
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
@@ -191,7 +191,7 @@ export function MatchupTrackingCard({
               onClick={() => setActiveTab("playmaker")}
               className={`inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-md)] text-caption font-bold transition-all cursor-pointer ${
                 activeTab === "playmaker"
-                  ? "bg-accent text-text-inverse shadow-soft"
+                  ? "bg-accent text-on-accent shadow-soft"
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
@@ -219,7 +219,7 @@ export function MatchupTrackingCard({
                       onClick={() => onMinPossessionsChange(poss)}
                       className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1 px-3 py-2 rounded-[var(--radius-md)] text-caption font-bold border transition-colors cursor-pointer ${
                         isActive
-                          ? "bg-accent text-text-inverse border-accent shadow-soft"
+                          ? "bg-accent text-on-accent border-accent shadow-soft"
                           : "bg-surface-1 text-text-primary border-border-subtle hover:bg-surface-2"
                       }`}
                     >

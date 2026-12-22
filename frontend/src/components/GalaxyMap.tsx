@@ -173,7 +173,7 @@ export function GalaxyMap({
           onClick={() => setSelectedCluster(null)}
           className={`min-h-11 rounded-[var(--radius-lg)] px-3.5 py-1.5 text-caption font-bold transition-colors ${
             selectedCluster === null
-              ? "bg-accent text-[var(--text-inverse)] shadow-soft"
+              ? "bg-accent text-on-accent shadow-soft"
               : "border border-border-subtle bg-surface-2 text-text-secondary hover:bg-surface-2"
           }`}
         >
@@ -535,7 +535,7 @@ export function GalaxyMap({
                 <button
                   type="button"
                   onClick={() => router.push(`/player/${encodeURIComponent(activeInspectorPlayer.player_name)}`)}
-                  className="w-full min-h-11 flex items-center justify-center gap-2 rounded-[var(--radius-card)] bg-accent py-3.5 text-caption font-bold text-[var(--text-inverse)] shadow-soft hover:bg-accent/90 transition-colors cursor-pointer"
+                  className="w-full min-h-11 flex items-center justify-center gap-2 rounded-[var(--radius-card)] bg-accent py-3.5 text-caption font-bold text-on-accent shadow-soft hover:bg-accent/90 transition-colors cursor-pointer"
                 >
                   <span>{language === "es" ? "Abrir Scouting Lab Completo" : "Open Full Scouting Lab"}</span>
                   <Icon name="arrowRight" className="h-4 w-4" />

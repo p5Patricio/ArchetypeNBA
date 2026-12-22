@@ -363,7 +363,7 @@ export default function VersusPage() {
                               }}
                               className={`flex w-full min-h-11 items-center justify-between px-3 py-2 rounded-[var(--radius-lg)] cursor-pointer text-left text-caption font-bold transition ${
                                 isSelected
-                                  ? "bg-accent text-text-inverse"
+                                  ? "bg-accent text-on-accent"
                                   : "text-text-primary hover:bg-surface-2 hover:text-text-primary"
                               }`}
                             >
@@ -371,7 +371,7 @@ export default function VersusPage() {
                                 <span
                                   className={`text-caption font-mono uppercase px-1.5 py-0.5 rounded-[var(--radius-xs)] ${
                                     isSelected
-                                      ? "bg-text-inverse/15 text-text-inverse"
+                                      ? "bg-on-accent/15 text-on-accent"
                                       : "bg-surface-2 text-text-secondary"
                                   }`}
                                 >
@@ -381,7 +381,7 @@ export default function VersusPage() {
                               </div>
                               <span
                                 className={`text-caption font-mono ${
-                                  isSelected ? "text-text-inverse" : "text-warning"
+                                  isSelected ? "text-on-accent" : "text-warning"
                                 }`}
                               >
                                 {t("common_peak_short")}: {p.best_season_label}
@@ -798,7 +798,7 @@ export default function VersusPage() {
                   onClick={() => setActiveTab("dimensions")}
                   className={`flex min-h-11 items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition cursor-pointer ${
                     activeTab === "dimensions"
-                      ? "bg-accent text-text-inverse shadow-soft"
+                      ? "bg-accent text-on-accent shadow-soft"
                       : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
                   }`}
                 >
@@ -815,7 +815,7 @@ export default function VersusPage() {
                   onClick={() => setActiveTab("stats")}
                   className={`flex min-h-11 items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition cursor-pointer ${
                     activeTab === "stats"
-                      ? "bg-accent text-text-inverse shadow-soft"
+                      ? "bg-accent text-on-accent shadow-soft"
                       : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
                   }`}
                 >
@@ -832,7 +832,7 @@ export default function VersusPage() {
                   onClick={() => setActiveTab("accolades")}
                   className={`flex min-h-11 items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition cursor-pointer ${
                     activeTab === "accolades"
-                      ? "bg-accent text-text-inverse shadow-soft"
+                      ? "bg-accent text-on-accent shadow-soft"
                       : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
                   }`}
                 >
@@ -849,7 +849,7 @@ export default function VersusPage() {
                   onClick={() => setActiveTab("tactics")}
                   className={`flex min-h-11 items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition cursor-pointer ${
                     activeTab === "tactics"
-                      ? "bg-accent text-text-inverse shadow-soft"
+                      ? "bg-accent text-on-accent shadow-soft"
                       : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
                   }`}
                 >
