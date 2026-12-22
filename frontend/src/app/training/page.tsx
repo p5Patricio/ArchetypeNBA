@@ -258,7 +258,7 @@ export default function TrainingCampPage() {
                       onClick={() => setTrainingIntensity(lvl)}
                       className={`inline-flex min-h-11 items-center gap-1 rounded-[var(--radius-md)] px-3 py-1.5 text-caption font-bold capitalize transition cursor-pointer ${
                         isActive
-                          ? "bg-accent text-text-inverse shadow-soft font-extrabold"
+                          ? "bg-accent text-on-accent shadow-soft font-extrabold"
                           : "text-text-secondary hover:text-text-primary"
                       }`}
                     >
@@ -323,7 +323,7 @@ export default function TrainingCampPage() {
                   }}
                   className={`inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-lg)] border px-3.5 py-2 text-caption font-bold transition-all cursor-pointer ${
                     isSelected
-                      ? "border-accent bg-accent text-text-inverse shadow-soft"
+                      ? "border-accent bg-accent text-on-accent shadow-soft"
                       : "border-border-subtle bg-surface-2 text-text-secondary hover:border-border-strong hover:text-text-primary"
                   }`}
                 >
@@ -804,7 +804,7 @@ export default function TrainingCampPage() {
                         onClick={() => setActiveRegimeId(regime.regime_id)}
                         className={`flex min-h-11 items-center gap-1.5 rounded-[var(--radius-lg)] border px-3.5 py-2 text-caption font-bold transition-all cursor-pointer ${
                           isSelected
-                            ? "border-accent bg-accent text-text-inverse shadow-soft"
+                            ? "border-accent bg-accent text-on-accent shadow-soft"
                             : "border-border-subtle bg-surface-2 text-text-secondary hover:border-border-strong hover:text-text-primary"
                         }`}
                       >

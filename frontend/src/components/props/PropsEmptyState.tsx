@@ -151,12 +151,12 @@ export function PropsEmptyState({
               type="button"
               onClick={onRunAnalysis}
               disabled={isAnalyzing}
-              className="w-full sm:w-auto rounded-[var(--radius-card)] bg-gradient-to-r from-accent via-accent to-warning px-6 py-3.5 text-body font-black text-text-inverse shadow-soft hover:from-accent hover:to-warning hover: active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+              className="w-full sm:w-auto rounded-[var(--radius-card)] bg-gradient-to-r from-accent via-accent to-warning px-6 py-3.5 text-body font-black text-on-accent shadow-soft hover:from-accent hover:to-warning active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
             >
               {isAnalyzing ? (
-                <Icon name="refresh" className="h-4 w-4 animate-spin text-text-primary" />
+                <Icon name="refresh" className="h-4 w-4 animate-spin text-on-accent" />
               ) : (
-                <Icon name="energy" className="h-4 w-4 text-warning fill-warning/30" />
+                <Icon name="energy" className="h-4 w-4 text-on-accent" />
               )}
               <span>
                 {isAnalyzing

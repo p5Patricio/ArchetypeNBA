@@ -439,8 +439,8 @@ function PropsPageContent() {
               className="rounded-[var(--radius-xl)] border border-accent/30 bg-gradient-to-r from-accent/10 via-warning/10 to-accent/10 p-6 shadow-soft flex flex-col sm:flex-row items-center justify-between gap-4 animate-in fade-in"
             >
               <div className="flex items-center gap-4">
-                <div className="h-12 w-12 rounded-[var(--radius-card)] bg-accent text-text-inverse flex items-center justify-center shadow-soft shrink-0 animate-pulse">
-                  <Icon name="energy" className="h-6 w-6 text-warning fill-warning/30" />
+                <div className="h-12 w-12 rounded-[var(--radius-card)] bg-accent text-on-accent flex items-center justify-center shadow-soft shrink-0 animate-pulse">
+                  <Icon name="energy" className="h-6 w-6 text-on-accent" />
                 </div>
                 <div className="space-y-1">
                   <h3 className="text-body sm:text-body font-black text-text-primary">

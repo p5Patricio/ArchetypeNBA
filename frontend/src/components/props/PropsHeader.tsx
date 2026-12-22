@@ -100,12 +100,12 @@ export function PropsHeader({
               type="button"
               onClick={onRunAnalysis}
               disabled={isAnalyzing || isRefreshing}
-              className="rounded-[var(--radius-card)] bg-gradient-to-r from-accent via-accent to-warning px-5 py-2.5 text-caption font-black text-text-inverse shadow-soft hover:from-accent hover:to-warning hover: active:scale-[0.98] transition-all inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+              className="rounded-[var(--radius-card)] bg-gradient-to-r from-accent via-accent to-warning px-5 py-2.5 text-caption font-black text-on-accent shadow-soft hover:from-accent hover:to-warning active:scale-[0.98] transition-all inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
             >
               {isAnalyzing ? (
-                <Icon name="refresh" className="h-4 w-4 animate-spin text-text-inverse" />
+                <Icon name="refresh" className="h-4 w-4 animate-spin text-on-accent" />
               ) : (
-                <Icon name="energy" className="h-4 w-4 text-warning fill-warning/30" />
+                <Icon name="energy" className="h-4 w-4 text-on-accent" />
               )}
               <span>
                 {isAnalyzing

@@ -108,7 +108,7 @@ export function PropsFilterBar({
             <Icon name="filters" className="h-3.5 w-3.5 text-text-secondary" />
             <span>{isEs ? "Filtros" : "Filters"}</span>
             {activeFiltersCount > 0 && (
-              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-black text-text-inverse">
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-black text-on-accent">
                 {activeFiltersCount}
               </span>
             )}

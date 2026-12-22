@@ -196,7 +196,7 @@ export default function DoppelgangersPage() {
                 onClick={() => selectPlayer(p)}
                 className={`inline-flex items-center gap-1.5 min-h-11 px-3 py-1.5 rounded-[var(--radius-lg)] text-caption font-bold transition-colors ${
                   selectedPlayer === p
-                    ? "bg-accent text-[var(--text-inverse)] shadow-soft"
+                    ? "bg-accent text-on-accent shadow-soft"
                     : "bg-surface-2 text-text-primary hover:bg-surface-3 border border-border-subtle"
                 }`}
               >
@@ -291,7 +291,7 @@ export default function DoppelgangersPage() {
                       }`}
                     >
                       {isTopMatch && (
-                        <div className="absolute top-0 right-0 bg-accent text-[var(--text-inverse)] text-caption font-black uppercase px-3 py-1 rounded-bl-xl tracking-wider inline-flex items-center gap-1">
+                        <div className="absolute top-0 right-0 bg-accent text-on-accent text-caption font-black uppercase px-3 py-1 rounded-bl-xl tracking-wider inline-flex items-center gap-1">
                           <Icon name="star" className="h-3 w-3" aria-hidden="true" />
                           TOP MATCH
                         </div>

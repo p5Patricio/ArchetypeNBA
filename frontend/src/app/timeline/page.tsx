@@ -295,7 +295,7 @@ export default function TimelinePage() {
                     onClick={() => setSelectedCategory(cat.id)}
                     className={`inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-lg)] px-3.5 py-2 text-caption font-extrabold whitespace-nowrap transition shadow-soft cursor-pointer ${
                       isSelected
-                        ? "bg-accent text-text-inverse shadow-soft"
+                        ? "bg-accent text-on-accent shadow-soft"
                         : "bg-surface-2 text-text-secondary hover:bg-surface-3 hover:text-text-primary"
                     }`}
                   >
@@ -323,7 +323,7 @@ export default function TimelinePage() {
                 onClick={() => setSelectedEra("all")}
                 className={`inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-3.5 py-2 text-caption font-bold whitespace-nowrap transition cursor-pointer ${
                   selectedEra === "all"
-                    ? "bg-accent text-text-inverse font-black shadow-soft"
+                    ? "bg-accent text-on-accent font-black shadow-soft"
                     : "bg-surface-2 text-text-secondary hover:bg-surface-3 hover:text-text-primary"
                 }`}
               >
@@ -341,7 +341,7 @@ export default function TimelinePage() {
                     onClick={() => setSelectedEra(era.id)}
                     className={`inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-3.5 py-2 text-caption whitespace-nowrap transition border cursor-pointer ${
                       isSelected
-                        ? "bg-accent border-accent text-text-inverse font-black shadow-soft"
+                        ? "bg-accent border-accent text-on-accent font-black shadow-soft"
                         : "bg-surface-1 border-border-subtle text-text-secondary hover:border-border-strong hover:text-text-primary"
                     }`}
                   >
@@ -385,7 +385,7 @@ export default function TimelinePage() {
                   setSelectedEra("all");
                   setSearchQuery("");
                 }}
-                className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-lg)] bg-accent px-4 py-2 text-caption font-bold text-text-inverse shadow-soft cursor-pointer"
+                className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-lg)] bg-accent px-4 py-2 text-caption font-bold text-on-accent shadow-soft cursor-pointer"
               >
                 {t("timeline_reset_filters")}
               </button>

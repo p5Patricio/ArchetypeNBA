@@ -15,6 +15,7 @@
   --text-muted: #91a0b5;
   --text-inverse: #101826;
   --accent: #f2a65a;
+  --on-accent: #101826;
   --accent-strong: #ffc078;
   --success: #48c78e;
   --warning: #f4c95d;
@@ -58,6 +59,7 @@
   --text-muted: #4b5c72;
   --text-inverse: #ffffff;
   --accent: #99500b;
+  --on-accent: #ffffff;
   --accent-strong: #7e3f05;
   --success: #08764d;
   --warning: #795900;
@@ -97,7 +99,9 @@
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
+  --color-text-inverse: var(--text-inverse);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);

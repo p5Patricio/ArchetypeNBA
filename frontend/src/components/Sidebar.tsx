@@ -195,8 +195,9 @@ export function Sidebar({
               <BranchedMenu
                 items={analyticsItems}
                 defaultOpen={[0, 1, 2, 3]}
-                activeValue={pathname === "/" ? "/analytics" : activeAnalyticsPath ?? pathname}
-                color="var(--text-secondary)"
+                activeValue={activeAnalyticsPath ?? ""}
+                color="var(--text-primary)"
+                mutedColor="var(--text-secondary)"
                 accentColor="var(--accent)"
                 lineColor="var(--border-strong)"
                 width={255}

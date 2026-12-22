@@ -120,7 +120,7 @@ export default function TeamsPage() {
                       onClick={() => setConference(item.id)}
                       className={`inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-3.5 py-2 text-caption font-bold transition cursor-pointer ${
                         isActive
-                          ? "bg-accent text-text-inverse shadow-soft"
+                          ? "bg-accent text-on-accent shadow-soft"
                           : "text-text-secondary hover:bg-surface-2 hover:text-text-primary"
                       }`}
                     >
@@ -173,7 +173,7 @@ export default function TeamsPage() {
                           </span>
                           <div className="flex items-center gap-1.5 shrink-0">
                             {isSelected && (
-                              <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-accent px-1.5 py-0.5 text-caption font-bold text-text-inverse">
+                              <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-accent px-1.5 py-0.5 text-caption font-bold text-on-accent">
                                 <Icon name="check" className="h-3 w-3" />
                                 <span className="sr-only">{t("common_selected")}</span>
                               </span>

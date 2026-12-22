@@ -29,15 +29,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        {/* Apply the stored UI language before hydration so `lang` matches the rendered copy. */}
+    <html lang="es" suppressHydrationWarning>
+      <head>
+        {/* Apply stored UI language and theme before first paint to prevent hydration flash. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var l=localStorage.getItem('archetype_nba_lang');if(l==='en'||l==='es'){document.documentElement.lang=l;}}catch(e){}",
+              "try{var l=localStorage.getItem('archetype_nba_lang');if(l==='en'||l==='es'){document.documentElement.lang=l;}var t=localStorage.getItem('archetype_nba_theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;}}catch(e){}",
           }}
         />
+      </head>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <AppBackground />
         <div className="app-content-layer">
           <PreferencesProvider>

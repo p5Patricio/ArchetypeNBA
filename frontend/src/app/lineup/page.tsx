@@ -292,7 +292,7 @@ export default function LineupPage() {
                         <button
                           type="button"
                           onClick={() => loadPresetIntoTeam(preset, 1)}
-                          className="min-h-11 rounded-[var(--radius-md)] bg-accent/10 hover:bg-accent hover:text-text-inverse px-2.5 py-1.5 text-caption font-black text-accent transition cursor-pointer"
+                          className="min-h-11 rounded-[var(--radius-md)] bg-accent/10 hover:bg-accent hover:text-on-accent px-2.5 py-1.5 text-caption font-black text-accent transition cursor-pointer"
                           title={isEs ? "Cargar en Equipo 1" : "Load in Team 1"}
                         >
                           {t("lineup_t1_short")}
@@ -389,7 +389,7 @@ export default function LineupPage() {
               className={`flex min-h-12 items-center gap-3 rounded-[var(--radius-card)] px-8 py-4 text-body font-black uppercase tracking-wider shadow-raised transition transform hover:scale-105 active:scale-95 ${
                 simulating || (team1Eval?.slots.length || 0) < 1 || (team2Eval?.slots.length || 0) < 1
                   ? "bg-surface-3 text-text-muted cursor-not-allowed"
-                  : "bg-gradient-to-r from-accent to-warning text-text-inverse hover:from-accent hover:to-warning cursor-pointer"
+                  : "bg-gradient-to-r from-accent to-warning text-on-accent hover:from-accent hover:to-warning cursor-pointer"
               }`}
             >
               {simulating ? (
@@ -423,7 +423,7 @@ export default function LineupPage() {
               onClick={() => setActiveTab("chemistry")}
               className={`flex min-h-11 items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition cursor-pointer ${
                 activeTab === "chemistry"
-                  ? "bg-accent text-text-inverse shadow-soft"
+                  ? "bg-accent text-on-accent shadow-soft"
                   : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
               }`}
             >
@@ -440,7 +440,7 @@ export default function LineupPage() {
               onClick={() => setActiveTab("simulation")}
               className={`flex min-h-11 items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition cursor-pointer ${
                 activeTab === "simulation"
-                  ? "bg-accent text-text-inverse shadow-soft"
+                  ? "bg-accent text-on-accent shadow-soft"
                   : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
               }`}
             >
@@ -457,7 +457,7 @@ export default function LineupPage() {
               onClick={() => setActiveTab("boxscore")}
               className={`flex min-h-11 items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition cursor-pointer ${
                 activeTab === "boxscore"
-                  ? "bg-accent text-text-inverse shadow-soft"
+                  ? "bg-accent text-on-accent shadow-soft"
                   : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
               }`}
             >
@@ -926,7 +926,7 @@ export default function LineupPage() {
                       }}
                       className={`flex w-full min-h-11 items-center justify-between rounded-[var(--radius-lg)] px-3.5 py-2 cursor-pointer text-left text-caption transition ${
                         isSelected
-                          ? "bg-accent text-text-inverse font-black"
+                          ? "bg-accent text-on-accent font-black"
                           : "bg-surface-2 hover:bg-surface-3 text-text-primary font-bold"
                       }`}
                     >
@@ -934,7 +934,7 @@ export default function LineupPage() {
                         <span
                           className={`text-caption font-mono px-1.5 py-0.5 rounded-[var(--radius-xs)] ${
                             isSelected
-                              ? "bg-text-inverse/15 text-text-inverse"
+                              ? "bg-on-accent/15 text-on-accent"
                               : "bg-surface-3 text-text-primary"
                           }`}
                         >
@@ -944,7 +944,7 @@ export default function LineupPage() {
                       </div>
                       <span
                         className={`text-caption font-mono ${
-                          isSelected ? "text-text-inverse" : "text-warning"
+                          isSelected ? "text-on-accent" : "text-warning"
                         }`}
                       >
                         {t("common_peak_short")}: {p.best_season_label}
@@ -993,7 +993,7 @@ export default function LineupPage() {
                 type="button"
                 onClick={handleSaveModalSlot}
                 disabled={!modalPlayerId}
-                className="min-h-11 rounded-[var(--radius-lg)] bg-accent px-5 py-2 text-caption font-black text-text-inverse shadow-soft hover:bg-accent disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                className="min-h-11 rounded-[var(--radius-lg)] bg-accent px-5 py-2 text-caption font-black text-on-accent shadow-soft hover:bg-accent disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
               >
                 {isEs ? "Confirmar Jugador" : "Confirm Player"}
               </button>

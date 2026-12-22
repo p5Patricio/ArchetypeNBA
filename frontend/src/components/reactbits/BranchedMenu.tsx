@@ -21,6 +21,7 @@ export interface BranchedMenuProps {
   onSelect?: (value: string, item: BranchedMenuChild | BranchedMenuItem) => void;
   onToggle?: (index: number, open: boolean) => void;
   color?: string;
+  mutedColor?: string;
   accentColor?: string;
   lineColor?: string;
   width?: number;
@@ -48,6 +49,7 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
   onSelect,
   onToggle,
   color = '#f5f5f5',
+  mutedColor,
   accentColor = '#f5f5f5',
   lineColor = '#3f3f46',
   width = 240,
@@ -138,7 +140,7 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
           '--bm-indent': `${indent}px`,
           '--bm-line-w': lineWidth,
           '--bm-draw': `${drawDuration}ms`,
-          '--bm-muted': `color-mix(in srgb, ${color} 55%, transparent)`,
+          '--bm-muted': mutedColor ?? `color-mix(in srgb, ${color} 80%, transparent)`,
           '--bm-fold': `${foldDuration}ms`
         } as CSSProperties
       }

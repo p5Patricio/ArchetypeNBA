@@ -58,7 +58,7 @@ export function Switch({
         trackColor="var(--surface-3)"
         trackOnColor="var(--accent)"
         thumbColor="var(--surface-1)"
-        thumbOnColor="var(--text-inverse)"
+        thumbOnColor="var(--on-accent)"
         speed={reduce ? 0 : 50}
         stretch={reduce ? 0 : 30}
         hoverScale={reduce ? 1 : 1.02}
