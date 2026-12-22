@@ -1,8 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icons/registry";
 import { Navbar } from "@/components/Navbar";
 import { CommandPalette } from "@/components/CommandPalette";
@@ -21,6 +19,7 @@ import {
   type Lineup5v5SimulationResponse,
 } from "@/lib/api";
 import { usePreferences } from "@/context/PreferencesContext";
+import { PageHeader } from "@/components/PageHeader";
 
 function cleanStr(s: string) {
   return (s || "")
@@ -31,16 +30,19 @@ function cleanStr(s: string) {
     .trim();
 }
 
-const POSITIONS = ["PG", "SG", "SF", "PF", "C"];
-
-import { PageHeader } from "@/components/PageHeader";
 export default function LineupPage() {
-  const { language, unitSystem, t } = usePreferences();
+  const { language, t } = usePreferences();
   const isEs = language === "es";
+
+  const tabsId = useId();
+  const modalTitleId = useId();
+  const modalSearchId = useId();
+  const modalSeasonSelectId = useId();
+  const modalRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
 
   const [allPlayers, setAllPlayers] = useState<VersusPlayerOption[]>([]);
   const [presets, setPresets] = useState<ClassicPresetLineup[]>([]);
-  const [loadingInitial, setLoadingInitial] = useState<boolean>(true);
   const [isCommandOpen, setIsCommandOpen] = useState<boolean>(false);
 
   // Team 1 (Home) & Team 2 (Away) lineups
@@ -71,7 +73,6 @@ export default function LineupPage() {
   useEffect(() => {
     async function loadData() {
       try {
-        setLoadingInitial(true);
         const [playersData, presetsData] = await Promise.all([
           getVersusPlayers(),
           getLineupPresets(),
@@ -93,8 +94,6 @@ export default function LineupPage() {
         }
       } catch (err) {
         console.error("Error loading initial lineup data:", err);
-      } finally {
-        setLoadingInitial(false);
       }
     }
     loadData();
@@ -151,8 +150,47 @@ export default function LineupPage() {
     }
   };
 
+  const closeModal = useCallback(() => {
+    setModalOpen(false);
+    const opener = openerRef.current;
+    openerRef.current = null;
+    if (opener && typeof opener.focus === "function") {
+      requestAnimationFrame(() => opener.focus());
+    }
+  }, []);
+
+  // Modal Escape key and Tab focus trap
+  useEffect(() => {
+    if (!modalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeModal();
+        return;
+      }
+      if (e.key === "Tab" && modalRef.current) {
+        const focusable = modalRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [modalOpen, closeModal]);
+
   // Slot click handler to open player picker modal
   const handleSlotClick = (teamIndex: 1 | 2, pos: string, currentSlot: LineupSlotDetail | null) => {
+    openerRef.current = document.activeElement as HTMLElement | null;
     setSelectedTeamSide(teamIndex);
     setSelectedPosition(pos);
     if (currentSlot) {
@@ -196,7 +234,7 @@ export default function LineupPage() {
         return [...filtered, newSlot];
       });
     }
-    setModalOpen(false);
+    closeModal();
   };
 
   // Selected player object in modal
@@ -252,18 +290,20 @@ export default function LineupPage() {
                       </span>
                       <div className="flex gap-1">
                         <button
+                          type="button"
                           onClick={() => loadPresetIntoTeam(preset, 1)}
-                          className="rounded-[var(--radius-md)] bg-accent/10 hover:bg-accent hover:text-text-inverse px-2 py-1 text-[10px] font-black text-accent transition"
+                          className="min-h-11 rounded-[var(--radius-md)] bg-accent/10 hover:bg-accent hover:text-text-inverse px-2.5 py-1.5 text-caption font-black text-accent transition cursor-pointer"
                           title={isEs ? "Cargar en Equipo 1" : "Load in Team 1"}
                         >
-                          T1 (Local)
+                          {t("lineup_t1_short")}
                         </button>
                         <button
+                          type="button"
                           onClick={() => loadPresetIntoTeam(preset, 2)}
-                          className="rounded-[var(--radius-md)] bg-info/10 hover:bg-info hover:text-text-inverse px-2 py-1 text-[10px] font-black text-info transition"
+                          className="min-h-11 rounded-[var(--radius-md)] bg-info/10 hover:bg-info hover:text-text-inverse px-2.5 py-1.5 text-caption font-black text-info transition cursor-pointer"
                           title={isEs ? "Cargar en Equipo 2" : "Load in Team 2"}
                         >
-                          T2 (Visita)
+                          {t("lineup_t2_short")}
                         </button>
                       </div>
                     </div>
@@ -283,42 +323,48 @@ export default function LineupPage() {
           {/* Team Headers & Names */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Team 1 Control */}
-            <div className="rounded-[var(--radius-card)] border border-accent/30 bg-surface-1 p-4 shadow-soft flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <span className="h-3.5 w-3.5 rounded-full bg-accent" />
+            <div className="rounded-[var(--radius-card)] border border-accent/30 bg-surface-1 p-4 shadow-soft flex items-center justify-between gap-2">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <span className="h-3.5 w-3.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
                 <input
                   type="text"
+                  aria-label={t("lineup_team1_name_aria")}
                   value={team1Name}
                   onChange={(e) => setTeam1Name(e.target.value)}
-                  className="font-black text-body sm:text-heading text-text-primary border-b border-transparent hover:border-accent/30 focus:border-accent/30 focus:outline-none bg-transparent"
+                  className="w-full min-h-11 font-black text-base sm:text-heading text-text-primary border-b border-transparent hover:border-accent/30 focus:border-accent/50 bg-transparent rounded-[var(--radius-xs)] px-1"
                 />
               </div>
               <button
+                type="button"
                 onClick={() => setTeam1SlotsReq([])}
-                className="rounded-[var(--radius-md)] bg-surface-2 hover:bg-danger/10 hover:text-danger px-2.5 py-1 text-caption font-bold text-text-secondary transition"
-                title={isEs ? "Vaciar equipo" : "Clear lineup"}
+                aria-label={t("lineup_clear_team1")}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-md)] bg-surface-2 hover:bg-danger/10 hover:text-danger p-2 text-caption font-bold text-text-secondary transition cursor-pointer shrink-0"
+                title={t("lineup_clear_team1")}
               >
-                <Icon name="reset" className="h-3.5 w-3.5" />
+                <Icon name="reset" className="h-4 w-4" />
               </button>
             </div>
 
             {/* Team 2 Control */}
-            <div className="rounded-[var(--radius-card)] border border-info/30 bg-surface-1 p-4 shadow-soft flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <span className="h-3.5 w-3.5 rounded-full bg-info" />
+            <div className="rounded-[var(--radius-card)] border border-info/30 bg-surface-1 p-4 shadow-soft flex items-center justify-between gap-2">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <span className="h-3.5 w-3.5 rounded-full bg-info shrink-0" aria-hidden="true" />
                 <input
                   type="text"
+                  aria-label={t("lineup_team2_name_aria")}
                   value={team2Name}
                   onChange={(e) => setTeam2Name(e.target.value)}
-                  className="font-black text-body sm:text-heading text-text-primary border-b border-transparent hover:border-info/30 focus:border-info/30 focus:outline-none bg-transparent"
+                  className="w-full min-h-11 font-black text-base sm:text-heading text-text-primary border-b border-transparent hover:border-info/30 focus:border-info/50 bg-transparent rounded-[var(--radius-xs)] px-1"
                 />
               </div>
               <button
+                type="button"
                 onClick={() => setTeam2SlotsReq([])}
-                className="rounded-[var(--radius-md)] bg-surface-2 hover:bg-danger/10 hover:text-danger px-2.5 py-1 text-caption font-bold text-text-secondary transition"
-                title={isEs ? "Vaciar equipo" : "Clear lineup"}
+                aria-label={t("lineup_clear_team2")}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-md)] bg-surface-2 hover:bg-danger/10 hover:text-danger p-2 text-caption font-bold text-text-secondary transition cursor-pointer shrink-0"
+                title={t("lineup_clear_team2")}
               >
-                <Icon name="reset" className="h-3.5 w-3.5" />
+                <Icon name="reset" className="h-4 w-4" />
               </button>
             </div>
           </div>
@@ -337,12 +383,13 @@ export default function LineupPage() {
           {/* SIMULATION ACTION BUTTON */}
           <div className="flex justify-center pt-2">
             <button
+              type="button"
               onClick={handleSimulateGame}
               disabled={simulating || (team1Eval?.slots.length || 0) < 1 || (team2Eval?.slots.length || 0) < 1}
-              className={`flex items-center gap-3 rounded-[var(--radius-card)] px-8 py-4 text-body font-black uppercase tracking-wider text-text-primary shadow-raised transition transform hover:scale-105 active:scale-95 ${
+              className={`flex min-h-12 items-center gap-3 rounded-[var(--radius-card)] px-8 py-4 text-body font-black uppercase tracking-wider shadow-raised transition transform hover:scale-105 active:scale-95 ${
                 simulating || (team1Eval?.slots.length || 0) < 1 || (team2Eval?.slots.length || 0) < 1
-                  ? "bg-surface-3 cursor-not-allowed"
-                  : "bg-gradient-to-r from-accent to-warning hover:from-accent hover:to-warning"
+                  ? "bg-surface-3 text-text-muted cursor-not-allowed"
+                  : "bg-gradient-to-r from-accent to-warning text-text-inverse hover:from-accent hover:to-warning cursor-pointer"
               }`}
             >
               {simulating ? (
@@ -352,7 +399,7 @@ export default function LineupPage() {
                 </>
               ) : (
                 <>
-                  <Icon name="play" className="h-6 w-6 fill-white" />
+                  <Icon name="play" className="h-6 w-6 fill-current" />
                   <span>{isEs ? "Simular Partido 5 vs 5" : "Simulate 5 vs 5 Game"}</span>
                 </>
               )}
@@ -362,10 +409,19 @@ export default function LineupPage() {
           {/* ========================================================================= */}
           {/* ANALYSIS & SIMULATION TABS */}
           {/* ========================================================================= */}
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-4">
+          <div
+            role="tablist"
+            aria-label={t("lineup_tabs_aria")}
+            className="flex flex-wrap items-center justify-center gap-2 pt-4"
+          >
             <button
+              type="button"
+              role="tab"
+              id={`${tabsId}-tab-chemistry`}
+              aria-selected={activeTab === "chemistry"}
+              aria-controls={`${tabsId}-panel-chemistry`}
               onClick={() => setActiveTab("chemistry")}
-              className={`flex items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition ${
+              className={`flex min-h-11 items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition cursor-pointer ${
                 activeTab === "chemistry"
                   ? "bg-accent text-text-inverse shadow-soft"
                   : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
@@ -376,8 +432,13 @@ export default function LineupPage() {
             </button>
 
             <button
+              type="button"
+              role="tab"
+              id={`${tabsId}-tab-simulation`}
+              aria-selected={activeTab === "simulation"}
+              aria-controls={`${tabsId}-panel-simulation`}
               onClick={() => setActiveTab("simulation")}
-              className={`flex items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition ${
+              className={`flex min-h-11 items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition cursor-pointer ${
                 activeTab === "simulation"
                   ? "bg-accent text-text-inverse shadow-soft"
                   : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
@@ -388,8 +449,13 @@ export default function LineupPage() {
             </button>
 
             <button
+              type="button"
+              role="tab"
+              id={`${tabsId}-tab-boxscore`}
+              aria-selected={activeTab === "boxscore"}
+              aria-controls={`${tabsId}-panel-boxscore`}
               onClick={() => setActiveTab("boxscore")}
-              className={`flex items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition ${
+              className={`flex min-h-11 items-center gap-2 rounded-[var(--radius-card)] px-5 py-2.5 text-caption font-black transition cursor-pointer ${
                 activeTab === "boxscore"
                   ? "bg-accent text-text-inverse shadow-soft"
                   : "bg-surface-1 border border-border-subtle text-text-secondary hover:bg-surface-2 hover:text-text-primary"
@@ -404,7 +470,12 @@ export default function LineupPage() {
           {/* TAB 1: CHEMISTRY & LINEUP RATINGS */}
           {/* ========================================================================= */}
           {activeTab === "chemistry" && team1Eval && team2Eval && (
-            <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft space-y-6">
+            <div
+              role="tabpanel"
+              id={`${tabsId}-panel-chemistry`}
+              aria-labelledby={`${tabsId}-tab-chemistry`}
+              className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft space-y-6"
+            >
               <div className="border-b border-border-subtle pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h3 className="text-heading font-extrabold text-text-primary flex items-center gap-2">
@@ -433,7 +504,7 @@ export default function LineupPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* ORTG */}
                 <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-4">
-                  <span className="text-[10px] font-mono font-bold uppercase text-text-muted block mb-1">
+                  <span className="text-caption font-mono font-bold uppercase text-text-muted block mb-1">
                     Offensive Rating (ORTG)
                   </span>
                   <div className="flex items-center justify-between">
@@ -445,7 +516,7 @@ export default function LineupPage() {
 
                 {/* DRTG */}
                 <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-4">
-                  <span className="text-[10px] font-mono font-bold uppercase text-text-muted block mb-1">
+                  <span className="text-caption font-mono font-bold uppercase text-text-muted block mb-1">
                     Defensive Rating (DRTG)
                   </span>
                   <div className="flex items-center justify-between">
@@ -457,7 +528,7 @@ export default function LineupPage() {
 
                 {/* Spacing */}
                 <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-4">
-                  <span className="text-[10px] font-mono font-bold uppercase text-text-muted block mb-1">
+                  <span className="text-caption font-mono font-bold uppercase text-text-muted block mb-1">
                     {isEs ? "Espaciado Ofensivo (0-100)" : "Floor Spacing (0-100)"}
                   </span>
                   <div className="flex items-center justify-between">
@@ -469,7 +540,7 @@ export default function LineupPage() {
 
                 {/* Chemistry */}
                 <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-4">
-                  <span className="text-[10px] font-mono font-bold uppercase text-text-muted block mb-1">
+                  <span className="text-caption font-mono font-bold uppercase text-text-muted block mb-1">
                     {isEs ? "Química & Sinergia (0-100)" : "Synergy & Chemistry (0-100)"}
                   </span>
                   <div className="flex items-center justify-between">
@@ -533,12 +604,17 @@ export default function LineupPage() {
           {/* TAB 2: SIMULATION RESULTS */}
           {/* ========================================================================= */}
           {activeTab === "simulation" && (
-            <div className="space-y-6">
+            <div
+              role="tabpanel"
+              id={`${tabsId}-panel-simulation`}
+              aria-labelledby={`${tabsId}-tab-simulation`}
+              className="space-y-6"
+            >
               {simulation ? (
                 <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft space-y-6">
                   {/* Scoreboard Billboard */}
                   <div className="rounded-[var(--radius-card)] border border-border-subtle bg-gradient-to-r from-accent/10 via-surface-2 to-info/10 p-6 text-center shadow-soft">
-                    <span className="text-[11px] font-mono font-black uppercase tracking-widest text-text-muted block mb-2">
+                    <span className="text-caption font-mono font-black uppercase tracking-widest text-text-muted block mb-2">
                       {isEs ? "MARCADOR FINAL PROYECTADO A 48 MINUTOS" : "PROJECTED FINAL 48-MINUTE SCORE"}
                     </span>
                     <div className="flex items-center justify-center gap-6 sm:gap-12">
@@ -553,20 +629,27 @@ export default function LineupPage() {
                       </div>
                     </div>
 
-                    {/* Win Prob Bar */}
+                    {/* Win Prob Bar (transform: scaleX only) */}
                     <div className="max-w-md mx-auto mt-4">
                       <div className="flex justify-between text-caption font-mono font-black mb-1">
                         <span className="text-accent">{simulation.team1_win_prob}%</span>
                         <span className="text-info">{simulation.team2_win_prob}%</span>
                       </div>
-                      <div className="h-3 w-full rounded-full bg-surface-2 overflow-hidden flex border border-border-subtle">
+                      <div
+                        role="img"
+                        aria-label={t("lineup_win_prob_aria", {
+                          t1: simulation.team1_name,
+                          t1Prob: simulation.team1_win_prob,
+                          t2: simulation.team2_name,
+                          t2Prob: simulation.team2_win_prob,
+                        })}
+                        className="relative h-3 w-full rounded-full bg-info overflow-hidden border border-border-subtle"
+                      >
                         <div
-                          className="h-full bg-gradient-to-r from-accent to-warning transition-all duration-700"
-                          style={{ width: `${simulation.team1_win_prob}%` }}
-                        />
-                        <div
-                          className="h-full bg-gradient-to-l from-info to-info transition-all duration-700"
-                          style={{ width: `${simulation.team2_win_prob}%` }}
+                          className="h-full w-full origin-left bg-accent transition-transform duration-500"
+                          style={{
+                            transform: `scaleX(${Math.min(100, Math.max(0, simulation.team1_win_prob)) / 100})`,
+                          }}
                         />
                       </div>
                     </div>
@@ -576,8 +659,8 @@ export default function LineupPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-center text-caption font-mono">
                       <thead>
-                        <tr className="border-b border-border-subtle text-text-muted uppercase text-[10px]">
-                          <th className="pb-2 text-left text-text-primary font-bold">Equipo</th>
+                        <tr className="border-b border-border-subtle text-text-muted uppercase text-caption">
+                          <th className="pb-2 text-left text-text-primary font-bold">{t("lineup_col_team")}</th>
                           <th className="pb-2">Q1</th>
                           <th className="pb-2">Q2</th>
                           <th className="pb-2">Q3</th>
@@ -617,11 +700,11 @@ export default function LineupPage() {
                   <div className="rounded-[var(--radius-card)] border border-warning/30 bg-warning/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-soft">
                     <div className="flex items-center gap-3">
                       <div className="h-10 w-10 rounded-[var(--radius-lg)] bg-warning text-text-inverse flex items-center justify-center shadow-soft">
-                        <Icon name="champion" className="h-5 w-5 fill-white" />
+                        <Icon name="champion" className="h-5 w-5 fill-current" />
                       </div>
                       <div>
-                        <span className="text-[10px] font-mono font-bold uppercase text-warning block">
-                          MVP DEL PARTIDO
+                        <span className="text-caption font-mono font-bold uppercase text-warning block">
+                          {t("lineup_mvp_badge")}
                         </span>
                         <span className="text-body font-black text-text-primary">{simulation.game_mvp_name}</span>
                       </div>
@@ -653,20 +736,25 @@ export default function LineupPage() {
           {/* TAB 3: BOX SCORE SIMULADO COMPLETO */}
           {/* ========================================================================= */}
           {activeTab === "boxscore" && (
-            <div className="space-y-6">
+            <div
+              role="tabpanel"
+              id={`${tabsId}-panel-boxscore`}
+              aria-labelledby={`${tabsId}-tab-boxscore`}
+              className="space-y-6"
+            >
               {simulation ? (
                 <>
                   {/* Team 1 Box Score */}
                   <div className="rounded-[var(--radius-xl)] border border-accent/30 bg-surface-1 p-6 shadow-soft space-y-4">
                     <h4 className="font-black text-body text-accent flex items-center gap-2">
-                      <span className="h-3 w-3 rounded-full bg-accent" />
+                      <span className="h-3 w-3 rounded-full bg-accent" aria-hidden="true" />
                       {simulation.team1_name} — Box Score
                     </h4>
                     <div className="overflow-x-auto">
                       <table className="w-full text-right text-caption font-mono">
                         <thead>
-                          <tr className="border-b border-border-subtle text-text-muted uppercase text-[10px]">
-                            <th className="pb-2 text-left text-text-primary font-bold">Jugador</th>
+                          <tr className="border-b border-border-subtle text-text-muted uppercase text-caption">
+                            <th className="pb-2 text-left text-text-primary font-bold">{t("lineup_col_player")}</th>
                             <th className="pb-2">POS</th>
                             <th className="pb-2">MIN</th>
                             <th className="pb-2 font-black text-text-primary">PTS</th>
@@ -705,14 +793,14 @@ export default function LineupPage() {
                   {/* Team 2 Box Score */}
                   <div className="rounded-[var(--radius-xl)] border border-info/30 bg-surface-1 p-6 shadow-soft space-y-4">
                     <h4 className="font-black text-body text-info flex items-center gap-2">
-                      <span className="h-3 w-3 rounded-full bg-info" />
+                      <span className="h-3 w-3 rounded-full bg-info" aria-hidden="true" />
                       {simulation.team2_name} — Box Score
                     </h4>
                     <div className="overflow-x-auto">
                       <table className="w-full text-right text-caption font-mono">
                         <thead>
-                          <tr className="border-b border-border-subtle text-text-muted uppercase text-[10px]">
-                            <th className="pb-2 text-left text-text-primary font-bold">Jugador</th>
+                          <tr className="border-b border-border-subtle text-text-muted uppercase text-caption">
+                            <th className="pb-2 text-left text-text-primary font-bold">{t("lineup_col_player")}</th>
                             <th className="pb-2">POS</th>
                             <th className="pb-2">MIN</th>
                             <th className="pb-2 font-black text-text-primary">PTS</th>
@@ -768,20 +856,32 @@ export default function LineupPage() {
       {/* PLAYER PICKER MODAL */}
       {/* ========================================================================= */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-3 p-4 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-xl rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 shadow-raised space-y-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-surface-3/85 p-4 backdrop-blur-xs animate-fadeIn"
+          onClick={closeModal}
+        >
+          <div
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={modalTitleId}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xl rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 shadow-raised space-y-4"
+          >
             
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-border-subtle pb-3">
               <div className="flex items-center gap-2">
-                <span className={`h-3 w-3 rounded-full ${selectedTeamSide === 1 ? "bg-accent" : "bg-info"}`} />
-                <h3 className="text-heading font-black text-text-primary">
+                <span className={`h-3 w-3 rounded-full ${selectedTeamSide === 1 ? "bg-accent" : "bg-info"}`} aria-hidden="true" />
+                <h3 id={modalTitleId} className="text-heading font-black text-text-primary">
                   {isEs ? `Asignar ${selectedPosition} en ${selectedTeamSide === 1 ? team1Name : team2Name}` : `Assign ${selectedPosition} to ${selectedTeamSide === 1 ? team1Name : team2Name}`}
                 </h3>
               </div>
               <button
-                onClick={() => setModalOpen(false)}
-                className="rounded-full p-1 text-text-muted hover:bg-surface-2 hover:text-text-primary transition"
+                type="button"
+                onClick={closeModal}
+                aria-label={t("common_close")}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full p-2 text-text-muted hover:bg-surface-2 hover:text-text-primary transition cursor-pointer"
               >
                 <Icon name="close" className="h-5 w-5" />
               </button>
@@ -789,63 +889,91 @@ export default function LineupPage() {
 
             {/* Search Input */}
             <div className="relative">
-              <Icon name="search" className="absolute left-3.5 top-3 h-4 w-4 text-text-muted" />
+              <label htmlFor={modalSearchId} className="sr-only">
+                {t("lineup_search_player_aria")}
+              </label>
+              <Icon name="search" className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-text-muted" />
               <input
-                type="text"
+                id={modalSearchId}
+                type="search"
+                aria-label={t("lineup_search_player_aria")}
                 placeholder={isEs ? "Buscar jugador por nombre o franquicia..." : "Search player by name or team..."}
                 value={playerSearch}
                 onChange={(e) => setPlayerSearch(e.target.value)}
-                className="w-full rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 py-2.5 pl-10 pr-4 text-caption font-bold text-text-primary placeholder:text-text-muted focus:border-accent/30 focus:bg-surface-1 focus:outline-none"
+                className="w-full min-h-11 rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 py-2.5 pl-10 pr-4 text-base sm:text-caption font-bold text-text-primary placeholder:text-text-muted focus:border-accent/50 focus:bg-surface-1"
                 autoFocus
               />
             </div>
 
             {/* Players List Grid */}
-            <div className="max-h-60 overflow-y-auto space-y-1.5 pr-1">
+            <ul
+              role="listbox"
+              tabIndex={0}
+              aria-label={t("lineup_player_list_aria")}
+              className="max-h-60 overflow-y-auto space-y-1.5 pr-1"
+            >
               {filteredModalPlayers.map((p) => {
                 const isSelected = p.player_id === modalPlayerId;
                 return (
-                  <div
-                    key={p.player_id}
-                    onClick={() => {
-                      setModalPlayerId(p.player_id);
-                      setModalSeasonId(p.best_season_id);
-                    }}
-                    className={`flex items-center justify-between rounded-[var(--radius-lg)] px-3.5 py-2 cursor-pointer text-caption transition ${
-                      isSelected
-                        ? "bg-accent text-text-inverse font-black"
-                        : "bg-surface-2 hover:bg-surface-2 text-text-primary font-bold"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-[var(--radius-xs)] ${isSelected ? "bg-accent text-text-inverse" : "bg-surface-3 text-text-inverse"}`}>
-                        {p.team_abbreviation}
+                  <li key={p.player_id} role="presentation">
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => {
+                        setModalPlayerId(p.player_id);
+                        setModalSeasonId(p.best_season_id);
+                      }}
+                      className={`flex w-full min-h-11 items-center justify-between rounded-[var(--radius-lg)] px-3.5 py-2 cursor-pointer text-left text-caption transition ${
+                        isSelected
+                          ? "bg-accent text-text-inverse font-black"
+                          : "bg-surface-2 hover:bg-surface-3 text-text-primary font-bold"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className={`text-caption font-mono px-1.5 py-0.5 rounded-[var(--radius-xs)] ${
+                            isSelected
+                              ? "bg-text-inverse/15 text-text-inverse"
+                              : "bg-surface-3 text-text-primary"
+                          }`}
+                        >
+                          {p.team_abbreviation}
+                        </span>
+                        <span>{p.player_name}</span>
+                      </div>
+                      <span
+                        className={`text-caption font-mono ${
+                          isSelected ? "text-text-inverse" : "text-warning"
+                        }`}
+                      >
+                        {t("common_peak_short")}: {p.best_season_label}
                       </span>
-                      <span>{p.player_name}</span>
-                    </div>
-                    <span className={`text-[10px] font-mono ${isSelected ? "text-accent" : "text-warning"}`}>
-                      Peak: {p.best_season_label}
-                    </span>
-                  </div>
+                    </button>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
 
             {/* Season Picker for Selected Player */}
             {selectedModalPlayer && (
               <div className="pt-2 border-t border-border-subtle">
-                <label className="block text-[11px] font-mono font-bold uppercase text-text-secondary mb-1">
+                <label
+                  htmlFor={modalSeasonSelectId}
+                  className="block text-caption font-mono font-bold uppercase text-text-secondary mb-1"
+                >
                   {isEs ? "Temporada a Utilizar:" : "Season to Use:"}
                 </label>
                 <select
+                  id={modalSeasonSelectId}
                   value={modalSeasonId || selectedModalPlayer.best_season_id}
                   onChange={(e) => setModalSeasonId(Number(e.target.value))}
-                  className="w-full rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-2 text-caption font-bold text-text-primary focus:border-accent/30 focus:outline-none"
+                  className="w-full min-h-11 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-2 text-base sm:text-caption font-bold text-text-primary focus:border-accent/50"
                 >
                   {selectedModalPlayer.seasons.map((s) => (
                     <option key={s.season_id} value={s.season_id}>
-                      {s.season_label} ({s.team_abbreviation}) — {s.pts_pg} PPG, {s.reb_pg} RPG, {s.ast_pg} APG{" "}
-                      {s.is_best_season ? "⭐ [PEAK]" : ""}
+                      {s.season_label} ({s.team_abbreviation}) — {s.pts_pg} PPG, {s.reb_pg} RPG, {s.ast_pg} APG
+                      {s.is_best_season ? ` ${t("versus_peak_tag")}` : ""}
                     </option>
                   ))}
                 </select>
@@ -855,15 +983,17 @@ export default function LineupPage() {
             {/* Modal Actions */}
             <div className="flex justify-end gap-2 pt-3 border-t border-border-subtle">
               <button
-                onClick={() => setModalOpen(false)}
-                className="rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 px-4 py-2 text-caption font-bold text-text-secondary hover:bg-surface-2"
+                type="button"
+                onClick={closeModal}
+                className="min-h-11 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-1 px-4 py-2 text-caption font-bold text-text-secondary hover:bg-surface-2 cursor-pointer"
               >
-                {isEs ? "Cancelar" : "Cancel"}
+                {t("common_cancel")}
               </button>
               <button
+                type="button"
                 onClick={handleSaveModalSlot}
                 disabled={!modalPlayerId}
-                className="rounded-[var(--radius-lg)] bg-accent px-5 py-2 text-caption font-black text-text-inverse shadow-soft hover:bg-accent disabled:opacity-50"
+                className="min-h-11 rounded-[var(--radius-lg)] bg-accent px-5 py-2 text-caption font-black text-text-inverse shadow-soft hover:bg-accent disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
               >
                 {isEs ? "Confirmar Jugador" : "Confirm Player"}
               </button>

@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import Image from "next/image";
 import { Icon } from "@/components/icons/registry";
-import {
-  PlayerMatchupAnalysisResponse,
-} from "@/lib/api";
+import { PlayerMatchupAnalysisResponse } from "@/lib/api";
+import { usePreferences } from "@/context/PreferencesContext";
 
 interface MatchupTrackingCardProps {
   data: PlayerMatchupAnalysisResponse;
@@ -18,6 +17,8 @@ export function MatchupTrackingCard({
   onMinPossessionsChange,
   currentMinPossessions = 10,
 }: MatchupTrackingCardProps) {
+  const { t } = usePreferences();
+  const tableId = useId();
   const [activeTab, setActiveTab] = useState<"all" | "kryptonite" | "mismatch" | "playmaker">("all");
   const [expandedDefenderId, setExpandedDefenderId] = useState<number | null>(null);
 
@@ -43,14 +44,13 @@ export function MatchupTrackingCard({
   ) => {
     if (Math.abs(delta) < 0.1) {
       return (
-        <span className="inline-flex items-center gap-0.5 text-[11px] font-mono text-text-muted font-semibold">
+        <span className="inline-flex items-center gap-0.5 text-caption font-mono text-text-muted font-semibold">
           <Icon name="neutral" className="w-3 h-3" /> 0.0{suffix}
         </span>
       );
     }
 
     const isPositive = delta > 0;
-    // For defensive evaluation:
     // Lower opponent PTS, AST, TS% is good for defense (green reduction).
     // Higher opponent TOV caused is good for defense (green increase).
     const isGood = isGoodWhenHigher ? isPositive : !isPositive;
@@ -64,7 +64,7 @@ export function MatchupTrackingCard({
 
     return (
       <span
-        className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-[var(--radius-sm)] text-[11px] font-mono font-bold border ${colorClass}`}
+        className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-[var(--radius-sm)] text-caption font-mono font-bold border ${colorClass}`}
       >
         <Icon name={trendIcon} className="w-3 h-3 stroke-[2.5]" />
         {formatted}
@@ -75,7 +75,7 @@ export function MatchupTrackingCard({
 
   return (
     <div className="w-full max-w-5xl mx-auto space-y-6">
-      {/* Player Profile & Baseline Header Card (ArchetypeNBA Clean Light Style) */}
+      {/* Player Profile & Baseline Header Card */}
       <div className="bg-surface-1 border border-border-subtle rounded-[var(--radius-xl)] p-6 sm:p-8 shadow-soft">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           {/* Player Identity */}
@@ -97,13 +97,13 @@ export function MatchupTrackingCard({
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-0.5 text-caption font-bold text-accent shadow-soft mb-1.5">
                 <Icon name="hot" className="w-3.5 h-3.5 text-accent" />
-                ¿Quién lo para? • Scouting 1v1
+                {t("matchup_card_badge")}
               </div>
-              <h1 className="text-title sm:text-display font-black tracking-tight text-text-primary uppercase">
+              <h2 className="text-title sm:text-display font-black tracking-tight text-text-primary uppercase">
                 {data.player_name}
-              </h1>
+              </h2>
               <p className="text-caption font-semibold text-text-muted uppercase tracking-wider mt-1">
-                Normalizado cada 75 posesiones • {baseline.seasons.join(" / ")}
+                {t("matchup_card_norm")} • {baseline.seasons.join(" / ")}
               </p>
             </div>
           </div>
@@ -111,19 +111,19 @@ export function MatchupTrackingCard({
           {/* Clean Baseline Stats Grid */}
           <div className="grid grid-cols-4 gap-2.5 sm:gap-3 bg-surface-2 border border-border-subtle p-3 sm:p-4 rounded-[var(--radius-card)]">
             <div className="px-2 text-center">
-              <div className="text-[10px] sm:text-[11px] font-bold text-text-muted uppercase">PTS / 75</div>
+              <div className="text-caption font-bold text-text-muted uppercase">PTS / 75</div>
               <div className="font-mono text-heading sm:text-title font-black text-text-primary">{baseline.pts_per_75}</div>
             </div>
             <div className="px-2 border-l border-border-subtle text-center">
-              <div className="text-[10px] sm:text-[11px] font-bold text-text-muted uppercase">AST / 75</div>
+              <div className="text-caption font-bold text-text-muted uppercase">AST / 75</div>
               <div className="font-mono text-heading sm:text-title font-black text-text-primary">{baseline.ast_per_75}</div>
             </div>
             <div className="px-2 border-l border-border-subtle text-center">
-              <div className="text-[10px] sm:text-[11px] font-bold text-accent uppercase">TS%</div>
+              <div className="text-caption font-bold text-accent uppercase">TS%</div>
               <div className="font-mono text-heading sm:text-title font-black text-accent">{baseline.ts_pct}%</div>
             </div>
             <div className="px-2 border-l border-border-subtle text-center">
-              <div className="text-[10px] sm:text-[11px] font-bold text-text-muted uppercase">TOV / 75</div>
+              <div className="text-caption font-bold text-text-muted uppercase">TOV / 75</div>
               <div className="font-mono text-heading sm:text-title font-black text-text-primary">{baseline.tov_per_75}</div>
             </div>
           </div>
@@ -135,73 +135,99 @@ export function MatchupTrackingCard({
         {/* Controls Toolbar */}
         <div className="px-6 py-4 border-b border-border-subtle bg-surface-2 flex flex-wrap items-center justify-between gap-4">
           {/* Segmented Category Tabs */}
-          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-surface-3 rounded-[var(--radius-lg)]">
+          <div
+            role="tablist"
+            aria-label={t("matchup_tabs_aria")}
+            className="flex flex-wrap items-center gap-1.5 p-1 bg-surface-3 rounded-[var(--radius-lg)]"
+          >
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "all"}
               onClick={() => setActiveTab("all")}
-              className={`px-3.5 py-1.5 rounded-[var(--radius-md)] text-caption font-bold transition-all ${
+              className={`inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-md)] text-caption font-bold transition-all cursor-pointer ${
                 activeTab === "all"
-                  ? "bg-surface-1 text-text-primary shadow-soft border border-border-subtle"
+                  ? "bg-accent text-text-inverse shadow-soft"
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
-              Todos ({matchups.length})
+              {t("matchup_tab_all", { count: matchups.length })}
             </button>
 
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "kryptonite"}
               onClick={() => setActiveTab("kryptonite")}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-[var(--radius-md)] text-caption font-bold transition-all ${
+              className={`inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-md)] text-caption font-bold transition-all cursor-pointer ${
                 activeTab === "kryptonite"
                   ? "bg-accent text-text-inverse shadow-soft"
-                  : "text-accent hover:bg-accent/10"
+                  : "text-text-secondary hover:text-text-primary"
               }`}
             >
               <Icon name="defense" className="w-3.5 h-3.5" />
-              Kryptonita ({top_stoppers.length})
+              {t("matchup_tab_kryptonite", { count: top_stoppers.length })}
             </button>
 
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "mismatch"}
               onClick={() => setActiveTab("mismatch")}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-[var(--radius-md)] text-caption font-bold transition-all ${
+              className={`inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-md)] text-caption font-bold transition-all cursor-pointer ${
                 activeTab === "mismatch"
                   ? "bg-accent text-text-inverse shadow-soft"
-                  : "text-accent hover:bg-accent/10"
+                  : "text-text-secondary hover:text-text-primary"
               }`}
             >
               <Icon name="goal" className="w-3.5 h-3.5" />
-              Mismatches ({top_targets.length})
+              {t("matchup_tab_mismatch", { count: top_targets.length })}
             </button>
 
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "playmaker"}
               onClick={() => setActiveTab("playmaker")}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-[var(--radius-md)] text-caption font-bold transition-all ${
+              className={`inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-md)] text-caption font-bold transition-all cursor-pointer ${
                 activeTab === "playmaker"
-                  ? "bg-info text-text-inverse shadow-soft"
-                  : "text-info hover:bg-info/10"
+                  ? "bg-accent text-text-inverse shadow-soft"
+                  : "text-text-secondary hover:text-text-primary"
               }`}
             >
               <Icon name="energy" className="w-3.5 h-3.5" />
-              Generadores
+              {t("matchup_tab_playmaker")}
             </button>
           </div>
 
           {/* Possessions Threshold Selector */}
           {onMinPossessionsChange && (
-            <div className="flex items-center gap-2 text-caption font-semibold text-text-secondary">
-              <span className="text-text-secondary">Mín. Posesiones:</span>
-              <div className="flex items-center gap-1">
-                {[10, 25, 40, 60].map((poss) => (
-                  <button
-                    key={poss}
-                    onClick={() => onMinPossessionsChange(poss)}
-                    className={`px-2.5 py-1 rounded-[var(--radius-md)] text-caption font-bold border transition-colors ${
-                      currentMinPossessions === poss
-                        ? "bg-surface-3 text-text-primary border-transparent shadow-soft"
-                        : "bg-surface-1 text-text-primary border-border-subtle hover:bg-surface-2"
-                    }`}
-                  >
-                    {poss}+
-                  </button>
-                ))}
+            <div className="flex flex-wrap items-center gap-2 text-caption font-semibold text-text-secondary">
+              <span className="text-text-secondary">{t("matchup_min_poss")}</span>
+              <div
+                role="group"
+                aria-label={t("matchup_min_poss_aria")}
+                className="flex items-center gap-1.5"
+              >
+                {[10, 25, 40, 60].map((poss) => {
+                  const isActive = currentMinPossessions === poss;
+                  return (
+                    <button
+                      key={poss}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => onMinPossessionsChange(poss)}
+                      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1 px-3 py-2 rounded-[var(--radius-md)] text-caption font-bold border transition-colors cursor-pointer ${
+                        isActive
+                          ? "bg-accent text-text-inverse border-accent shadow-soft"
+                          : "bg-surface-1 text-text-primary border-border-subtle hover:bg-surface-2"
+                      }`}
+                    >
+                      {isActive && <Icon name="check" className="h-3.5 w-3.5 shrink-0" />}
+                      <span>{poss}+</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -211,14 +237,14 @@ export function MatchupTrackingCard({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-surface-2 border-b border-border-subtle text-[11px] font-extrabold uppercase tracking-wider text-text-muted">
-                <th className="py-3.5 px-6">Defensor</th>
+              <tr className="bg-surface-2 border-b border-border-subtle text-caption font-extrabold uppercase tracking-wider text-text-muted">
+                <th className="py-3.5 px-6">{t("matchup_col_defender")}</th>
                 <th className="py-3.5 px-4 text-center">PTS / 75</th>
                 <th className="py-3.5 px-4 text-center">AST / 75</th>
                 <th className="py-3.5 px-4 text-center">TS%</th>
-                <th className="py-3.5 px-4 text-center">PER (TOV)</th>
-                <th className="py-3.5 px-4 text-center">Impacto</th>
-                <th className="py-3.5 px-4 text-right">Detalle</th>
+                <th className="py-3.5 px-4 text-center">{t("matchup_col_tov")}</th>
+                <th className="py-3.5 px-4 text-center">{t("matchup_col_impact")}</th>
+                <th className="py-3.5 px-4 text-right">{t("matchup_col_detail")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
@@ -226,12 +252,13 @@ export function MatchupTrackingCard({
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-text-muted font-medium">
                     <Icon name="metric" className="w-8 h-8 mx-auto mb-2 opacity-30 animate-pulse" />
-                    No se encontraron defensores con los filtros seleccionados.
+                    {t("matchup_empty_filtered")}
                   </td>
                 </tr>
               ) : (
                 displayedMatchups.map((item) => {
                   const isExpanded = expandedDefenderId === item.defender_id;
+                  const detailRowId = `${tableId}-detail-${item.defender_id}`;
 
                   let badgeStyle = "bg-surface-2 text-text-primary border-border-subtle";
                   if (item.classification === "kryptonite") {
@@ -250,9 +277,18 @@ export function MatchupTrackingCard({
                           isExpanded ? "bg-surface-2" : ""
                         }`}
                       >
-                        {/* Defender Avatar & Info */}
-                        <td className="py-4 px-6">
-                          <div className="flex items-center gap-3.5">
+                        {/* Defender Avatar & Info (primary keyboard trigger) */}
+                        <td className="py-3 px-6">
+                          <button
+                            type="button"
+                            aria-expanded={isExpanded}
+                            aria-controls={detailRowId}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleExpand(item.defender_id);
+                            }}
+                            className="flex w-full min-h-11 items-center gap-3.5 rounded-[var(--radius-md)] text-left cursor-pointer"
+                          >
                             <div className="relative w-10 h-10 rounded-full bg-surface-2 p-0.5 border border-border-subtle overflow-hidden shrink-0 shadow-soft">
                               <Image
                                 src={
@@ -270,11 +306,14 @@ export function MatchupTrackingCard({
                               <div className="font-extrabold text-body text-text-primary uppercase tracking-tight">
                                 {item.defender_name}
                               </div>
-                              <div className="text-[11px] font-medium text-text-muted">
-                                {item.partial_poss} posesiones directas • {item.matchup_min} min
+                              <div className="text-caption font-medium text-text-muted">
+                                {t("matchup_direct_poss", {
+                                  poss: item.partial_poss,
+                                  min: item.matchup_min,
+                                })}
                               </div>
                             </div>
-                          </div>
+                          </button>
                         </td>
 
                         {/* PTS / 75 */}
@@ -330,7 +369,14 @@ export function MatchupTrackingCard({
                         <td className="py-4 px-4 text-right">
                           <button
                             type="button"
-                            className="p-1 rounded-[var(--radius-md)] text-text-muted hover:text-text-primary hover:bg-surface-2 transition"
+                            aria-expanded={isExpanded}
+                            aria-controls={detailRowId}
+                            aria-label={t("matchup_toggle_detail", { name: item.defender_name })}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleExpand(item.defender_id);
+                            }}
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-[var(--radius-md)] text-text-muted hover:text-text-primary hover:bg-surface-3 transition cursor-pointer"
                           >
                             {isExpanded ? (
                               <Icon name="chevronUp" className="w-5 h-5" />
@@ -343,36 +389,36 @@ export function MatchupTrackingCard({
 
                       {/* Expanded Tactical Drawer */}
                       {isExpanded && (
-                        <tr className="bg-surface-2">
+                        <tr id={detailRowId} className="bg-surface-2">
                           <td colSpan={7} className="p-6 border-y border-border-subtle">
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                               {/* Shooting Splits */}
                               <div className="p-4 bg-surface-1 rounded-[var(--radius-card)] border border-border-subtle shadow-soft">
-                                <h4 className="text-caption font-black uppercase tracking-wider text-text-muted mb-3 flex items-center gap-1.5">
+                                <h3 className="text-caption font-black uppercase tracking-wider text-text-muted mb-3 flex items-center gap-1.5">
                                   <Icon name="layers" className="w-3.5 h-3.5 text-accent" />
-                                  Desglose de Tiro
-                                </h4>
+                                  {t("matchup_shooting_splits")}
+                                </h3>
                                 <div className="space-y-2 text-caption">
                                   <div className="flex justify-between font-semibold">
-                                    <span className="text-text-secondary">Tiros de Campo (FG):</span>
+                                    <span className="text-text-secondary">{t("matchup_fg")}</span>
                                     <span className="font-mono font-bold text-text-primary">
                                       {item.matchup_fgm}/{item.matchup_fga} ({item.matchup_fg_pct}%)
                                     </span>
                                   </div>
                                   <div className="flex justify-between font-semibold">
-                                    <span className="text-text-secondary">Triples (3PT):</span>
+                                    <span className="text-text-secondary">{t("matchup_3pt")}</span>
                                     <span className="font-mono font-bold text-text-primary">
                                       {item.matchup_fg3m}/{item.matchup_fg3a} ({item.matchup_fg3_pct}%)
                                     </span>
                                   </div>
                                   <div className="flex justify-between font-semibold">
-                                    <span className="text-text-secondary">Tiros Libres (FT):</span>
+                                    <span className="text-text-secondary">{t("matchup_ft")}</span>
                                     <span className="font-mono font-bold text-text-primary">
                                       {item.matchup_ftm}/{item.matchup_fta}
                                     </span>
                                   </div>
                                   <div className="flex justify-between font-semibold">
-                                    <span className="text-text-secondary">Puntos Totales:</span>
+                                    <span className="text-text-secondary">{t("matchup_total_pts")}</span>
                                     <span className="font-mono font-bold text-text-primary">
                                       {item.player_pts} pts
                                     </span>
@@ -382,31 +428,33 @@ export function MatchupTrackingCard({
 
                               {/* Playmaking & Fouls */}
                               <div className="p-4 bg-surface-1 rounded-[var(--radius-card)] border border-border-subtle shadow-soft">
-                                <h4 className="text-caption font-black uppercase tracking-wider text-text-muted mb-3 flex items-center gap-1.5">
+                                <h3 className="text-caption font-black uppercase tracking-wider text-text-muted mb-3 flex items-center gap-1.5">
                                   <Icon name="metric" className="w-3.5 h-3.5 text-info" />
-                                  Creación y Faltas
-                                </h4>
+                                  {t("matchup_playmaking_fouls")}
+                                </h3>
                                 <div className="space-y-2 text-caption">
                                   <div className="flex justify-between font-semibold">
-                                    <span className="text-text-secondary">Asistencias directas:</span>
+                                    <span className="text-text-secondary">{t("matchup_direct_ast")}</span>
                                     <span className="font-mono font-bold text-text-primary">
                                       {item.matchup_ast} ast
                                     </span>
                                   </div>
                                   <div className="flex justify-between font-semibold">
-                                    <span className="text-text-secondary">Pérdidas provocadas:</span>
+                                    <span className="text-text-secondary">{t("matchup_tov_forced")}</span>
                                     <span className="font-mono font-bold text-text-primary">
-                                      {item.matchup_tov} pérdidas
+                                      {item.matchup_tov} {t("matchup_tov_unit")}
                                     </span>
                                   </div>
                                   <div className="flex justify-between font-semibold">
-                                    <span className="text-text-secondary">Faltas de tiro recibidas:</span>
+                                    <span className="text-text-secondary">{t("matchup_shooting_fouls")}</span>
                                     <span className="font-mono font-bold text-text-primary">
-                                      {item.matchup_ftm > 0 ? `${Math.round(item.matchup_fta / 2)} aprox` : "0"}
+                                      {item.matchup_ftm > 0
+                                        ? t("matchup_approx", { count: Math.round(item.matchup_fta / 2) })
+                                        : "0"}
                                     </span>
                                   </div>
                                   <div className="flex justify-between font-semibold">
-                                    <span className="text-text-secondary">Temporadas:</span>
+                                    <span className="text-text-secondary">{t("matchup_seasons")}</span>
                                     <span className="font-semibold text-text-primary">
                                       {item.seasons.join(", ")}
                                     </span>
@@ -416,41 +464,34 @@ export function MatchupTrackingCard({
 
                               {/* Tactical Verdict */}
                               <div className="p-4 bg-surface-3 text-text-primary rounded-[var(--radius-card)] shadow-soft">
-                                <h4 className="text-caption font-black uppercase tracking-wider text-accent mb-2 flex items-center gap-1.5">
+                                <h3 className="text-caption font-black uppercase tracking-wider text-accent mb-2 flex items-center gap-1.5">
                                   <Icon name="sparkle" className="w-3.5 h-3.5 text-accent" />
-                                  Veredicto Táctico
-                                </h4>
-                                <p className="text-caption text-text-muted leading-relaxed">
-                                  {item.classification === "kryptonite" && (
-                                    <>
-                                      <strong className="text-accent font-bold">{item.defender_name}</strong> actúa como
-                                      un bloqueador de impacto frente a {data.player_name}. Reduce su TS% en{" "}
-                                      <span className="text-success font-bold font-mono">{Math.abs(item.delta_ts_pct)}%</span>{" "}
-                                      y sofoca su volumen anotador.
-                                    </>
-                                  )}
-                                  {item.classification === "mismatch_exploited" && (
-                                    <>
-                                      <strong className="text-accent font-bold">{item.defender_name}</strong> es un
-                                      mismatch evidente en switch. {data.player_name} explota esta ventaja anotando a
-                                      ritmo de{" "}
-                                      <span className="text-accent font-bold font-mono">{item.pts_per_75} PTS/75</span> (+
-                                      {item.delta_pts} sobre su media).
-                                    </>
-                                  )}
-                                  {item.classification === "playmaker_trigger" && (
-                                    <>
-                                      Ante <strong className="text-info font-bold">{item.defender_name}</strong>,{" "}
-                                      {data.player_name} activa su visión de juego, elevando sus asistencias a{" "}
-                                      <span className="text-info font-bold font-mono">{item.ast_per_75} AST/75</span>.
-                                    </>
-                                  )}
-                                  {item.classification === "neutral" && (
-                                    <>
-                                      Matchup equilibrado dentro de los rangos estadísticos esperados frente a{" "}
-                                      {item.defender_name}.
-                                    </>
-                                  )}
+                                  {t("matchup_verdict_title")}
+                                </h3>
+                                <p className="text-caption text-text-secondary leading-relaxed">
+                                  {item.classification === "kryptonite" &&
+                                    t("matchup_verdict_kryptonite", {
+                                      defender: item.defender_name,
+                                      player: data.player_name,
+                                      delta: Math.abs(item.delta_ts_pct),
+                                    })}
+                                  {item.classification === "mismatch_exploited" &&
+                                    t("matchup_verdict_mismatch", {
+                                      defender: item.defender_name,
+                                      player: data.player_name,
+                                      pts: item.pts_per_75,
+                                      delta: item.delta_pts,
+                                    })}
+                                  {item.classification === "playmaker_trigger" &&
+                                    t("matchup_verdict_playmaker", {
+                                      defender: item.defender_name,
+                                      player: data.player_name,
+                                      ast: item.ast_per_75,
+                                    })}
+                                  {item.classification === "neutral" &&
+                                    t("matchup_verdict_neutral", {
+                                      defender: item.defender_name,
+                                    })}
                                 </p>
                               </div>
                             </div>
