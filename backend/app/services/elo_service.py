@@ -295,8 +295,13 @@ class EloRatingService:
         rows = self.session.execute(select(Team.id, Team.abbreviation)).all()
         return {team_id: abbr for team_id, abbr in rows}, {abbr: team_id for team_id, abbr in rows}
 
-    def load_games(self, since: Optional[date] = None) -> List[HistoricalGame]:
+    def load_games(
+        self, since: Optional[date] = None, game_ids: Optional[Sequence[str]] = None
+    ) -> List[HistoricalGame]:
         """Completed NBA games reconstructed from player_game_log, chronological. Diagnostics: last_load_report."""
+        if game_ids is not None and not game_ids:
+            self.last_load_report = LoadReport()
+            return []
         id_to_abbr, abbr_to_id = self._team_maps()
         stmt = (
             select(
@@ -316,6 +321,8 @@ class EloRatingService:
         )
         if since is not None:
             stmt = stmt.where(PlayerGameLog.game_date >= since)
+        if game_ids is not None:
+            stmt = stmt.where(PlayerGameLog.game_id.in_(game_ids))
 
         by_game: Dict[str, list] = {}
         for game_id, team_id, season_id, game_date, matchup, pts in self.session.execute(stmt).all():

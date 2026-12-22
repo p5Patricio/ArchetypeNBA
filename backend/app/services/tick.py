@@ -504,13 +504,24 @@ def results_step(ctx: TickContext) -> StepResult:
         settle = settle_bets(ctx.session, ctx.now, dry_run=True)
         clv = fill_clv(ctx.session, ctx.now, dry_run=True)
         clv_bets = clv.filled + clv.line_moved
-        if not (pending.games_pending or pending.elo_catch_up_games or settle.total_settled or clv_bets):
+        if not (
+            pending.games_pending
+            or pending.games_ready_from_logs
+            or pending.elo_catch_up_games
+            or settle.total_settled
+            or clv_bets
+        ):
             return StepResult("", STEP_SKIPPED, nothing)
+        local_prefix = (
+            f"would finalize {pending.games_ready_from_logs} game(s) from stored logs, "
+            if pending.games_ready_from_logs
+            else ""
+        )
         lookup = f"would look up results of {pending.games_pending} game(s)" + (
             " (1 nba_api call)" if pending.games_pending else ""
         )
         message = (
-            f"{lookup}, rate {pending.elo_catch_up_games} final game(s) waiting for Elo, "
+            f"{local_prefix}{lookup}, rate {pending.elo_catch_up_games} final game(s) waiting for Elo, "
             f"settle {settle.total_settled} bet(s), fill CLV for {clv_bets} bet(s)"
         )
         return StepResult("", STEP_OK, message)

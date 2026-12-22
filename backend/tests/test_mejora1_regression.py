@@ -272,7 +272,7 @@ def test_fill_clv_line_adjusted_when_line_moves(world):
     shift = 0.5 * (1.0 + erf(z / sqrt(2.0))) - 0.5
     p_adjusted = pin_fair + shift
     p_adjusted_decimal = Decimal(f"{1.0 / p_adjusted:.4f}")
-    expected = Decimal(f"{(2.0 / float(p_adjusted_decimal) - 1.0) * 100.0:.5f}")
+    expected = Decimal(f"{float(2.0) / float(p_adjusted_decimal) - 1.0:.5f}")
     assert bet.clv_line_adjusted_pct == expected
 
 
@@ -468,7 +468,7 @@ def test_fill_clv_line_adjusted_away_spread(world):
     # Away side subtracts the shift from the complement of the fair prob.
     p_adjusted = (1.0 - pin_fair) - shift
     p_adjusted_decimal = Decimal(f"{1.0 / p_adjusted:.4f}")
-    expected = Decimal(f"{(2.0 / float(p_adjusted_decimal) - 1.0) * 100.0:.5f}")
+    expected = Decimal(f"{float(2.0) / float(p_adjusted_decimal) - 1.0:.5f}")
     assert bet.clv_line_adjusted_pct == expected
 
     # Sign check: the away bettor took +3.5 while Pinnacle closed the away side at +5.0, i.e. a
@@ -561,7 +561,7 @@ def test_fill_clv_line_adjusted_de_vigs_with_symmetric_fallback_when_only_one_si
     shift = 0.5 * (1.0 + erf(((-3.5) - (-5.0)) / 14.14 / sqrt(2.0))) - 0.5
     p_adjusted = 0.5 + shift
     p_adjusted_decimal = Decimal(f"{1.0 / p_adjusted:.4f}")
-    expected = Decimal(f"{(2.0 / float(p_adjusted_decimal) - 1.0) * 100.0:.5f}")
+    expected = Decimal(f"{float(2.0) / float(p_adjusted_decimal) - 1.0:.5f}")
     assert bet.clv_line_adjusted_pct == expected
     assert float(bet.clv_line_adjusted_pct) > 0.0
 
@@ -594,10 +594,10 @@ def test_fill_clv_line_adjusted_same_line_same_price_is_zero_when_price_is_devig
 
     bet_devig = reload(world, bet_devig)
     bet_vig = reload(world, bet_vig)
-    # De-vigged price taken: CLV = 0.0% (the bet matches the sharp reference exactly).
+    # De-vigged price taken: CLV = 0.0% (0.0 fraction, matches sharp reference exactly).
     assert float(bet_devig.clv_line_adjusted_pct) == pytest.approx(0.0, abs=1e-4)
-    # Vig-inclusive price taken: CLV = -4.55% (the vig is the cost of the worse price).
-    assert float(bet_vig.clv_line_adjusted_pct) == pytest.approx(-4.55, abs=1e-2)
+    # Vig-inclusive price taken: CLV = -4.55% (-0.0455 fraction, same unit as clv_pct).
+    assert float(bet_vig.clv_line_adjusted_pct) == pytest.approx(-0.0455, abs=1e-4)
 
 
 def test_fill_clv_line_adjusted_uses_de_vigged_fair_when_both_sides_available(world):
@@ -624,13 +624,13 @@ def test_fill_clv_line_adjusted_uses_de_vigged_fair_when_both_sides_available(wo
     # shift from L_bet=-3.5 to L_close=-5.0
     shift = 0.5 * (1.0 + erf(((-3.5) - (-5.0)) / 14.14 / sqrt(2.0))) - 0.5
     p_adjusted = p_fair_home_de_vigged + shift
-    clv_expected = (2.0 / float(Decimal(f"{1.0 / p_adjusted:.4f}")) - 1.0) * 100.0
+    clv_expected = 2.0 / float(Decimal(f"{1.0 / p_adjusted:.4f}")) - 1.0
 
-    assert float(bet.clv_line_adjusted_pct) == pytest.approx(clv_expected, abs=1e-2)
+    assert float(bet.clv_line_adjusted_pct) == pytest.approx(clv_expected, abs=1e-4)
     # ... and it is materially below what the vig-inclusive variant would produce.
     vig_inclusive_home = 1.0 / 1.8  # 0.5556 (no de-vig)
     p_adjusted_vig = vig_inclusive_home + shift
-    clv_vig = (2.0 / float(Decimal(f"{1.0 / p_adjusted_vig:.4f}")) - 1.0) * 100.0
+    clv_vig = 2.0 / float(Decimal(f"{1.0 / p_adjusted_vig:.4f}")) - 1.0
     assert float(bet.clv_line_adjusted_pct) < clv_vig
 
 

@@ -400,3 +400,44 @@ def test_paper_report_props_shadow_section_with_data(world):
     assert "Brier model" in text
     assert "Log loss model" in text
 
+
+def test_line_adjusted_clv_stored_as_fraction_and_formatted_consistently_with_clv_pct(world):
+    """Defect 2 regression: clv_line_adjusted_pct is stored as a fraction (like clv_pct),
+    so paper_report formats -0.0455 as -4.55%, not -455.00%."""
+    from app.services.settlement import fill_clv
+
+    game = add_game(world, "BOS", "LAC", start=TIPOFF)
+    # Bet taken at -110 (1.9090 decimal) at -3.5; Pinnacle closes -110/-110 at -3.5 -> fair 2.0 -> CLV = -4.55% (-0.0455).
+    bet = place_bet(
+        world,
+        game,
+        MarketType.spreads,
+        BetSide.home,
+        line=-3.5,
+        american=-110,
+        price="1.9090",
+        strategy=StakingStrategy.flat,
+    )
+    add_quote(world, game, "pinnacle", MarketType.spreads, BetSide.home, -110, line=-3.5, captured_at=CLOSING_AT)
+    add_quote(world, game, "pinnacle", MarketType.spreads, BetSide.away, -110, line=3.5, captured_at=CLOSING_AT)
+    add_marker(world, game, at=CLOSING_AT)
+
+    fill_clv(world, NOW)
+    bet = reload(world, bet)
+
+    # Stored as fraction (same unit as clv_pct), NOT percentage points (-4.55).
+    assert bet.clv_line_adjusted_pct is not None
+    assert float(bet.clv_line_adjusted_pct) == pytest.approx(-0.0455, abs=1e-4)
+
+    report = build_report(world, NOW)
+    flat = {s.strategy: s for s in report.strategies}["flat"]
+    spreads = {m.market: m for m in report.markets}["spreads"]
+    assert flat.avg_clv_line_adjusted == pytest.approx(-0.0455, abs=1e-4)
+    assert spreads.avg_clv_line_adjusted == pytest.approx(-0.0455, abs=1e-4)
+
+    text = format_report(report)
+    assert "line-adj CLV -4.55% (over 1 bets)" in text
+    assert "line-adj CLV -4.55% (1 bets)" in text
+    assert "-455.00%" not in text
+
+
