@@ -127,7 +127,7 @@ ArchetypeNBA/
 │   │   ├── schemas.py       # Pydantic v2 request/response models
 │   │   ├── services/        # Business logic, Monte Carlo simulators, odds capture, tick, model league, scouting report
 │   │   └── deps.py          # Database sessions & connection pooling
-│   ├── alembic/             # Hand-written PostgreSQL migrations (head: e2a5c9d3f7b1)
+│   ├── alembic/             # Hand-written PostgreSQL migrations (head: f4b8d2e6a1c9)
 │   ├── scripts/             # CLIs: run_tick, paper_report, model_league, model_lab, backfill_elo, db_transfer, ...
 │   └── tests/               # Pytest suite, offline and deterministic (~1,220 tests)
 │

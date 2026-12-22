@@ -217,7 +217,7 @@ The line-move model bets Pinnacle's line where it predicts the close will move, 
 | Check | Command | What good looks like |
 |-------|---------|----------------------|
 | League | `cd backend; python scripts/model_league.py status` | A "last candidate proposal" within the last 7 days; challenger `paired n` growing; no promotion or retirement you did not expect |
-| Schema | `cd backend; python -m alembic current` | Equals the head (`e2a5c9d3f7b1`) |
+| Schema | `cd backend; python -m alembic current` | Equals the head (`f4b8d2e6a1c9`) |
 | Backup | `cd backend; python scripts/db_transfer.py export` ([section 9](#9-backups)) | A new `.dump` and `.manifest.json` pair that `verify` accepts, copied off the machine |
 | Code | `git status` and `git log -1` in the production checkout | Clean tree, on `main`, no unmerged work |
 | Disk | Size of `logs\` | A few MB (rotation caps `tick.log`; `backend.log` and `frontend.log` grow without rotation) |
