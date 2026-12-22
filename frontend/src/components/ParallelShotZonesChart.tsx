@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import Image from "next/image";
 import {
   type ParallelPlayerItem,
@@ -9,6 +9,7 @@ import {
 } from "@/lib/api";
 import { Icon } from "@/components/icons/registry";
 import { Switch } from "@/components/ui/Switch";
+import { usePreferences } from "@/context/PreferencesContext";
 
 interface ParallelShotZonesChartProps {
   players: ParallelPlayerItem[];
@@ -19,31 +20,23 @@ interface ParallelShotZonesChartProps {
 }
 
 const PLAYER_COLORS = [
-  { name: "Electric Blue", stroke: "var(--text-muted)", bg: "bg-info", text: "text-info", ring: "ring-info/50", border: "border-info/30", fill: "rgba(37, 99, 235, 0.08)" },
-  { name: "Emerald Green", stroke: "var(--success)", bg: "bg-success", text: "text-success", ring: "ring-success/50", border: "border-success/30", fill: "rgba(5, 150, 105, 0.08)" },
-  { name: "Rose Crimson", stroke: "var(--danger)", bg: "bg-danger", text: "text-danger", ring: "ring-danger/50", border: "border-danger/30", fill: "rgba(225, 29, 72, 0.08)" },
-  { name: "Royal Violet", stroke: "#7c3aed", bg: "bg-accent", text: "text-accent", ring: "ring-accent/50", border: "border-accent/30", fill: "rgba(124, 58, 237, 0.08)" },
-  { name: "Flame Orange", stroke: "#ea580c", bg: "bg-accent", text: "text-accent", ring: "ring-accent/50", border: "border-accent/30", fill: "rgba(234, 88, 12, 0.08)" },
-  { name: "Amber Gold", stroke: "var(--warning)", bg: "bg-warning", text: "text-warning", ring: "ring-warning/50", border: "border-warning/30", fill: "rgba(217, 119, 6, 0.08)" },
-  { name: "Cyber Teal", stroke: "#0891b2", bg: "bg-info", text: "text-info", ring: "ring-info/50", border: "border-info/30", fill: "rgba(8, 145, 178, 0.08)" },
-  { name: "Indigo Slate", stroke: "#4f46e5", bg: "bg-info", text: "text-info", ring: "ring-info/50", border: "border-info/30", fill: "rgba(79, 70, 229, 0.08)" },
+  { stroke: "var(--chart-1)", fill: "color-mix(in srgb, var(--chart-1) 12%, transparent)", text: "text-[var(--chart-1)]", border: "border-[var(--chart-1)]/30" },
+  { stroke: "var(--chart-2)", fill: "color-mix(in srgb, var(--chart-2) 12%, transparent)", text: "text-[var(--chart-2)]", border: "border-[var(--chart-2)]/30" },
+  { stroke: "var(--chart-3)", fill: "color-mix(in srgb, var(--chart-3) 12%, transparent)", text: "text-[var(--chart-3)]", border: "border-[var(--chart-3)]/30" },
+  { stroke: "var(--chart-4)", fill: "color-mix(in srgb, var(--chart-4) 12%, transparent)", text: "text-[var(--chart-4)]", border: "border-[var(--chart-4)]/30" },
+  { stroke: "var(--chart-5)", fill: "color-mix(in srgb, var(--chart-5) 12%, transparent)", text: "text-[var(--chart-5)]", border: "border-[var(--chart-5)]/30" },
+  { stroke: "var(--chart-6)", fill: "color-mix(in srgb, var(--chart-6) 12%, transparent)", text: "text-[var(--chart-6)]", border: "border-[var(--chart-6)]/30" },
+  { stroke: "var(--chart-7)", fill: "color-mix(in srgb, var(--chart-7) 12%, transparent)", text: "text-[var(--chart-7)]", border: "border-[var(--chart-7)]/30" },
+  { stroke: "var(--chart-8)", fill: "color-mix(in srgb, var(--chart-8) 12%, transparent)", text: "text-[var(--chart-8)]", border: "border-[var(--chart-8)]/30" },
 ];
-
-const ZONE_KEYS = [
-  { key: "paint", label: "Pintura", sub: "Restricted Area & Paint" },
-  { key: "mid", label: "Media", sub: "Mid-Range (10-22 ft)" },
-  { key: "ft", label: "Tiro Libre", sub: "Línea de Personal" },
-  { key: "three", label: "Triple", sub: "Tiro Exterior 3PT" },
-] as const;
 
 export function ParallelShotZonesChart({
   players = [],
-  leagueAverages,
   presets = [],
   currentSeason = "2023-24",
   onSeasonChange,
 }: ParallelShotZonesChartProps) {
-  // Mode: "score" (Impact Score = Made * % like video) or "pct" (Pure %)
+  const { t } = usePreferences();
   const [metricMode, setMetricMode] = useState<"score" | "pct">("score");
   const [showCohort, setShowCohort] = useState<boolean>(true);
   const [showAverageLine, setShowAverageLine] = useState<boolean>(true);
@@ -51,7 +44,16 @@ export function ParallelShotZonesChart({
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
 
-  // Default selected: Curry (201939) & Giannis (203507)
+  const zoneKeys = useMemo(
+    () => [
+      { key: "paint" as const, label: t("psz_zone_paint"), sub: t("psz_zone_paint_sub") },
+      { key: "mid" as const, label: t("psz_zone_mid"), sub: t("psz_zone_mid_sub") },
+      { key: "ft" as const, label: t("psz_zone_ft"), sub: t("psz_zone_ft_sub") },
+      { key: "three" as const, label: t("psz_zone_three"), sub: t("psz_zone_three_sub") },
+    ],
+    [t],
+  );
+
   const [selectedPlayerIds, setSelectedPlayerIds] = useState<number[]>(() => {
     const defaultIds = [201939, 203507];
     const present = defaultIds.filter((id) => players.some((p) => p.id === id));
@@ -59,19 +61,17 @@ export function ParallelShotZonesChart({
     return players.slice(0, 2).map((p) => p.id);
   });
 
-  // SVG dimensions
   const svgWidth = 920;
   const svgHeight = 540;
   const margin = { top: 60, right: 65, bottom: 45, left: 65 };
   const innerWidth = svgWidth - margin.left - margin.right;
   const innerHeight = svgHeight - margin.top - margin.bottom;
 
-  // X coordinate for each zone axis
-  const axisXPositions = useMemo(() => {
-    return [0, 1, 2, 3].map((i) => margin.left + (innerWidth / 3) * i);
-  }, [innerWidth, margin.left]);
+  const axisXPositions = useMemo(
+    () => [0, 1, 2, 3].map((i) => margin.left + (innerWidth / 3) * i),
+    [innerWidth, margin.left],
+  );
 
-  // Selected player objects with color assigned
   const selectedPlayersWithColor = useMemo(() => {
     return selectedPlayerIds
       .map((id, index) => {
@@ -80,10 +80,9 @@ export function ParallelShotZonesChart({
         const color = PLAYER_COLORS[index % PLAYER_COLORS.length];
         return { ...player, color };
       })
-      .filter((p): p is ParallelPlayerItem & { color: (typeof PLAYER_COLORS)[0] } => p !== null);
+      .filter((p): p is ParallelPlayerItem & { color: (typeof PLAYER_COLORS)[number] } => p !== null);
   }, [selectedPlayerIds, players]);
 
-  // Search filtered players
   const filteredSearchList = useMemo(() => {
     if (!searchQuery.trim()) return [];
     const q = searchQuery.toLowerCase().trim();
@@ -91,43 +90,42 @@ export function ParallelShotZonesChart({
       .filter(
         (p) =>
           !selectedPlayerIds.includes(p.id) &&
-          (p.name.toLowerCase().includes(q) || p.team.toLowerCase().includes(q))
+          (p.name.toLowerCase().includes(q) || p.team.toLowerCase().includes(q)),
       )
       .slice(0, 10);
   }, [searchQuery, players, selectedPlayerIds]);
 
-  // Function to get Y coordinate
-  const getYForZone = (player: ParallelPlayerItem, zoneKey: (typeof ZONE_KEYS)[number]["key"]) => {
-    const zone = player.zones[zoneKey];
-    const pctile = metricMode === "score" ? zone.pctile_score : zone.pctile_pct;
-    const clamped = Math.max(0, Math.min(100, pctile));
-    return margin.top + innerHeight * (1 - clamped / 100);
-  };
+  const getYForZone = useCallback(
+    (player: ParallelPlayerItem, zoneKey: "paint" | "mid" | "ft" | "three") => {
+      const zone = player.zones[zoneKey];
+      const pctile = metricMode === "score" ? zone.pctile_score : zone.pctile_pct;
+      const clamped = Math.max(0, Math.min(100, pctile));
+      return margin.top + innerHeight * (1 - clamped / 100);
+    },
+    [innerHeight, margin.top, metricMode],
+  );
 
-  // Generate smooth cubic Bézier curve
-  const generateSmoothPath = (player: ParallelPlayerItem) => {
-    const points = [
-      { x: axisXPositions[0], y: getYForZone(player, "paint") },
-      { x: axisXPositions[1], y: getYForZone(player, "mid") },
-      { x: axisXPositions[2], y: getYForZone(player, "ft") },
-      { x: axisXPositions[3], y: getYForZone(player, "three") },
-    ];
+  const generateSmoothPath = useCallback(
+    (player: ParallelPlayerItem) => {
+      const points = [
+        { x: axisXPositions[0], y: getYForZone(player, "paint") },
+        { x: axisXPositions[1], y: getYForZone(player, "mid") },
+        { x: axisXPositions[2], y: getYForZone(player, "ft") },
+        { x: axisXPositions[3], y: getYForZone(player, "three") },
+      ];
 
-    let path = `M ${points[0].x} ${points[0].y}`;
-    for (let i = 0; i < points.length - 1; i++) {
-      const p0 = points[i];
-      const p1 = points[i + 1];
-      const dx = p1.x - p0.x;
-      const cp1x = p0.x + dx * 0.45;
-      const cp1y = p0.y;
-      const cp2x = p1.x - dx * 0.45;
-      const cp2y = p1.y;
-      path += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p1.x} ${p1.y}`;
-    }
-    return path;
-  };
+      let path = `M ${points[0].x} ${points[0].y}`;
+      for (let i = 0; i < points.length - 1; i += 1) {
+        const p0 = points[i];
+        const p1 = points[i + 1];
+        const dx = p1.x - p0.x;
+        path += ` C ${p0.x + dx * 0.45} ${p0.y}, ${p1.x - dx * 0.45} ${p1.y}, ${p1.x} ${p1.y}`;
+      }
+      return path;
+    },
+    [axisXPositions, getYForZone],
+  );
 
-  // Precompute cohort background paths
   const cohortPaths = useMemo(() => {
     if (!showCohort) return [];
     return players.map((player) => ({
@@ -135,9 +133,8 @@ export function ParallelShotZonesChart({
       name: player.name,
       d: generateSmoothPath(player),
     }));
-  }, [players, showCohort, metricMode, axisXPositions]);
+  }, [players, showCohort, generateSmoothPath]);
 
-  // Add/remove player
   const addPlayer = (id: number) => {
     if (!selectedPlayerIds.includes(id)) {
       if (selectedPlayerIds.length >= 8) {
@@ -165,35 +162,33 @@ export function ParallelShotZonesChart({
 
   return (
     <div className="w-full space-y-6">
-      {/* 1. Clean Top Controls Card */}
       <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-5 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] bg-accent text-text-inverse shadow-soft shrink-0">
-            <Icon name="goal" className="h-5 w-5" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] bg-accent text-[var(--text-inverse)] shadow-soft shrink-0">
+            <Icon name="goal" className="h-5 w-5" aria-hidden />
           </div>
           <div>
             <h2 className="text-body sm:text-heading font-black tracking-tight text-text-primary flex items-center gap-2">
-              Coordenadas Paralelas de Tiro
-              <span className="rounded-[var(--radius-sm)] border border-accent/30 bg-accent/10 px-2 py-0.5 text-[11px] font-extrabold text-accent">
-                {players.length} Jugadores
+              {t("psz_title")}
+              <span className="rounded-[var(--radius-sm)] border border-accent/30 bg-accent/10 px-2 py-0.5 text-caption font-extrabold text-accent">
+                {t("psz_players_count").replace("{count}", String(players.length))}
               </span>
             </h2>
             <p className="text-caption font-medium text-text-secondary mt-0.5">
-              Analiza perfiles de efectividad y volumen continuo sobre los 300 jugadores con más minutos
+              {t("psz_subtitle")}
             </p>
           </div>
         </div>
 
-        {/* Toggles & Options */}
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Season Dropdown */}
           {onSeasonChange && (
             <div className="flex items-center gap-1.5 rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-1.5 text-caption">
-              <span className="font-semibold text-text-secondary">Temporada:</span>
+              <label className="font-semibold text-text-secondary" htmlFor="parallel-season-select">{t("psz_season")}</label>
               <select
+                id="parallel-season-select"
                 value={currentSeason}
                 onChange={(e) => onSeasonChange(e.target.value)}
-                className="bg-transparent font-bold text-text-primary outline-none cursor-pointer"
+                className="bg-transparent text-base md:text-caption font-bold text-text-primary cursor-pointer min-h-11"
               >
                 <option value="2023-24">2023-24</option>
                 <option value="2024-25">2024-25</option>
@@ -201,44 +196,40 @@ export function ParallelShotZonesChart({
             </div>
           )}
 
-          {/* Metric Switch */}
           <Switch
             checked={metricMode === "pct"}
             onCheckedChange={(checked) => setMetricMode(checked ? "pct" : "score")}
-            aria-label="Impacto Anotador / % Acierto Puro"
-            labelLeft="Impacto Anotador"
-            labelRight="% Acierto Puro"
+            aria-label={t("psz_metric_aria")}
+            labelLeft={t("psz_metric_score")}
+            labelRight={t("psz_metric_pct")}
             size="sm"
           />
 
-          {/* 300 Players Toggle */}
           <Switch
             checked={showCohort}
             onCheckedChange={setShowCohort}
-            aria-label="300 Jugadores"
-            labelLeft={<Icon name="layers" className="h-3.5 w-3.5" />}
-            labelRight="300 Jugadores"
+            aria-label={t("psz_toggle_cohort")}
+            labelLeft={<Icon name="layers" className="h-3.5 w-3.5" aria-hidden />}
+            labelRight={t("psz_toggle_cohort")}
             size="sm"
           />
 
-          {/* League Avg Line Toggle */}
           <Switch
             checked={showAverageLine}
             onCheckedChange={setShowAverageLine}
-            aria-label="Media de Liga"
-            labelLeft={<Icon name="filters" className="h-3.5 w-3.5" />}
-            labelRight="Media de Liga"
+            aria-label={t("psz_toggle_avg")}
+            labelLeft={<Icon name="filters" className="h-3.5 w-3.5" aria-hidden />}
+            labelRight={t("psz_toggle_avg")}
             size="sm"
           />
         </div>
       </div>
 
-      {/* 2. Presets Ribbon */}
       {presets.length > 0 && (
         <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-4 shadow-soft space-y-2.5">
           <div className="flex items-center gap-1.5 text-caption font-mono font-bold uppercase tracking-wider text-text-secondary">
-            <Icon name="hot" className="h-3.5 w-3.5 text-accent" />
-            Duelos Tácticos & Comparaciones Destacadas:
+            <Icon name="hot" className="h-3.5 w-3.5 text-accent" aria-hidden />
+            {t("psz_presets_label")}
           </div>
           <div className="flex flex-wrap gap-2">
             {presets.map((preset) => {
@@ -249,10 +240,12 @@ export function ParallelShotZonesChart({
               return (
                 <button
                   key={preset.id}
+                  type="button"
+                  aria-pressed={isActive}
                   onClick={() => applyPreset(preset)}
-                  className={`rounded-[var(--radius-lg)] px-3 py-1.5 text-caption font-bold transition-all border ${
+                  className={`min-h-11 rounded-[var(--radius-lg)] px-3 py-1.5 text-caption font-bold transition-colors border ${
                     isActive
-                      ? "bg-accent text-text-inverse border-accent/30 shadow-soft font-extrabold"
+                      ? "bg-accent text-[var(--text-inverse)] border-accent/30 shadow-soft font-extrabold"
                       : "border-border-subtle bg-surface-1 hover:border-accent/30 hover:bg-accent/10 text-text-primary shadow-soft"
                   }`}
                   title={preset.subtitle}
@@ -265,78 +258,87 @@ export function ParallelShotZonesChart({
         </div>
       )}
 
-      {/* 3. Selected Chips & Live Search Bar */}
       <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-4 shadow-soft flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        {/* Selected Players Chips */}
         <div className="flex flex-wrap items-center gap-2 flex-1">
-          <span className="text-caption font-bold text-text-muted mr-1">Comparando:</span>
+          <span className="text-caption font-bold text-text-muted mr-1">{t("psz_compare")}</span>
           {selectedPlayersWithColor.map((player) => (
             <div
               key={player.id}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-caption font-bold border transition-all ${player.color.border} ${player.color.text}`}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-caption font-bold border transition-colors ${player.color.border} ${player.color.text}`}
               style={{ backgroundColor: player.color.fill }}
               onMouseEnter={() => setHoveredPlayerId(player.id)}
               onMouseLeave={() => setHoveredPlayerId(null)}
+              onFocus={() => setHoveredPlayerId(player.id)}
+              onBlur={() => setHoveredPlayerId(null)}
             >
               <div
                 className="w-2.5 h-2.5 rounded-full"
                 style={{ backgroundColor: player.color.stroke }}
+                aria-hidden
               />
               <span className="text-text-primary font-black">{player.name}</span>
-              <span className="text-[10px] font-bold text-text-secondary">({player.team})</span>
+              <span className="text-caption font-bold text-text-secondary">({player.team})</span>
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   removePlayer(player.id);
                 }}
-                className="ml-1 rounded-full p-0.5 hover:bg-surface-inverse text-text-muted hover:text-danger transition"
-                aria-label={`Eliminar ${player.name}`}
+                className="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full hover:bg-surface-2 text-text-muted hover:text-danger transition-colors"
+                aria-label={t("psz_remove").replace("{name}", player.name)}
               >
-                <Icon name="close" className="h-3 w-3" />
+                <Icon name="close" className="h-3 w-3" aria-hidden />
               </button>
             </div>
           ))}
 
           {selectedPlayersWithColor.length === 0 && (
             <span className="text-caption text-text-muted italic">
-              Escribe el nombre de un jugador o selecciona un duelo arriba para visualizar las curvas
+              {t("psz_empty_selection")}
             </span>
           )}
         </div>
 
-        {/* Live Search Autocomplete */}
         <div className="relative w-full sm:w-72">
-          <div className="relative flex items-center rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-1.5 focus-within:border-accent/30 focus-within:bg-surface-1 focus-within:ring-2 focus-within:ring-accent/50 transition">
-            <Icon name="search" className="h-4 w-4 text-text-muted shrink-0 mr-2" />
+          <div className="relative flex items-center rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 px-3 py-1.5 focus-within:border-accent/30 focus-within:bg-surface-1 focus-within:ring-2 focus-within:ring-accent/50 transition-colors">
+            <Icon name="search" className="h-4 w-4 text-text-muted shrink-0 mr-2" aria-hidden />
             <input
-              type="text"
-              placeholder="Buscar y añadir jugador..."
+              type="search"
+              aria-label={t("psz_search_aria")}
+              placeholder={t("psz_search_placeholder")}
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
                 setIsSearchOpen(true);
               }}
               onFocus={() => setIsSearchOpen(true)}
-              className="w-full bg-transparent text-caption font-medium text-text-primary placeholder:text-text-muted outline-none"
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setIsSearchOpen(false);
+                }
+              }}
+              className="w-full min-h-11 bg-transparent text-base md:text-caption font-medium text-text-primary placeholder:text-text-muted"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery("")}
-                className="text-text-muted hover:text-text-secondary"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center text-text-muted hover:text-text-secondary"
+                aria-label={t("psz_clear_search")}
               >
-                <Icon name="close" className="h-3.5 w-3.5" />
+                <Icon name="close" className="h-3.5 w-3.5" aria-hidden />
               </button>
             )}
           </div>
 
-          {/* Autocomplete Results Dropdown */}
           {isSearchOpen && filteredSearchList.length > 0 && (
             <div className="absolute left-0 right-0 top-full mt-1.5 max-h-60 overflow-y-auto rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 shadow-raised z-50 p-1 divide-y divide-border-subtle">
               {filteredSearchList.map((p) => (
                 <button
                   key={p.id}
+                  type="button"
                   onClick={() => addPlayer(p.id)}
-                  className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-accent/10 rounded-[var(--radius-lg)] transition group"
+                  className="w-full min-h-11 flex items-center justify-between px-3 py-2 text-left hover:bg-accent/10 rounded-[var(--radius-lg)] transition-colors group"
                 >
                   <div className="flex items-center gap-2.5">
                     <div className="relative w-7 h-7 rounded-full overflow-hidden bg-surface-2 border border-border-subtle shrink-0">
@@ -355,13 +357,13 @@ export function ParallelShotZonesChart({
                       <div className="text-caption font-bold text-text-primary group-hover:text-accent">
                         {p.name}
                       </div>
-                      <div className="text-[10px] text-text-muted font-medium">
-                        {p.team} • {p.pts.toFixed(1)} PTS • {p.gp} PJ
+                      <div className="text-caption text-text-muted font-medium">
+                        {p.team} • {p.pts.toFixed(1)} PTS • {p.gp} {t("psz_games_short")}
                       </div>
                     </div>
                   </div>
-                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-[var(--radius-sm)] bg-accent/10 text-accent border border-accent/30">
-                    + Añadir
+                  <span className="text-caption font-extrabold px-2 py-0.5 rounded-[var(--radius-sm)] bg-accent/10 text-accent border border-accent/30">
+                    {t("psz_add")}
                   </span>
                 </button>
               ))}
@@ -370,38 +372,38 @@ export function ParallelShotZonesChart({
         </div>
       </div>
 
-      {/* 4. Main SVG Parallel Coordinates Canvas */}
       <div className="rounded-[var(--radius-xl)] border border-border-subtle bg-surface-1 p-6 sm:p-8 shadow-soft relative overflow-hidden space-y-4">
-        {/* Chart Subtitle Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-subtle pb-3">
           <div>
             <h3 className="text-body font-black uppercase tracking-wider text-text-primary">
-              300 Jugadores • Efectividad Anotando en 4 Zonas Clave
+              {t("psz_chart_title")}
             </h3>
             <p className="text-caption font-medium text-text-secondary">
-              Curvas de spline continuo conectando Pintura, Media Distancia, Tiro Libre y Triple
+              {t("psz_chart_subtitle")}
             </p>
           </div>
           <div className="flex items-center gap-3 text-caption font-bold text-text-muted">
             <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-accent" /> Tope: #1 de la NBA
+              <span className="h-2 w-2 rounded-full bg-accent" aria-hidden /> {t("psz_top_legend")}
             </span>
             <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-surface-3" /> Centro: Media Liga
+              <span className="h-2 w-2 rounded-full bg-surface-3" aria-hidden /> {t("psz_mid_legend")}
             </span>
           </div>
         </div>
 
-        {/* SVG Viewport */}
         <div className="w-full overflow-x-auto">
           <svg
             viewBox={`0 0 ${svgWidth} ${svgHeight}`}
             className="w-full h-auto min-w-[720px] select-none"
+            role="img"
+            aria-label={t("psz_chart_aria")}
           >
+            <title>{t("psz_chart_aria")}</title>
             <defs>
               <linearGradient id="lightAxisGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#f97316" stopOpacity="0.5" />
-                <stop offset="50%" stopColor="#cbd5e1" stopOpacity="0.6" />
+                <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.45" />
+                <stop offset="50%" stopColor="var(--border-strong)" stopOpacity="0.7" />
                 <stop offset="100%" stopColor="var(--text-muted)" stopOpacity="0.4" />
               </linearGradient>
 
@@ -412,12 +414,10 @@ export function ParallelShotZonesChart({
               ))}
             </defs>
 
-            {/* Vertical Guide Columns */}
-            {ZONE_KEYS.map((z, idx) => {
+            {zoneKeys.map((z, idx) => {
               const x = axisXPositions[idx];
               return (
                 <g key={`axis-col-${z.key}`}>
-                  {/* Vertical Axis Line */}
                   <line
                     x1={x}
                     y1={margin.top}
@@ -428,7 +428,6 @@ export function ParallelShotZonesChart({
                     strokeDasharray="4 4"
                   />
 
-                  {/* Top Axis Pill Tag */}
                   <g transform={`translate(${x}, ${margin.top - 20})`}>
                     <rect
                       x="-55"
@@ -436,43 +435,40 @@ export function ParallelShotZonesChart({
                       width="110"
                       height="26"
                       rx="13"
-                      fill="#f8fafc"
-                      stroke="#cbd5e1"
+                      fill="var(--surface-2)"
+                      stroke="var(--border-strong)"
                       strokeWidth="1"
                     />
                     <text
                       textAnchor="middle"
                       y="1"
-                      className="text-caption font-black fill-slate-900 tracking-wide"
+                      className="text-caption font-black fill-[var(--text-primary)] tracking-wide"
                     >
                       {z.label}
                     </text>
                   </g>
 
-                  {/* Top Rank Badge #1 */}
                   <text
                     x={x}
                     y={margin.top - 4}
                     textAnchor="middle"
-                    className="text-[10px] font-black fill-orange-600 tracking-wider"
+                    className="text-caption font-black fill-[var(--accent)] tracking-wider"
                   >
-                    #1
+                    {t("psz_rank1")}
                   </text>
 
-                  {/* Bottom Rank Badge #300 */}
                   <text
                     x={x}
                     y={margin.top + innerHeight + 16}
                     textAnchor="middle"
-                    className="text-[10px] font-bold fill-slate-400"
+                    className="text-caption font-bold fill-[var(--text-muted)]"
                   >
-                    #300
+                    {t("psz_rank300")}
                   </text>
                 </g>
               );
             })}
 
-            {/* League Average Dashed Horizontal Line */}
             {showAverageLine && (
               <g>
                 <line
@@ -491,22 +487,21 @@ export function ParallelShotZonesChart({
                   width="116"
                   height="20"
                   rx="10"
-                  fill="#f1f5f9"
-                  stroke="#cbd5e1"
+                  fill="var(--surface-2)"
+                  stroke="var(--border-strong)"
                   strokeWidth="1"
                 />
                 <text
                   x={margin.left + innerWidth / 2}
                   y={leagueAvgY + 4}
                   textAnchor="middle"
-                  className="text-[10px] font-black fill-slate-700 uppercase tracking-wider"
+                  className="text-caption font-black fill-[var(--text-primary)] uppercase tracking-wider"
                 >
-                  Media de la liga
+                  {t("psz_league_avg")}
                 </text>
               </g>
             )}
 
-            {/* 300 Players Cohort Curves in background */}
             {showCohort && (
               <g className="cohort-paths">
                 {cohortPaths.map((item) => {
@@ -518,10 +513,11 @@ export function ParallelShotZonesChart({
                       key={`cohort-${item.id}`}
                       d={item.d}
                       fill="none"
-                      stroke={isHovered ? "#ea580c" : "#cbd5e1"}
+                      stroke={isHovered ? "var(--accent)" : "var(--border-strong)"}
                       strokeWidth={isHovered ? "2.5" : "1"}
                       strokeOpacity={isHovered ? "0.9" : "0.35"}
-                      className="transition-all duration-150 cursor-pointer"
+                      className="transition-colors duration-150"
+                      aria-hidden="true"
                       onMouseEnter={() => setHoveredPlayerId(item.id)}
                       onMouseLeave={() => setHoveredPlayerId(null)}
                     >
@@ -532,14 +528,12 @@ export function ParallelShotZonesChart({
               </g>
             )}
 
-            {/* Selected Players Splines (Vibrant, Bold & Highlighted) */}
             {selectedPlayersWithColor.map((player) => {
               const pathD = generateSmoothPath(player);
               const isHovered = hoveredPlayerId === player.id;
 
               return (
                 <g key={`highlight-${player.id}`}>
-                  {/* Subtle Aura */}
                   <path
                     d={pathD}
                     fill="none"
@@ -549,7 +543,6 @@ export function ParallelShotZonesChart({
                     strokeLinecap="round"
                   />
 
-                  {/* Main Stroke */}
                   <path
                     d={pathD}
                     fill="none"
@@ -557,34 +550,53 @@ export function ParallelShotZonesChart({
                     strokeWidth={isHovered ? "4.5" : "3.5"}
                     strokeLinecap="round"
                     filter={`url(#glow-${player.id})`}
-                    className="cursor-pointer transition-all duration-200"
+                    className="cursor-pointer transition-colors duration-200"
+                    tabIndex={0}
+                    role="img"
+                    aria-label={player.name}
                     onMouseEnter={() => setHoveredPlayerId(player.id)}
                     onMouseLeave={() => setHoveredPlayerId(null)}
-                  />
+                    onFocus={() => setHoveredPlayerId(player.id)}
+                    onBlur={() => setHoveredPlayerId(null)}
+                  >
+                    <title>{player.name}</title>
+                  </path>
 
-                  {/* Nodes on Axes */}
-                  {ZONE_KEYS.map((z, idx) => {
-                    const x = axisXPositions[idx];
+                  {zoneKeys.map((z) => {
+                    const x = axisXPositions[zoneKeys.indexOf(z)];
                     const y = getYForZone(player, z.key);
                     const zoneData = player.zones[z.key];
                     const rank = metricMode === "score" ? zoneData.rank_score : zoneData.rank_pct;
                     const isTop1 = rank === 1;
 
                     return (
-                      <g key={`node-${player.id}-${z.key}`}>
+                      <g
+                        key={`node-${player.id}-${z.key}`}
+                        className="cursor-pointer"
+                        tabIndex={0}
+                        role="img"
+                        aria-label={`${player.name} ${z.label} #${rank}`}
+                        onClick={() => setHoveredPlayerId(player.id)}
+                        onMouseEnter={() => setHoveredPlayerId(player.id)}
+                        onMouseLeave={() => setHoveredPlayerId(null)}
+                        onFocus={() => setHoveredPlayerId(player.id)}
+                        onBlur={() => setHoveredPlayerId(null)}
+                      >
+                        <title>{`${player.name} - ${z.label}: #${rank}`}</title>
+                        <circle cx={x} cy={y} r={22} fill="transparent" pointerEvents="all" />
                         <circle
                           cx={x}
                           cy={y}
                           r={isHovered ? "6" : "4.5"}
-                          fill="#ffffff"
+                          fill="var(--surface-1)"
                           stroke={player.color.stroke}
                           strokeWidth="2.5"
-                          className="transition-all duration-200"
+                          pointerEvents="none"
+                          className="transition-colors duration-200"
                         />
 
-                        {/* Top 1 or Hovered Rank Pill */}
                         {(isTop1 || isHovered) && (
-                          <g transform={`translate(${x}, ${y - 14})`}>
+                          <g transform={`translate(${x}, ${y - 14})`} aria-hidden>
                             <rect
                               x="-22"
                               y="-13"
@@ -596,10 +608,10 @@ export function ParallelShotZonesChart({
                             <text
                               textAnchor="middle"
                               y="-1"
-                              fill="#ffffff"
-                              className="text-[9px] font-black"
+                              fill="var(--text-inverse)"
+                              className="text-caption font-black"
                             >
-                              {isTop1 ? "#1" : `#${rank}`}
+                              {isTop1 ? t("psz_rank1") : `#${rank}`}
                             </text>
                           </g>
                         )}
@@ -612,29 +624,55 @@ export function ParallelShotZonesChart({
           </svg>
         </div>
 
-        {/* Caption */}
-        <div className="flex flex-wrap items-center justify-between text-[11px] font-medium text-text-secondary pt-3 border-t border-border-subtle">
+        <table className="sr-only-table">
+          <caption>{t("psz_chart_title")}</caption>
+          <thead>
+            <tr>
+              <th>Player</th>
+              {zoneKeys.map((z) => (
+                <th key={`sr-h-${z.key}`}>{z.label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {selectedPlayersWithColor.map((player) => (
+              <tr key={`sr-p-${player.id}`}>
+                <td>{player.name}</td>
+                {zoneKeys.map((z) => {
+                  const zd = player.zones[z.key];
+                  const rank = metricMode === "score" ? zd.rank_score : zd.rank_pct;
+                  return (
+                    <td key={`sr-c-${player.id}-${z.key}`}>
+                      {zd.pct}% (#{rank})
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div className="flex flex-wrap items-center justify-between text-caption font-medium text-text-secondary pt-3 border-t border-border-subtle">
           <div className="flex items-center gap-1.5">
-            <Icon name="info" className="h-3.5 w-3.5 text-text-muted" />
+            <Icon name="info" className="h-3.5 w-3.5 text-text-muted" aria-hidden />
             <span>
-              Eje vertical: <strong>Percentil 100 (#1)</strong> en el tope hasta <strong>Percentil 0 (#300)</strong> en la base.
+              {t("psz_axis_caption")} <strong>{t("psz_axis_caption_detail")}</strong>
             </span>
           </div>
           <div>
-            Datos calculados sobre splits de tracking oficiales de tiro NBA.
+            {t("psz_data_caption")}
           </div>
         </div>
       </div>
 
-      {/* 5. Clean Player Cards Showcase */}
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <h3 className="text-body font-black tracking-tight text-text-primary flex items-center gap-2">
-            <Icon name="achievement" className="h-4 w-4 text-accent" />
-            Detalle de Anotación por Jugador ({selectedPlayersWithColor.length})
+            <Icon name="achievement" className="h-4 w-4 text-accent" aria-hidden />
+            {t("psz_detail_title").replace("{count}", String(selectedPlayersWithColor.length))}
           </h3>
           <span className="text-caption font-semibold text-text-secondary">
-            Métricas por zona y ranking en la temporada {currentSeason}
+            {t("psz_detail_subtitle").replace("{season}", currentSeason)}
           </span>
         </div>
 
@@ -645,7 +683,7 @@ export function ParallelShotZonesChart({
             return (
               <div
                 key={`card-${player.id}`}
-                className={`rounded-[var(--radius-card)] border bg-surface-1 p-5 shadow-soft transition-all duration-300 ${
+                className={`rounded-[var(--radius-card)] border bg-surface-1 p-5 shadow-soft transition-colors duration-200 ${
                   isHovered
                     ? "border-accent/30 ring-2 ring-accent/50 shadow-soft"
                     : "border-border-subtle hover:border-border-subtle"
@@ -653,7 +691,6 @@ export function ParallelShotZonesChart({
                 onMouseEnter={() => setHoveredPlayerId(player.id)}
                 onMouseLeave={() => setHoveredPlayerId(null)}
               >
-                {/* Header */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div
@@ -676,29 +713,31 @@ export function ParallelShotZonesChart({
                         <span
                           className="w-2.5 h-2.5 rounded-full inline-block"
                           style={{ backgroundColor: player.color.stroke }}
+                          aria-hidden
                         />
                         <h4 className="text-body font-black text-text-primary leading-tight">
                           {player.name}
                         </h4>
                       </div>
                       <p className="text-caption text-text-secondary font-semibold mt-0.5">
-                        {player.team} • {player.pts.toFixed(1)} PTS • {player.gp} Juegos
+                        {player.team} • {player.pts.toFixed(1)} PTS • {player.gp} {t("psz_games_short")}
                       </p>
                     </div>
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => removePlayer(player.id)}
-                    className="p-1 rounded-[var(--radius-lg)] hover:bg-surface-2 text-text-muted hover:text-danger transition"
-                    title="Remover de la gráfica"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-lg)] hover:bg-surface-2 text-text-muted hover:text-danger transition-colors"
+                    aria-label={t("psz_remove_chart")}
+                    title={t("psz_remove_chart")}
                   >
-                    <Icon name="close" className="h-4 w-4" />
+                    <Icon name="close" className="h-4 w-4" aria-hidden />
                   </button>
                 </div>
 
-                {/* 4 Mini Zone Boxes */}
                 <div className="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-border-subtle">
-                  {ZONE_KEYS.map((z) => {
+                  {zoneKeys.map((z) => {
                     const zd = player.zones[z.key];
                     const rank = metricMode === "score" ? zd.rank_score : zd.rank_pct;
                     const isTop1 = rank === 1;
@@ -710,14 +749,14 @@ export function ParallelShotZonesChart({
                         key={`mini-${player.id}-${z.key}`}
                         className="rounded-[var(--radius-lg)] bg-surface-2 border border-border-subtle p-2 text-center"
                       >
-                        <div className="text-[10px] font-bold text-text-muted truncate">
+                        <div className="text-caption font-bold text-text-muted truncate">
                           {z.label}
                         </div>
                         <div className="text-caption font-black text-text-primary mt-0.5">
                           {zd.pct}%
                         </div>
                         <div
-                          className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-[var(--radius-sm)] mt-1 inline-block ${
+                          className={`text-caption font-extrabold px-1.5 py-0.5 rounded-[var(--radius-sm)] mt-1 inline-block ${
                             isTop1
                               ? "bg-warning/10 text-warning border border-warning/30"
                               : isTop10
@@ -729,7 +768,7 @@ export function ParallelShotZonesChart({
                         >
                           #{rank}
                         </div>
-                        <div className="text-[9px] font-semibold text-text-muted mt-0.5">
+                        <div className="text-caption font-semibold text-text-muted mt-0.5">
                           {zd.fgm.toFixed(0)}/{zd.fga.toFixed(0)}
                         </div>
                       </div>

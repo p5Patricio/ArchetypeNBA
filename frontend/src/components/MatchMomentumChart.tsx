@@ -111,18 +111,24 @@ export const MatchMomentumChart: React.FC<MatchMomentumChartProps> = ({ timeline
 
       {/* SVG Chart Area */}
       <div className="relative mt-2 w-full">
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto select-none">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="w-full h-auto select-none"
+          role="img"
+          aria-label={language === "es" ? `Curva de momentum entre ${timeline.team1_name} y ${timeline.team2_name}` : `Momentum chart between ${timeline.team1_name} and ${timeline.team2_name}`}
+        >
+          <title>{language === "es" ? "Flujo de momentum" : "Match momentum"}</title>
           <defs>
             {/* Team 1 Gradient */}
             <linearGradient id="gradT1" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#EA580C" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="#EA580C" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.02" />
             </linearGradient>
 
             {/* Team 2 Gradient */}
             <linearGradient id="gradT2" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#2563EB" stopOpacity="0.02" />
-              <stop offset="100%" stopColor="#2563EB" stopOpacity="0.25" />
+              <stop offset="0%" stopColor="var(--info)" stopOpacity="0.02" />
+              <stop offset="100%" stopColor="var(--info)" stopOpacity="0.25" />
             </linearGradient>
           </defs>
 
@@ -134,15 +140,15 @@ export const MatchMomentumChart: React.FC<MatchMomentumChartProps> = ({ timeline
                 y1={paddingY}
                 x2={getX(qMin)}
                 y2={height - paddingY}
-                stroke="#E2E8F0"
+                stroke="var(--border-subtle)"
                 strokeWidth="1.2"
                 strokeDasharray="4 4"
               />
               <text
                 x={getX(qMin) - 16}
                 y={height - paddingY + 14}
-                fill="#94A3B8"
-                fontSize="9"
+                fill="var(--text-muted)"
+                fontSize="12"
                 fontFamily="monospace"
                 fontWeight="700"
               >
@@ -157,7 +163,7 @@ export const MatchMomentumChart: React.FC<MatchMomentumChartProps> = ({ timeline
             y1={centerY}
             x2={width - paddingX}
             y2={centerY}
-            stroke="#CBD5E1"
+            stroke="var(--border-strong)"
             strokeWidth="1.5"
           />
 
@@ -168,7 +174,7 @@ export const MatchMomentumChart: React.FC<MatchMomentumChartProps> = ({ timeline
           {/* Main Polyline Curve */}
           <polyline
             fill="none"
-            stroke="#0F172A"
+            stroke="var(--text-primary)"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -178,24 +184,64 @@ export const MatchMomentumChart: React.FC<MatchMomentumChartProps> = ({ timeline
           {/* Interactive Data Points */}
           {(timeline.points || []).map((p) => {
             const isHovered = hoveredPoint?.minute === p.minute;
-            const dotColor = p.possession_momentum >= 0 ? "#EA580C" : "#2563EB";
+            const dotColor = p.possession_momentum >= 0 ? "var(--accent)" : "var(--info)";
+            const px = getX(p.minute);
+            const py = getY(p.possession_momentum);
 
             return (
-              <circle
+              <g
                 key={p.minute}
-                cx={getX(p.minute)}
-                cy={getY(p.possession_momentum)}
-                r={isHovered ? 6 : 3}
-                fill={dotColor}
-                stroke="#FFFFFF"
-                strokeWidth={isHovered ? 2 : 1}
-                className="cursor-pointer transition-all duration-150"
+                className="cursor-pointer"
+                tabIndex={0}
+                role="img"
+                aria-label={`${language === "es" ? "Minuto" : "Minute"} ${p.minute}, Q${p.quarter}, ${language === "es" ? "diferencial" : "differential"} ${p.score_differential >= 0 ? `+${p.score_differential}` : p.score_differential}`}
+                onClick={() => setHoveredPoint(p)}
                 onMouseEnter={() => setHoveredPoint(p)}
                 onMouseLeave={() => setHoveredPoint(null)}
-              />
+                onFocus={() => setHoveredPoint(p)}
+                onBlur={() => setHoveredPoint(null)}
+              >
+                <circle cx={px} cy={py} r={18} fill="transparent" pointerEvents="all" />
+                <circle
+                  cx={px}
+                  cy={py}
+                  r={isHovered ? 6 : 3}
+                  fill={dotColor}
+                  stroke="var(--surface-1)"
+                  strokeWidth={isHovered ? 2 : 1}
+                  pointerEvents="none"
+                />
+              </g>
             );
           })}
         </svg>
+
+        {/* Screen-reader accessible summary table */}
+        <table className="sr-only-table">
+          <caption>
+            {language === "es"
+              ? `Momentum por minuto entre ${timeline.team1_name} y ${timeline.team2_name}`
+              : `Minute-by-minute momentum between ${timeline.team1_name} and ${timeline.team2_name}`}
+          </caption>
+          <thead>
+            <tr>
+              <th>{language === "es" ? "Minuto" : "Minute"}</th>
+              <th>{language === "es" ? "Cuarto" : "Quarter"}</th>
+              <th>{language === "es" ? "Diferencial" : "Differential"}</th>
+              <th>{language === "es" ? "Momentum" : "Momentum"}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(timeline.points || []).map((p) => (
+              <tr key={`sr-m-${p.minute}`}>
+                <td>{p.minute}&apos;</td>
+                <td>Q{p.quarter}</td>
+                <td>{p.score_differential >= 0 ? `+${p.score_differential}` : p.score_differential}</td>
+                <td>{p.possession_momentum}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
         {/* Hover Highlight Tooltip */}
         {hoveredPoint && (
@@ -203,12 +249,12 @@ export const MatchMomentumChart: React.FC<MatchMomentumChartProps> = ({ timeline
             className="absolute top-2 left-1/2 -translate-x-1/2 bg-surface-3 text-text-primary border border-border-strong rounded-[var(--radius-card)] p-3 shadow-raised text-caption max-w-sm pointer-events-none animate-in fade-in"
           >
             <div className="flex items-center justify-between gap-4 font-mono pb-1 border-b border-border-strong">
-              <span className="font-bold text-warning">Minuto {hoveredPoint.minute}&apos; (Q{hoveredPoint.quarter})</span>
+              <span className="font-bold text-warning">{language === "es" ? "Minuto" : "Minute"} {hoveredPoint.minute}&apos; (Q{hoveredPoint.quarter})</span>
               <span className="font-bold">
-                {hoveredPoint.score_differential >= 0 ? `+${hoveredPoint.score_differential}` : hoveredPoint.score_differential} Dif.
+                {hoveredPoint.score_differential >= 0 ? `+${hoveredPoint.score_differential}` : hoveredPoint.score_differential} {language === "es" ? "Dif." : "Diff."}
               </span>
             </div>
-            <div className="mt-1.5 text-[11px] text-text-muted leading-tight">
+            <div className="mt-1.5 text-caption text-text-muted leading-tight">
               {language === "es"
                 ? hoveredPoint.event_highlight_es || "Posesiones clave y rotación táctica en cancha."
                 : hoveredPoint.event_highlight_en || "Key possession and tactical transition."}

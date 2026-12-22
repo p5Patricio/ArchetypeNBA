@@ -19,6 +19,7 @@ export default function ShotZonesPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [isCommandOpen, setIsCommandOpen] = useState<boolean>(false);
+  const [retryToken, setRetryToken] = useState<number>(0);
 
   useEffect(() => {
     let isCancelled = false;
@@ -35,7 +36,7 @@ export default function ShotZonesPage() {
           setError(
             err instanceof Error
               ? err.message
-              : "No se pudieron cargar los datos de efectividad por zona."
+              : "LOAD_FAILED"
           );
         }
       } finally {
@@ -49,7 +50,7 @@ export default function ShotZonesPage() {
     return () => {
       isCancelled = true;
     };
-  }, [season]);
+  }, [season, retryToken]);
 
   const isEs = language === "es";
 
@@ -100,17 +101,24 @@ export default function ShotZonesPage() {
 
           {/* Error State */}
           {error && !loading && (
-            <div className="rounded-[var(--radius-card)] border border-danger/30 bg-danger/10 p-6 text-center space-y-3">
+            <div role="alert" className="rounded-[var(--radius-card)] border border-danger/30 bg-danger/10 p-6 text-center space-y-3">
               <Icon name="statusError" className="h-8 w-8 text-danger mx-auto" />
               <div className="text-body font-bold text-danger">
                 {isEs ? "Error al cargar datos" : "Error loading data"}
               </div>
-              <p className="text-caption text-danger max-w-md mx-auto">{error}</p>
+              <p className="text-caption text-danger max-w-md mx-auto">
+                {error === "LOAD_FAILED"
+                  ? (isEs
+                    ? "No se pudieron cargar los datos de efectividad por zona."
+                    : "Could not load shooting zone efficiency data.")
+                  : error}
+              </p>
               <button
-                onClick={() => setSeason((prev) => prev)}
-                className="px-4 py-2 rounded-[var(--radius-lg)] bg-danger text-text-inverse text-caption font-bold hover:bg-danger transition-colors inline-flex items-center gap-1.5"
+                type="button"
+                onClick={() => setRetryToken((prev) => prev + 1)}
+                className="px-4 py-2 min-h-11 rounded-[var(--radius-lg)] bg-danger text-[var(--text-inverse)] text-caption font-bold hover:bg-danger/90 transition-colors inline-flex items-center gap-1.5"
               >
-                <Icon name="refresh" className="h-3.5 w-3.5" />
+                <Icon name="refresh" className="h-3.5 w-3.5" aria-hidden="true" />
                 {isEs ? "Reintentar" : "Retry"}
               </button>
             </div>

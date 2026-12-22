@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { usePreferences } from "@/context/PreferencesContext";
+import { Icon } from "@/components/icons/registry";
 
 export interface ShotCoordinate {
   id: number;
@@ -77,17 +78,29 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
     return true;
   });
 
-  const getTierColor = (tierOrStatus?: string) => {
+  const getTierStyle = (tierOrStatus?: string) => {
     switch (tierOrStatus) {
       case "elite":
       case "hot":
-        return "#10B981"; // Emerald
+        return {
+          barClass: "bg-success",
+          badgeClass: "bg-success/10 text-success border border-success/30",
+        };
       case "above_average":
-        return "#3B82F6"; // Blue
+        return {
+          barClass: "bg-info",
+          badgeClass: "bg-info/10 text-info border border-info/30",
+        };
       case "average":
-        return "#F59E0B"; // Amber
+        return {
+          barClass: "bg-warning",
+          badgeClass: "bg-warning/10 text-warning border border-warning/30",
+        };
       default:
-        return "#EF4444"; // Red / Cold
+        return {
+          barClass: "bg-danger",
+          badgeClass: "bg-danger/10 text-danger border border-danger/30",
+        };
     }
   };
 
@@ -97,7 +110,7 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-border-subtle gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-[var(--radius-md)] bg-info/10 text-info border border-info/30">
+            <span className="px-2.5 py-1 text-caption font-black uppercase tracking-wider rounded-[var(--radius-md)] bg-info/10 text-info border border-info/30">
               NBA Official Spatial Coordinates
             </span>
             <span className="text-caption font-semibold text-text-secondary">
@@ -111,35 +124,45 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
         </div>
 
         {/* Filter Buttons */}
-        <div className="flex items-center gap-1.5 bg-surface-2 p-1 rounded-[var(--radius-card)] border border-border-subtle">
+        <div className="flex items-center gap-1.5 bg-surface-2 p-1 rounded-[var(--radius-card)] border border-border-subtle" role="group" aria-label={language === "es" ? "Filtrar visualización" : "Filter view"}>
           <button
+            type="button"
+            aria-pressed={filterMode === "all"}
             onClick={() => setFilterMode("all")}
-            className={`px-3 py-1.5 rounded-[var(--radius-lg)] text-caption font-bold transition-all ${
+            className={`min-h-11 px-3 py-1.5 rounded-[var(--radius-lg)] text-caption font-bold transition-all ${
               filterMode === "all" ? "bg-surface-1 text-text-primary shadow-soft" : "text-text-secondary hover:text-text-primary"
             }`}
           >
             {language === "es" ? "Todos" : "All"} ({totalShots})
           </button>
           <button
+            type="button"
+            aria-pressed={filterMode === "makes"}
             onClick={() => setFilterMode("makes")}
-            className={`px-3 py-1.5 rounded-[var(--radius-lg)] text-caption font-bold transition-all ${
-              filterMode === "makes" ? "bg-success text-text-inverse shadow-soft" : "text-success hover:text-success"
+            className={`min-h-11 inline-flex items-center gap-1 px-3 py-1.5 rounded-[var(--radius-lg)] text-caption font-bold transition-colors ${
+              filterMode === "makes" ? "bg-success text-[var(--text-inverse)] shadow-soft" : "text-success hover:text-success"
             }`}
           >
-            ● {language === "es" ? "Aciertos" : "Makes"} ({totalMade})
+            <Icon name="statusOk" className="h-3.5 w-3.5" aria-hidden="true" />
+            {language === "es" ? "Aciertos" : "Makes"} ({totalMade})
           </button>
           <button
+            type="button"
+            aria-pressed={filterMode === "misses"}
             onClick={() => setFilterMode("misses")}
-            className={`px-3 py-1.5 rounded-[var(--radius-lg)] text-caption font-bold transition-all ${
-              filterMode === "misses" ? "bg-danger text-text-inverse shadow-soft" : "text-danger hover:text-danger"
+            className={`min-h-11 inline-flex items-center gap-1 px-3 py-1.5 rounded-[var(--radius-lg)] text-caption font-bold transition-colors ${
+              filterMode === "misses" ? "bg-danger text-[var(--text-inverse)] shadow-soft" : "text-danger hover:text-danger"
             }`}
           >
-            ✕ {language === "es" ? "Fallos" : "Misses"} ({totalMissed})
+            <Icon name="statusNegative" className="h-3.5 w-3.5" aria-hidden="true" />
+            {language === "es" ? "Fallos" : "Misses"} ({totalMissed})
           </button>
           <button
+            type="button"
+            aria-pressed={filterMode === "zones"}
             onClick={() => setFilterMode("zones")}
-            className={`px-3 py-1.5 rounded-[var(--radius-lg)] text-caption font-bold transition-all ${
-              filterMode === "zones" ? "bg-info text-text-inverse shadow-soft" : "text-info hover:text-info"
+            className={`min-h-11 px-3 py-1.5 rounded-[var(--radius-lg)] text-caption font-bold transition-colors ${
+              filterMode === "zones" ? "bg-info text-[var(--text-inverse)] shadow-soft" : "text-info hover:text-info"
             }`}
           >
             {language === "es" ? "Zonas" : "Zones"}
@@ -152,48 +175,54 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
         {/* Half Court SVG Visualization (7 cols) */}
         <div className="lg:col-span-7 flex flex-col items-center justify-center relative">
           <div className="w-full max-w-[460px] bg-surface-1 rounded-[var(--radius-xl)] p-4 border border-border-subtle shadow-soft relative">
-            <svg viewBox="0 0 500 470" className="w-full h-auto select-none">
+            <svg
+              viewBox="0 0 500 470"
+              className="w-full h-auto select-none"
+              role="img"
+              aria-label={language === "es" ? `Mapa de tiros de ${data.player_name}: ${totalMade} aciertos y ${totalMissed} fallos` : `Shot chart for ${data.player_name}: ${totalMade} makes and ${totalMissed} misses`}
+            >
+              <title>{language === "es" ? `Mapa de tiros de ${data.player_name}` : `${data.player_name} shot chart`}</title>
               <defs>
                 <pattern id="halfCourtGrid" width="30" height="30" patternUnits="userSpaceOnUse">
-                  <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#F1F5F9" strokeWidth="0.8" />
+                  <path d="M 30 0 L 0 0 0 30" fill="none" stroke="var(--border-subtle)" strokeWidth="0.8" />
                 </pattern>
               </defs>
 
               {/* Court Floor with subtle grid */}
-              <rect x="0" y="0" width="500" height="470" fill="#FAFAFA" rx="16" />
+              <rect x="0" y="0" width="500" height="470" fill="var(--surface-2)" rx="16" />
               <rect x="0" y="0" width="500" height="470" fill="url(#halfCourtGrid)" rx="16" />
-              <rect x="0" y="0" width="500" height="470" fill="none" stroke="#CBD5E1" strokeWidth="2" rx="16" />
+              <rect x="0" y="0" width="500" height="470" fill="none" stroke="var(--border-subtle)" strokeWidth="2" rx="16" />
 
               {/* Paint Key Box */}
-              <rect x="170" y="0" width="160" height="190" fill="#FFF7ED" stroke="#F97316" strokeWidth="1.8" />
-              <rect x="190" y="0" width="120" height="190" fill="none" stroke="#FDBA74" strokeWidth="1" strokeDasharray="4 4" />
+              <rect x="170" y="0" width="160" height="190" fill="var(--surface-3)" stroke="var(--accent)" strokeWidth="1.8" />
+              <rect x="190" y="0" width="120" height="190" fill="none" stroke="var(--accent)" strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
 
               {/* Free Throw Circle */}
-              <circle cx="250" cy="190" r="60" fill="none" stroke="#EA580C" strokeWidth="1.8" />
-              <circle cx="250" cy="190" r="60" fill="none" stroke="#FDBA74" strokeWidth="1" strokeDasharray="4 4" />
+              <circle cx="250" cy="190" r="60" fill="none" stroke="var(--accent)" strokeWidth="1.8" />
+              <circle cx="250" cy="190" r="60" fill="none" stroke="var(--accent)" strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
 
               {/* Restricted Area Arc */}
-              <path d="M 210 52.5 A 40 40 0 0 0 290 52.5" fill="none" stroke="#EA580C" strokeWidth="1.8" />
+              <path d="M 210 52.5 A 40 40 0 0 0 290 52.5" fill="none" stroke="var(--accent)" strokeWidth="1.8" />
 
               {/* Backboard & Hoop */}
-              <line x1="220" y1="40" x2="280" y2="40" stroke="#1E293B" strokeWidth="3.5" strokeLinecap="round" />
-              <circle cx="250" cy="52.5" r="8" fill="#FFEDD5" stroke="#EA580C" strokeWidth="2.5" />
-              <line x1="250" y1="40" x2="250" y2="44.5" stroke="#1E293B" strokeWidth="2.5" />
+              <line x1="220" y1="40" x2="280" y2="40" stroke="var(--text-primary)" strokeWidth="3.5" strokeLinecap="round" />
+              <circle cx="250" cy="52.5" r="8" fill="var(--surface-2)" stroke="var(--accent)" strokeWidth="2.5" />
+              <line x1="250" y1="40" x2="250" y2="44.5" stroke="var(--text-primary)" strokeWidth="2.5" />
 
               {/* Corner 3 Straight Lines */}
-              <line x1="30" y1="0" x2="30" y2="140" stroke="#475569" strokeWidth="2" />
-              <line x1="470" y1="0" x2="470" y2="140" stroke="#475569" strokeWidth="2" />
+              <line x1="30" y1="0" x2="30" y2="140" stroke="var(--border-strong)" strokeWidth="2" />
+              <line x1="470" y1="0" x2="470" y2="140" stroke="var(--border-strong)" strokeWidth="2" />
 
               {/* 3-Point Arc */}
               <path
                 d="M 30 140 A 237.5 237.5 0 0 0 470 140"
                 fill="none"
-                stroke="#475569"
+                stroke="var(--border-strong)"
                 strokeWidth="2"
               />
 
               {/* Center Court Circle Top Arc */}
-              <path d="M 190 470 A 60 60 0 0 1 310 470" fill="none" stroke="#64748B" strokeWidth="2" />
+              <path d="M 190 470 A 60 60 0 0 1 310 470" fill="none" stroke="var(--border-strong)" strokeWidth="2" />
 
               {/* Individual Shot Points */}
               {filterMode !== "zones" &&
@@ -201,51 +230,55 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
                   const { x, y } = mapCoords(shot.loc_x, shot.loc_y);
                   const isHovered = hoveredShot?.id === shot.id;
                   const made = isShotMade(shot);
+                  const shotLabel = `${made ? (language === "es" ? "Acierto" : "Made") : (language === "es" ? "Fallo" : "Missed")}${shot.action_type ? `, ${shot.action_type}` : ""}`;
 
-                  if (made) {
-                    return (
-                      <circle
-                        key={shot.id}
-                        cx={x}
-                        cy={y}
-                        r={isHovered ? 7 : 4}
-                        fill="#10B981"
-                        stroke="#064E3B"
-                        strokeWidth={1.5}
-                        className="cursor-pointer transition-all duration-150"
-                        opacity={hoveredShot && !isHovered ? 0.35 : 0.9}
-                        onMouseEnter={() => setHoveredShot(shot)}
-                        onMouseLeave={() => setHoveredShot(null)}
-                      />
-                    );
-                  } else {
-                    return (
-                      <g
-                        key={shot.id}
-                        className="cursor-pointer transition-all duration-150"
-                        opacity={hoveredShot && !isHovered ? 0.35 : 0.8}
-                        onMouseEnter={() => setHoveredShot(shot)}
-                        onMouseLeave={() => setHoveredShot(null)}
-                      >
-                        <line
-                          x1={x - (isHovered ? 5 : 3.5)}
-                          y1={y - (isHovered ? 5 : 3.5)}
-                          x2={x + (isHovered ? 5 : 3.5)}
-                          y2={y + (isHovered ? 5 : 3.5)}
-                          stroke="#EF4444"
-                          strokeWidth={isHovered ? 2.5 : 1.8}
+                  return (
+                    <g
+                      key={shot.id}
+                      className="cursor-pointer transition-all duration-150"
+                      opacity={hoveredShot && !isHovered ? 0.35 : 0.9}
+                      tabIndex={0}
+                      role="img"
+                      aria-label={shotLabel}
+                      onClick={() => setHoveredShot(shot)}
+                      onMouseEnter={() => setHoveredShot(shot)}
+                      onMouseLeave={() => setHoveredShot(null)}
+                      onFocus={() => setHoveredShot(shot)}
+                      onBlur={() => setHoveredShot(null)}
+                    >
+                      <circle cx={x} cy={y} r={30} fill="transparent" pointerEvents="all" />
+                      {made ? (
+                        <circle
+                          cx={x}
+                          cy={y}
+                          r={isHovered ? 7 : 4}
+                          fill="var(--success)"
+                          stroke="var(--surface-1)"
+                          strokeWidth={1.5}
+                          pointerEvents="none"
                         />
-                        <line
-                          x1={x + (isHovered ? 5 : 3.5)}
-                          y1={y - (isHovered ? 5 : 3.5)}
-                          x2={x - (isHovered ? 5 : 3.5)}
-                          y2={y + (isHovered ? 5 : 3.5)}
-                          stroke="#EF4444"
-                          strokeWidth={isHovered ? 2.5 : 1.8}
-                        />
-                      </g>
-                    );
-                  }
+                      ) : (
+                        <g pointerEvents="none">
+                          <line
+                            x1={x - (isHovered ? 5 : 3.5)}
+                            y1={y - (isHovered ? 5 : 3.5)}
+                            x2={x + (isHovered ? 5 : 3.5)}
+                            y2={y + (isHovered ? 5 : 3.5)}
+                            stroke="var(--danger)"
+                            strokeWidth={isHovered ? 2.5 : 1.8}
+                          />
+                          <line
+                            x1={x + (isHovered ? 5 : 3.5)}
+                            y1={y - (isHovered ? 5 : 3.5)}
+                            x2={x - (isHovered ? 5 : 3.5)}
+                            y2={y + (isHovered ? 5 : 3.5)}
+                            stroke="var(--danger)"
+                            strokeWidth={isHovered ? 2.5 : 1.8}
+                          />
+                        </g>
+                      )}
+                    </g>
+                  );
                 })}
             </svg>
 
@@ -264,8 +297,8 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
                       : language === "es" ? "Fallo" : "Missed"}
                   </span>
                 </div>
-                <div className="text-text-muted font-mono text-[11px] mt-1">
-                  {hoveredShot.action_type || "Tiro de Campo"}
+                <div className="text-text-muted font-mono text-caption mt-1">
+                  {hoveredShot.action_type || (language === "es" ? "Tiro de Campo" : "Field Goal")}
                 </div>
               </div>
             )}
@@ -287,40 +320,42 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
             {zonesList.map((zone) => {
               const diffVal = zone.diff_pct ?? zone.efficiency_diff ?? 0;
               const diffSign = diffVal >= 0 ? "+" : "";
-              const tierColor = getTierColor(zone.status || zone.rating_tier);
+              const tierStyle = getTierStyle(zone.status || zone.rating_tier);
               const fgPct = zone.fg_pct ?? 0;
               const leagueAvg = zone.league_avg_pct ?? 0;
+              const isZoneActive = hoveredZone?.zone_key === zone.zone_key;
 
               return (
                 <div
                   key={zone.zone_key}
+                  tabIndex={0}
+                  onClick={() => setHoveredZone(zone)}
                   onMouseEnter={() => setHoveredZone(zone)}
                   onMouseLeave={() => setHoveredZone(null)}
-                  className="bg-surface-2 border border-border-subtle rounded-[var(--radius-card)] p-3 hover:border-border-subtle hover:bg-surface-2 transition-all"
+                  onFocus={() => setHoveredZone(zone)}
+                  onBlur={() => setHoveredZone(null)}
+                  className={`bg-surface-2 border rounded-[var(--radius-card)] p-3 transition-colors ${
+                    isZoneActive ? "border-accent ring-1 ring-accent/40" : "border-border-subtle"
+                  }`}
                 >
                   <div className="flex items-center justify-between">
                     <div>
                       <div className="text-caption font-bold text-text-primary">
                         {language === "es" ? zone.zone_name_es : zone.zone_name_en}
                       </div>
-                      <div className="text-[11px] text-text-secondary font-mono mt-0.5">
+                      <div className="text-caption text-text-secondary font-mono mt-0.5">
                         {zone.fgm} / {zone.fga} FGA ({fgPct.toFixed(1)}%)
                       </div>
                     </div>
 
                     <div className="text-right">
                       <span
-                        className="text-caption font-black font-mono px-2 py-0.5 rounded-full"
-                        style={{
-                          backgroundColor: `${tierColor}18`,
-                          color: tierColor,
-                          border: `1px solid ${tierColor}35`,
-                        }}
+                        className={`text-caption font-black font-mono px-2 py-0.5 rounded-full ${tierStyle.badgeClass}`}
                       >
                         {diffSign}
                         {diffVal.toFixed(1)}%
                       </span>
-                      <div className="text-[10px] text-text-muted mt-0.5 font-medium">
+                      <div className="text-caption text-text-muted mt-0.5 font-medium">
                         {language === "es" ? "Media:" : "Avg:"} {leagueAvg.toFixed(1)}%
                       </div>
                     </div>
@@ -329,17 +364,16 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
                   {/* Visual Progress Comparison Bar */}
                   <div className="w-full bg-surface-3 h-1.5 rounded-full overflow-hidden mt-2.5 relative">
                     <div
-                      className="h-full rounded-full transition-all duration-500"
+                      className={`h-full w-full origin-left rounded-full transition-transform duration-500 ${tierStyle.barClass}`}
                       style={{
-                        width: `${Math.min(fgPct, 100)}%`,
-                        backgroundColor: tierColor,
+                        transform: `scaleX(${Math.max(0, Math.min(fgPct, 100)) / 100})`,
                       }}
                     />
                     {/* League Average Marker */}
                     <div
-                      className="absolute top-0 bottom-0 w-1 bg-surface-3 opacity-90 rounded-full"
+                      className="absolute top-0 bottom-0 w-1 bg-[var(--border-strong)] opacity-90 rounded-full"
                       style={{ left: `${Math.min(leagueAvg, 100)}%` }}
-                      title={`League Avg: ${leagueAvg}%`}
+                      title={`${language === "es" ? "Media NBA" : "League Avg"}: ${leagueAvg}%`}
                     />
                   </div>
                 </div>
@@ -348,6 +382,29 @@ export const RealShotChart: React.FC<RealShotChartProps> = ({ data }) => {
           </div>
         </div>
       </div>
+
+      {/* Screen-reader accessible summary table */}
+      <table className="sr-only-table">
+        <caption>{language === "es" ? `Eficiencia por zona de ${data.player_name}` : `${data.player_name} zone efficiency`}</caption>
+        <thead>
+          <tr>
+            <th>{language === "es" ? "Zona" : "Zone"}</th>
+            <th>FGM/FGA</th>
+            <th>FG%</th>
+            <th>{language === "es" ? "Media NBA" : "League Avg"}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {zonesList.map((zone) => (
+            <tr key={`sr-${zone.zone_key}`}>
+              <td>{language === "es" ? zone.zone_name_es : zone.zone_name_en}</td>
+              <td>{zone.fgm}/{zone.fga}</td>
+              <td>{(zone.fg_pct ?? 0).toFixed(1)}%</td>
+              <td>{(zone.league_avg_pct ?? 0).toFixed(1)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 };

@@ -69,10 +69,12 @@ export function ShotChart({
         </div>
 
         {/* Filter Switcher */}
-        <div className="flex items-center rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 p-1 self-start sm:self-auto text-caption font-bold">
+        <div className="flex items-center rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 p-1 self-start sm:self-auto text-caption font-bold" role="group" aria-label={language === "es" ? "Filtrar tiros" : "Filter shots"}>
           <button
+            type="button"
+            aria-pressed={filter === "all"}
             onClick={() => setFilter("all")}
-            className={`rounded-[var(--radius-md)] px-3 py-1 transition ${
+            className={`min-h-11 rounded-[var(--radius-md)] px-3 py-1 transition ${
               filter === "all"
                 ? "bg-surface-1 text-text-primary shadow-soft border border-border-subtle"
                 : "text-text-secondary hover:text-text-primary"
@@ -81,25 +83,29 @@ export function ShotChart({
             {language === "es" ? "Todos" : "All"} ({shots.length})
           </button>
           <button
+            type="button"
+            aria-pressed={filter === "makes"}
             onClick={() => setFilter("makes")}
-            className={`flex items-center gap-1 rounded-[var(--radius-md)] px-3 py-1 transition ${
+            className={`min-h-11 flex items-center gap-1 rounded-[var(--radius-md)] px-3 py-1 transition ${
               filter === "makes"
-                ? "bg-success text-text-inverse shadow-soft"
+                ? "bg-success text-[var(--text-inverse)] shadow-soft"
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >
-            <Icon name="statusOk" className="h-3 w-3" />
+            <Icon name="statusOk" className="h-3 w-3" aria-hidden />
             {language === "es" ? "Anotados" : "Makes"} ({totalMakes})
           </button>
           <button
+            type="button"
+            aria-pressed={filter === "misses"}
             onClick={() => setFilter("misses")}
-            className={`flex items-center gap-1 rounded-[var(--radius-md)] px-3 py-1 transition ${
+            className={`min-h-11 flex items-center gap-1 rounded-[var(--radius-md)] px-3 py-1 transition ${
               filter === "misses"
                 ? "bg-surface-3 text-text-primary shadow-soft"
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >
-            <Icon name="statusNegative" className="h-3 w-3" />
+            <Icon name="statusNegative" className="h-3 w-3" aria-hidden />
             {language === "es" ? "Fallados" : "Misses"} ({totalAttempts - totalMakes})
           </button>
         </div>
@@ -108,27 +114,27 @@ export function ShotChart({
       {/* Summary KPI Badges */}
       <div className="grid grid-cols-3 gap-3 text-center text-caption">
         <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3">
-          <span className="text-[10px] uppercase font-bold text-text-muted">
+          <span className="text-caption uppercase font-bold tracking-wide text-text-muted">
             {language === "es" ? "Efectividad Global" : "Overall FG%"}
           </span>
           <div className="font-mono text-heading font-black text-text-primary mt-0.5">{fgPct}%</div>
-          <span className="text-[11px] font-semibold text-text-secondary">{totalMakes}/{totalAttempts} FGM</span>
+          <span className="text-caption font-semibold text-text-secondary">{totalMakes}/{totalAttempts} FGM</span>
         </div>
 
         <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3">
-          <span className="text-[10px] uppercase font-bold text-text-muted">
+          <span className="text-caption uppercase font-bold tracking-wide text-text-muted">
             {language === "es" ? "Tiro de 3 Puntos" : "3-Point FG%"}
           </span>
           <div className="font-mono text-heading font-black text-accent mt-0.5">{threePct}%</div>
-          <span className="text-[11px] font-semibold text-text-secondary">{threeMakes}/{threeShots.length} 3PM</span>
+          <span className="text-caption font-semibold text-text-secondary">{threeMakes}/{threeShots.length} 3PM</span>
         </div>
 
         <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-2 p-3">
-          <span className="text-[10px] uppercase font-bold text-text-muted">
+          <span className="text-caption uppercase font-bold tracking-wide text-text-muted">
             {language === "es" ? "Efectividad en el Aro" : "Rim Finish FG%"}
           </span>
           <div className="font-mono text-heading font-black text-info mt-0.5">{rimPct}%</div>
-          <span className="text-[11px] font-semibold text-text-secondary">{rimMakes}/{rimShots.length} RIM</span>
+          <span className="text-caption font-semibold text-text-secondary">{rimMakes}/{rimShots.length} RIM</span>
         </div>
       </div>
 
@@ -137,63 +143,77 @@ export function ShotChart({
         <svg
           viewBox="0 0 500 470"
           className="w-full h-auto select-none"
+          role="img"
+          aria-label={language === "es" ? `Mapa de tiros de ${playerName}: ${totalMakes} anotados y ${totalAttempts - totalMakes} fallados de ${totalAttempts} intentos` : `Shot chart for ${playerName}: ${totalMakes} made and ${totalAttempts - totalMakes} missed out of ${totalAttempts} attempts`}
         >
+          <title>{language === "es" ? `Mapa de tiros de ${playerName}` : `${playerName} shot chart`}</title>
           {/* Court Outline & Background */}
-          <rect x="0" y="0" width="500" height="470" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="2" />
+          <rect x="0" y="0" width="500" height="470" fill="var(--surface-2)" stroke="var(--border-subtle)" strokeWidth="2" />
 
           {/* Half-Court Outer Border */}
-          <rect x="10" y="10" width="480" height="450" fill="none" stroke="#94A3B8" strokeWidth="2" />
+          <rect x="10" y="10" width="480" height="450" fill="none" stroke="var(--border-strong)" strokeWidth="2" />
 
           {/* Center Court Circle at top */}
-          <path d="M 190 460 A 60 60 0 0 1 310 460" fill="none" stroke="#94A3B8" strokeWidth="2" />
+          <path d="M 190 460 A 60 60 0 0 1 310 460" fill="none" stroke="var(--border-strong)" strokeWidth="2" />
 
           {/* The Paint / Key (16ft wide = 160 units) */}
-          <rect x="170" y="10" width="160" height="190" fill="#F1F5F9" stroke="#94A3B8" strokeWidth="2" />
+          <rect x="170" y="10" width="160" height="190" fill="var(--surface-3)" stroke="var(--border-strong)" strokeWidth="2" />
 
           {/* Free Throw Circle */}
-          <circle cx="250" cy="200" r="60" fill="none" stroke="#94A3B8" strokeWidth="2" strokeDasharray="6,6" />
-          <path d="M 190 200 A 60 60 0 0 0 310 200" fill="none" stroke="#94A3B8" strokeWidth="2" />
+          <circle cx="250" cy="200" r="60" fill="none" stroke="var(--border-strong)" strokeWidth="2" strokeDasharray="6,6" />
+          <path d="M 190 200 A 60 60 0 0 0 310 200" fill="none" stroke="var(--border-strong)" strokeWidth="2" />
 
           {/* Restricted Area Arc (4ft = 40 units) */}
-          <path d="M 210 52.5 A 40 40 0 0 0 290 52.5" fill="none" stroke="#94A3B8" strokeWidth="1.5" />
+          <path d="M 210 52.5 A 40 40 0 0 0 290 52.5" fill="none" stroke="var(--border-strong)" strokeWidth="1.5" />
 
           {/* Backboard & Hoop */}
-          <line x1="220" y1="40" x2="280" y2="40" stroke="#0F172A" strokeWidth="3" />
-          <circle cx="250" cy="52.5" r="9" fill="none" stroke="#EA580C" strokeWidth="2.5" />
-          <line x1="250" y1="40" x2="250" y2="43.5" stroke="#EA580C" strokeWidth="2" />
+          <line x1="220" y1="40" x2="280" y2="40" stroke="var(--text-primary)" strokeWidth="3" />
+          <circle cx="250" cy="52.5" r="9" fill="none" stroke="var(--accent)" strokeWidth="2.5" />
+          <line x1="250" y1="40" x2="250" y2="43.5" stroke="var(--accent)" strokeWidth="2" />
 
           {/* 3-Point Line (Corners: 22ft = 220 units; Arc: 23.75ft = 237.5 units) */}
-          <line x1="30" y1="10" x2="30" y2="150" stroke="#94A3B8" strokeWidth="2" />
-          <line x1="470" y1="10" x2="470" y2="150" stroke="#94A3B8" strokeWidth="2" />
+          <line x1="30" y1="10" x2="30" y2="150" stroke="var(--border-strong)" strokeWidth="2" />
+          <line x1="470" y1="10" x2="470" y2="150" stroke="var(--border-strong)" strokeWidth="2" />
           <path
             d="M 30 150 A 237.5 237.5 0 0 0 470 150"
             fill="none"
-            stroke="#94A3B8"
+            stroke="var(--border-strong)"
             strokeWidth="2"
           />
 
-          {/* Render Shot Points with Rock-Solid Stable Hitbox Group */}
+          {/* Render Shot Points with Stable Invisible Hitbox Group */}
           {filteredShots.map((shot, idx) => {
             const cx = mapX(shot.x);
             const cy = mapY(shot.y);
             const isHovered = hoveredShot === shot;
+            const shotLabel = `${shot.made ? (language === "es" ? "Anotado" : "Made") : (language === "es" ? "Fallado" : "Missed")}, ${shot.shot_zone_basic || shot.action_type || (language === "es" ? "Tiro de campo" : "Field goal")}${shot.shot_distance ? `, ${shot.shot_distance} ft` : ""}`;
 
             return (
               <g
                 key={idx}
                 className="cursor-pointer"
+                tabIndex={0}
+                role="img"
+                aria-label={shotLabel}
+                onClick={() => setHoveredShot(shot)}
                 onMouseEnter={() => setHoveredShot(shot)}
                 onMouseLeave={() => {
                   if (hoveredShot === shot) {
                     setHoveredShot(null);
                   }
                 }}
+                onFocus={() => setHoveredShot(shot)}
+                onBlur={() => {
+                  if (hoveredShot === shot) {
+                    setHoveredShot(null);
+                  }
+                }}
               >
-                {/* Large Invisible Hitbox (8px radius) prevents flicker completely */}
+                {/* Large Invisible Hitbox (>=24px target at common widths) */}
                 <circle
                   cx={cx}
                   cy={cy}
-                  r={8}
+                  r={30}
                   fill="transparent"
                   pointerEvents="all"
                 />
@@ -204,8 +224,8 @@ export function ShotChart({
                     cx={cx}
                     cy={cy}
                     r={isHovered ? 5.5 : 3.5}
-                    fill={isHovered ? "var(--success)" : "#10B981"}
-                    stroke="#FFFFFF"
+                    fill="var(--success)"
+                    stroke="var(--surface-1)"
                     strokeWidth={isHovered ? 2 : 1.2}
                     pointerEvents="none"
                   />
@@ -216,7 +236,7 @@ export function ShotChart({
                       y1={cy - (isHovered ? 4 : 3)}
                       x2={cx + (isHovered ? 4 : 3)}
                       y2={cy + (isHovered ? 4 : 3)}
-                      stroke={isHovered ? "#DC2626" : "#EF4444"}
+                      stroke="var(--danger)"
                       strokeWidth={isHovered ? 2.5 : 1.6}
                     />
                     <line
@@ -224,7 +244,7 @@ export function ShotChart({
                       y1={cy - (isHovered ? 4 : 3)}
                       x2={cx - (isHovered ? 4 : 3)}
                       y2={cy + (isHovered ? 4 : 3)}
-                      stroke={isHovered ? "#DC2626" : "#EF4444"}
+                      stroke="var(--danger)"
                       strokeWidth={isHovered ? 2.5 : 1.6}
                     />
                   </g>
@@ -257,7 +277,7 @@ export function ShotChart({
             </span>
             <span className="text-text-muted">•</span>
             <span className="text-text-muted font-medium">
-              {hoveredShot?.shot_zone_basic || hoveredShot?.action_type || "Tiro de campo"}
+              {hoveredShot?.shot_zone_basic || hoveredShot?.action_type || (language === "es" ? "Tiro de campo" : "Field goal")}
             </span>
           </div>
           <div className="flex items-center gap-1 font-mono font-bold text-accent">
@@ -267,14 +287,47 @@ export function ShotChart({
         </div>
       </div>
 
+      {/* Screen-reader accessible summary table */}
+      <table className="sr-only-table">
+        <caption>{language === "es" ? `Resumen de tiro de ${playerName} (${seasonLabel})` : `${playerName} shooting summary (${seasonLabel})`}</caption>
+        <thead>
+          <tr>
+            <th>{language === "es" ? "Zona" : "Zone"}</th>
+            <th>{language === "es" ? "Anotados" : "Made"}</th>
+            <th>{language === "es" ? "Intentos" : "Attempts"}</th>
+            <th>FG%</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{language === "es" ? "Global" : "Overall"}</td>
+            <td>{totalMakes}</td>
+            <td>{totalAttempts}</td>
+            <td>{fgPct}%</td>
+          </tr>
+          <tr>
+            <td>{language === "es" ? "Triples" : "3-Point"}</td>
+            <td>{threeMakes}</td>
+            <td>{threeShots.length}</td>
+            <td>{threePct}%</td>
+          </tr>
+          <tr>
+            <td>{language === "es" ? "Aro" : "Rim"}</td>
+            <td>{rimMakes}</td>
+            <td>{rimShots.length}</td>
+            <td>{rimPct}%</td>
+          </tr>
+        </tbody>
+      </table>
+
       {/* Legend Footer */}
       <div className="flex items-center justify-center gap-6 text-caption font-semibold text-text-secondary border-t border-border-subtle pt-3">
         <div className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full bg-success border border-white shadow-soft" />
+          <span className="h-3 w-3 rounded-full bg-success border border-[var(--surface-1)] shadow-soft" aria-hidden />
           <span>{language === "es" ? "Tiro Anotado (Made)" : "Field Goal Made"}</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="font-bold text-danger font-mono text-body">✕</span>
+          <Icon name="close" className="h-3.5 w-3.5 text-danger" aria-hidden="true" />
           <span>{language === "es" ? "Tiro Fallado (Missed)" : "Field Goal Missed"}</span>
         </div>
       </div>

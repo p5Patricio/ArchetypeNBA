@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import { usePreferences } from "@/context/PreferencesContext";
 import { Navbar } from "@/components/Navbar";
 import { CommandPalette } from "@/components/CommandPalette";
-import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { Icon } from "@/components/icons/registry";
 import Link from "next/link";
 import { API_BASE } from "@/lib/api";
@@ -56,22 +55,35 @@ export default function ContractsPage() {
   const [data, setData] = useState<FinancialData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [retryToken, setRetryToken] = useState(0);
+
+  const handleRetry = () => {
+    setLoading(true);
+    setError(null);
+    setRetryToken((prev) => prev + 1);
+  };
 
   useEffect(() => {
+    let cancelled = false;
     fetch(`${API_BASE}/financial/contracts`)
       .then((res) => {
-        if (!res.ok) throw new Error("Failed to load financial analytics");
+        if (!res.ok) throw new Error("LOAD_FAILED");
         return res.json();
       })
       .then((resData: FinancialData) => {
+        if (cancelled) return;
         setData(resData);
         setLoading(false);
       })
       .catch((err) => {
-        setError(err.message);
+        if (cancelled) return;
+        setError(err instanceof Error && err.message !== "LOAD_FAILED" ? err.message : "LOAD_FAILED");
         setLoading(false);
       });
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [retryToken]);
 
   const getTierBadge = (tier: string) => {
     switch (tier) {
@@ -121,7 +133,7 @@ export default function ContractsPage() {
           {data && (
             <div className="flex items-center gap-2.5">
               <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 px-4 py-2 shadow-soft text-right">
-                <span className="block text-[10px] font-bold uppercase text-text-muted">
+                <span className="block text-caption font-bold uppercase text-text-muted">
                   {language === "es" ? "Tope Salarial 24-25" : "Salary Cap 24-25"}
                 </span>
                 <span className="text-heading font-black font-mono text-success">
@@ -129,7 +141,7 @@ export default function ContractsPage() {
                 </span>
               </div>
               <div className="rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 px-4 py-2 shadow-soft text-right">
-                <span className="block text-[10px] font-bold uppercase text-text-muted">
+                <span className="block text-caption font-bold uppercase text-text-muted">
                   {language === "es" ? "Límite Impuesto de Lujo" : "Luxury Tax Line"}
                 </span>
                 <span className="text-heading font-black font-mono text-warning">
@@ -141,36 +153,52 @@ export default function ContractsPage() {
         </div>
 
         {/* Tab Navigation Pill Group */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle pb-3">
+        <div
+          className="flex flex-wrap items-center gap-2 border-b border-border-subtle pb-3"
+          role="group"
+          aria-label={language === "es" ? "Secciones de contratos" : "Contract sections"}
+        >
           <button
+            type="button"
+            aria-pressed={activeTab === "bargains"}
             onClick={() => setActiveTab("bargains")}
-            className={`px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-all ${
+            className={`inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-colors ${
               activeTab === "bargains"
-                ? "bg-success text-text-inverse shadow-soft"
+                ? "bg-accent text-[var(--text-inverse)] shadow-soft"
                 : "bg-surface-1 text-text-primary hover:text-text-primary border border-border-subtle"
             }`}
           >
-            ★ {language === "es" ? "Mayores Gangas (Surplus Value)" : "Top Bargains (Surplus Value)"}
+            {activeTab === "bargains" ? <Icon name="check" className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+            <Icon name="star" className="h-3.5 w-3.5" aria-hidden="true" />
+            {language === "es" ? "Mayores Gangas (Surplus Value)" : "Top Bargains (Surplus Value)"}
           </button>
           <button
+            type="button"
+            aria-pressed={activeTab === "salaries"}
             onClick={() => setActiveTab("salaries")}
-            className={`px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-all ${
+            className={`inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-colors ${
               activeTab === "salaries"
-                ? "bg-warning text-text-inverse shadow-soft"
+                ? "bg-accent text-[var(--text-inverse)] shadow-soft"
                 : "bg-surface-1 text-text-primary hover:text-text-primary border border-border-subtle"
             }`}
           >
-            💰 {language === "es" ? "Mayores Salarios (Supermax)" : "Top Supermax Salaries"}
+            {activeTab === "salaries" ? <Icon name="check" className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+            <Icon name="salary" className="h-3.5 w-3.5" aria-hidden="true" />
+            {language === "es" ? "Mayores Salarios (Supermax)" : "Top Supermax Salaries"}
           </button>
           <button
+            type="button"
+            aria-pressed={activeTab === "payrolls"}
             onClick={() => setActiveTab("payrolls")}
-            className={`px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-all ${
+            className={`inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-[var(--radius-lg)] text-caption font-bold transition-colors ${
               activeTab === "payrolls"
-                ? "bg-info text-text-inverse shadow-soft"
+                ? "bg-accent text-[var(--text-inverse)] shadow-soft"
                 : "bg-surface-1 text-text-primary hover:text-text-primary border border-border-subtle"
             }`}
           >
-            🏛 {language === "es" ? "Planillas de Franquicias" : "Franchise Payrolls"}
+            {activeTab === "payrolls" ? <Icon name="check" className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+            <Icon name="teams" className="h-3.5 w-3.5" aria-hidden="true" />
+            {language === "es" ? "Planillas de Franquicias" : "Franchise Payrolls"}
           </button>
         </div>
 
@@ -186,8 +214,27 @@ export default function ContractsPage() {
 
         {/* Error State */}
         {error && (
-          <div className="p-4 bg-danger/10 border border-danger/30 rounded-[var(--radius-card)] text-danger text-caption font-semibold">
-            {error}
+          <div role="alert" className="p-4 bg-danger/10 border border-danger/30 rounded-[var(--radius-card)] text-danger text-caption font-semibold flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="space-y-0.5">
+              <div>
+                {error === "LOAD_FAILED"
+                  ? (language === "es" ? "No se pudo cargar la analítica financiera." : "Failed to load financial analytics.")
+                  : error}
+              </div>
+              <div className="font-normal text-text-secondary">
+                {language === "es"
+                  ? "Verifica que el servicio esté disponible y vuelve a intentarlo."
+                  : "Check that the backend service is reachable and try again."}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleRetry}
+              className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 rounded-[var(--radius-lg)] bg-danger text-[var(--text-inverse)] font-bold hover:bg-danger/90 transition-colors shrink-0"
+            >
+              <Icon name="refresh" className="h-3.5 w-3.5" aria-hidden="true" />
+              {language === "es" ? "Reintentar" : "Retry"}
+            </button>
           </div>
         )}
 
@@ -212,11 +259,11 @@ export default function ContractsPage() {
                       <div className="flex items-start justify-between">
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-mono font-bold text-text-muted">#{idx + 1}</span>
-                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-[var(--radius-xs)] bg-surface-2 text-text-primary font-mono">
+                            <span className="text-caption font-mono font-bold text-text-muted">#{idx + 1}</span>
+                            <span className="text-caption font-bold px-2 py-0.5 rounded-[var(--radius-xs)] bg-surface-2 text-text-primary font-mono">
                               {c.team_abbreviation}
                             </span>
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-[var(--radius-xs)] border ${badge.color}`}>
+                            <span className={`text-caption font-bold px-2 py-0.5 rounded-[var(--radius-xs)] border ${badge.color}`}>
                               {badge.label}
                             </span>
                           </div>
@@ -226,22 +273,22 @@ export default function ContractsPage() {
 
                         <div className="text-right">
                           <div className="text-heading font-black text-success font-mono">{c.salary_formatted}</div>
-                          <div className="text-[11px] text-text-muted font-medium">{c.cap_hit_pct}% Cap</div>
+                          <div className="text-caption text-text-muted font-medium">{c.cap_hit_pct}% Cap</div>
                         </div>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-3 gap-2 mt-5 pt-3 border-t border-border-subtle text-center">
                       <div className="bg-surface-2 p-2 rounded-[var(--radius-lg)] border border-border-subtle">
-                        <div className="text-[9px] uppercase text-text-muted font-bold">Surplus Score</div>
+                        <div className="text-caption uppercase text-text-muted font-bold">Surplus Score</div>
                         <div className="text-caption font-black text-success font-mono">{c.surplus_value_rating}/100</div>
                       </div>
                       <div className="bg-surface-2 p-2 rounded-[var(--radius-lg)] border border-border-subtle">
-                        <div className="text-[9px] uppercase text-text-muted font-bold">Cost / PT</div>
+                        <div className="text-caption uppercase text-text-muted font-bold">Cost / PT</div>
                         <div className="text-caption font-mono font-bold text-text-primary">${Math.round(c.cost_per_pt).toLocaleString()}</div>
                       </div>
                       <div className="bg-surface-2 p-2 rounded-[var(--radius-lg)] border border-border-subtle">
-                        <div className="text-[9px] uppercase text-text-muted font-bold">Cost / WS</div>
+                        <div className="text-caption uppercase text-text-muted font-bold">Cost / WS</div>
                         <div className="text-caption font-mono font-bold text-text-primary">${(c.cost_per_ws / 1000000).toFixed(1)}M</div>
                       </div>
                     </div>
@@ -265,11 +312,11 @@ export default function ContractsPage() {
                     <div className="flex items-start justify-between">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-mono font-bold text-text-muted">#{idx + 1}</span>
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-[var(--radius-xs)] bg-surface-2 text-text-primary font-mono">
+                          <span className="text-caption font-mono font-bold text-text-muted">#{idx + 1}</span>
+                          <span className="text-caption font-bold px-2 py-0.5 rounded-[var(--radius-xs)] bg-surface-2 text-text-primary font-mono">
                             {c.team_abbreviation}
                           </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-[var(--radius-xs)] bg-warning/10 text-warning border border-warning/30">
+                          <span className="text-caption font-bold px-2 py-0.5 rounded-[var(--radius-xs)] bg-warning/10 text-warning border border-warning/30">
                             {c.contract_type}
                           </span>
                         </div>
@@ -282,22 +329,22 @@ export default function ContractsPage() {
 
                       <div className="text-right">
                         <div className="text-heading font-black text-warning font-mono">{c.salary_formatted}</div>
-                        <div className="text-[11px] text-text-muted font-medium">{c.cap_hit_pct}% Cap</div>
+                        <div className="text-caption text-text-muted font-medium">{c.cap_hit_pct}% Cap</div>
                       </div>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 mt-5 pt-3 border-t border-border-subtle text-center">
                     <div className="bg-surface-2 p-2 rounded-[var(--radius-lg)] border border-border-subtle">
-                      <div className="text-[9px] uppercase text-text-muted font-bold">Surplus Score</div>
+                      <div className="text-caption uppercase text-text-muted font-bold">Surplus Score</div>
                       <div className="text-caption font-black text-text-primary font-mono">{c.surplus_value_rating}/100</div>
                     </div>
                     <div className="bg-surface-2 p-2 rounded-[var(--radius-lg)] border border-border-subtle">
-                      <div className="text-[9px] uppercase text-text-muted font-bold">Cost / PT</div>
+                      <div className="text-caption uppercase text-text-muted font-bold">Cost / PT</div>
                       <div className="text-caption font-mono font-bold text-text-primary">${Math.round(c.cost_per_pt).toLocaleString()}</div>
                     </div>
                     <div className="bg-surface-2 p-2 rounded-[var(--radius-lg)] border border-border-subtle">
-                      <div className="text-[9px] uppercase text-text-muted font-bold">Cost / WS</div>
+                      <div className="text-caption uppercase text-text-muted font-bold">Cost / WS</div>
                       <div className="text-caption font-mono font-bold text-text-primary">${(c.cost_per_ws / 1000000).toFixed(1)}M</div>
                     </div>
                   </div>
@@ -329,11 +376,11 @@ export default function ContractsPage() {
                     <div className="text-right">
                       <div className="text-heading font-black text-text-primary font-mono">{tm.payroll_formatted}</div>
                       {tm.is_in_luxury_tax ? (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-[var(--radius-xs)] bg-danger/10 text-danger border border-danger/30">
+                        <span className="text-caption font-bold px-2 py-0.5 rounded-[var(--radius-xs)] bg-danger/10 text-danger border border-danger/30">
                           {language === "es" ? "En Impuesto de Lujo" : "Luxury Tax"}
                         </span>
                       ) : (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-[var(--radius-xs)] bg-success/10 text-success border border-success/30">
+                        <span className="text-caption font-bold px-2 py-0.5 rounded-[var(--radius-xs)] bg-success/10 text-success border border-success/30">
                           {language === "es" ? "Bajo el Límite" : "Under Tax"}
                         </span>
                       )}

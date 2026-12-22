@@ -14,17 +14,36 @@ export default function HallOfFamePage() {
   const { t, language } = usePreferences();
   const [hofList, setHofList] = useState<HOFPlayerItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [retryToken, setRetryToken] = useState<number>(0);
   const [filterTab, setFilterTab] = useState<"all" | "inducted" | "active" | "international">("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isCommandOpen, setIsCommandOpen] = useState<boolean>(false);
 
-  useEffect(() => {
+  const handleRetry = () => {
     setLoading(true);
+    setError(null);
+    setRetryToken((prev) => prev + 1);
+  };
+
+  useEffect(() => {
+    let cancelled = false;
     getHallOfFame()
-      .then((data) => setHofList(data))
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
+      .then((data) => {
+        if (!cancelled) setHofList(data);
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "LOAD_FAILED");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [retryToken]);
 
   const filteredList = hofList.filter((player) => {
     // Tab filter
@@ -71,16 +90,19 @@ export default function HallOfFamePage() {
             <PageHeader icon="hallOfFame" title={t("page_hof_title")} description={t("page_hof_subtitle")} />
 {/* Search Bar */}
             <div className="w-full max-w-xl pt-2">
-              <div className="relative flex items-center rounded-[var(--radius-card)] border-2 border-border-subtle bg-surface-1 p-1.5 shadow-soft transition focus-within:border-warning/30 focus-within:ring-4 focus-within:ring-warning/50">
-                <Icon name="search" className="ml-3 h-5 w-5 text-warning shrink-0" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={language === "es" ? "Buscar leyenda o candidato..." : "Search legend or contender..."}
-                  className="w-full bg-transparent px-3 py-2 text-body font-medium text-text-primary placeholder:text-text-muted outline-none"
-                />
-              </div>
+              <form role="search" onSubmit={(e) => e.preventDefault()}>
+                <div className="relative flex items-center rounded-[var(--radius-card)] border-2 border-border-subtle bg-surface-1 p-1.5 shadow-soft transition focus-within:border-warning/30 focus-within:ring-4 focus-within:ring-warning/50">
+                  <Icon name="search" className="ml-3 h-5 w-5 text-warning shrink-0" aria-hidden="true" />
+                  <input
+                    type="search"
+                    aria-label={language === "es" ? "Buscar leyenda o candidato" : "Search legend or contender"}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={language === "es" ? "Buscar leyenda o candidato..." : "Search legend or contender..."}
+                    className="w-full min-h-11 bg-transparent px-3 py-2 text-base md:text-body font-medium text-text-primary placeholder:text-text-muted"
+                  />
+                </div>
+              </form>
             </div>
 
           </div>
@@ -92,46 +114,65 @@ export default function HallOfFamePage() {
         
         {/* Filter Tabs Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-4">
-          <div className="flex items-center rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-1 shadow-soft flex-wrap gap-1">
+          <div
+            className="flex items-center rounded-[var(--radius-card)] border border-border-subtle bg-surface-1 p-1 shadow-soft flex-wrap gap-1"
+            role="group"
+            aria-label={language === "es" ? "Filtros del Salón de la Fama" : "Hall of Fame filters"}
+          >
             <button
+              type="button"
+              aria-pressed={filterTab === "all"}
               onClick={() => setFilterTab("all")}
-              className={`rounded-[var(--radius-lg)] px-4 py-1.5 text-caption font-bold transition ${
+              className={`inline-flex items-center gap-1.5 min-h-11 rounded-[var(--radius-lg)] px-4 py-1.5 text-caption font-bold transition ${
                 filterTab === "all"
-                  ? "bg-surface-3 text-text-primary shadow-soft"
+                  ? "bg-accent text-[var(--text-inverse)] shadow-soft"
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
+              {filterTab === "all" ? <Icon name="check" className="h-3.5 w-3.5" aria-hidden="true" /> : null}
               {t("hof_tab_all", { count: hofList.length })}
             </button>
             <button
+              type="button"
+              aria-pressed={filterTab === "inducted"}
               onClick={() => setFilterTab("inducted")}
-              className={`flex items-center gap-1.5 rounded-[var(--radius-lg)] px-4 py-1.5 text-caption font-bold transition ${
+              className={`inline-flex items-center gap-1.5 min-h-11 rounded-[var(--radius-lg)] px-4 py-1.5 text-caption font-bold transition ${
                 filterTab === "inducted"
-                  ? "bg-warning text-text-inverse shadow-soft"
+                  ? "bg-accent text-[var(--text-inverse)] shadow-soft"
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
-              👑 {t("hof_tab_inducted")}
+              {filterTab === "inducted" ? <Icon name="check" className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+              <Icon name="champion" className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("hof_tab_inducted")}
             </button>
             <button
+              type="button"
+              aria-pressed={filterTab === "active"}
               onClick={() => setFilterTab("active")}
-              className={`flex items-center gap-1.5 rounded-[var(--radius-lg)] px-4 py-1.5 text-caption font-bold transition ${
+              className={`inline-flex items-center gap-1.5 min-h-11 rounded-[var(--radius-lg)] px-4 py-1.5 text-caption font-bold transition ${
                 filterTab === "active"
-                  ? "bg-accent text-text-inverse shadow-soft"
+                  ? "bg-accent text-[var(--text-inverse)] shadow-soft"
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
-              ⚡ {t("hof_tab_active")}
+              {filterTab === "active" ? <Icon name="check" className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+              <Icon name="energy" className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("hof_tab_active")}
             </button>
             <button
+              type="button"
+              aria-pressed={filterTab === "international"}
               onClick={() => setFilterTab("international")}
-              className={`flex items-center gap-1.5 rounded-[var(--radius-lg)] px-4 py-1.5 text-caption font-bold transition ${
+              className={`inline-flex items-center gap-1.5 min-h-11 rounded-[var(--radius-lg)] px-4 py-1.5 text-caption font-bold transition ${
                 filterTab === "international"
-                  ? "bg-info text-text-inverse shadow-soft"
+                  ? "bg-accent text-[var(--text-inverse)] shadow-soft"
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
-              🥇 {t("hof_tab_international")}
+              {filterTab === "international" ? <Icon name="check" className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+              <Icon name="achievement" className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("hof_tab_international")}
             </button>
           </div>
 
@@ -139,6 +180,25 @@ export default function HallOfFamePage() {
             {filteredList.length} {language === "es" ? "figuras encontradas" : "figures listed"}
           </span>
         </div>
+
+        {/* Error State */}
+        {error && !loading && (
+          <div role="alert" className="p-4 bg-danger/10 border border-danger/30 rounded-[var(--radius-card)] text-danger text-caption font-semibold flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <span>
+              {error === "LOAD_FAILED"
+                ? (language === "es" ? "No se pudo cargar el Salón de la Fama." : "Failed to load Hall of Fame data.")
+                : error}
+            </span>
+            <button
+              type="button"
+              onClick={handleRetry}
+              className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 rounded-[var(--radius-lg)] bg-danger text-[var(--text-inverse)] font-bold hover:bg-danger/90 transition-colors shrink-0"
+            >
+              <Icon name="refresh" className="h-3.5 w-3.5" aria-hidden="true" />
+              {language === "es" ? "Reintentar" : "Retry"}
+            </button>
+          </div>
+        )}
 
         {/* Player Cards Grid */}
         {loading ? (
@@ -191,17 +251,18 @@ export default function HallOfFamePage() {
                     <div className="text-right shrink-0">
                       {isInducted ? (
                         <div className="inline-flex items-center gap-1.5 rounded-full border border-warning/30 bg-warning/10 px-3 py-1 text-caption font-black text-warning shadow-soft">
-                          👑 {t("hof_inducted_year", { year: player.induction_year || 2020 })}
+                          <Icon name="champion" className="h-3.5 w-3.5" aria-hidden="true" />
+                          {t("hof_inducted_year", { year: player.induction_year || 2020 })}
                         </div>
                       ) : (
                         <div className="flex flex-col items-end">
-                          <span className="text-[10px] uppercase font-bold text-text-muted">
+                          <span className="text-caption uppercase font-bold text-text-muted">
                             {t("hof_prob_label")}
                           </span>
                           <div className={`font-mono text-heading font-black ${isLock ? "text-success" : "text-accent"}`}>
                             {probPercent === 100 ? "100%" : `${(player.hof_probability * 100).toFixed(1)}%`}
                           </div>
-                          <span className={`text-[10px] font-bold ${isLock ? "text-success" : "text-accent"}`}>
+                          <span className={`text-caption font-bold ${isLock ? "text-success" : "text-accent"}`}>
                             {isLock ? t("hof_status_lock") : (probPercent > 80 ? t("hof_status_high") : t("hof_status_rising"))}
                           </span>
                         </div>
@@ -213,32 +274,38 @@ export default function HallOfFamePage() {
                   <div className="flex flex-wrap gap-2 border-y border-border-subtle py-3">
                     {player.nba_championships > 0 && (
                       <span className="inline-flex items-center gap-1 rounded-[var(--radius-md)] border border-warning/30 bg-warning/10 px-2.5 py-1 text-caption font-black text-warning">
-                        🏆 {t("hof_rings", { count: player.nba_championships })}
+                        <Icon name="champion" className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t("hof_rings", { count: player.nba_championships })}
                       </span>
                     )}
                     {player.mvp_count > 0 && (
                       <span className="inline-flex items-center gap-1 rounded-[var(--radius-md)] border border-accent/30 bg-accent/10 px-2.5 py-1 text-caption font-black text-accent">
-                        🌟 {t("hof_mvps", { count: player.mvp_count })}
+                        <Icon name="star" className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t("hof_mvps", { count: player.mvp_count })}
                       </span>
                     )}
                     {player.finals_mvp_count > 0 && (
                       <span className="inline-flex items-center gap-1 rounded-[var(--radius-md)] border border-danger/30 bg-danger/10 px-2.5 py-1 text-caption font-black text-danger">
-                        🏅 {t("hof_fmvps", { count: player.finals_mvp_count })}
+                        <Icon name="achievement" className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t("hof_fmvps", { count: player.finals_mvp_count })}
                       </span>
                     )}
                     {player.all_star_count > 0 && (
                       <span className="inline-flex items-center gap-1 rounded-[var(--radius-md)] border border-info/30 bg-info/10 px-2.5 py-1 text-caption font-bold text-info">
-                        ⭐ {t("hof_allstars", { count: player.all_star_count })}
+                        <Icon name="star" className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t("hof_allstars", { count: player.all_star_count })}
                       </span>
                     )}
                     {player.all_nba_count > 0 && (
                       <span className="inline-flex items-center gap-1 rounded-[var(--radius-md)] border border-border-subtle bg-surface-2 px-2.5 py-1 text-caption font-bold text-text-primary">
-                        🎖️ {t("hof_allnba", { count: player.all_nba_count })}
+                        <Icon name="achievement" className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t("hof_allnba", { count: player.all_nba_count })}
                       </span>
                     )}
                     {player.dpoy_count > 0 && (
                       <span className="inline-flex items-center gap-1 rounded-[var(--radius-md)] border border-success/30 bg-success/10 px-2.5 py-1 text-caption font-bold text-success">
-                        🛡️ {t("hof_dpoy", { count: player.dpoy_count })}
+                        <Icon name="defense" className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t("hof_dpoy", { count: player.dpoy_count })}
                       </span>
                     )}
                   </div>
@@ -288,19 +355,19 @@ export default function HallOfFamePage() {
                   <div className="space-y-3">
                     <div className="grid grid-cols-4 gap-2 text-center text-caption">
                       <div className="rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 p-2">
-                        <div className="text-[10px] uppercase font-bold text-text-muted">PPG</div>
+                        <div className="text-caption uppercase font-bold text-text-muted">PPG</div>
                         <div className="font-mono text-body font-black text-text-primary">{player.career_ppg.toFixed(1)}</div>
                       </div>
                       <div className="rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 p-2">
-                        <div className="text-[10px] uppercase font-bold text-text-muted">RPG</div>
+                        <div className="text-caption uppercase font-bold text-text-muted">RPG</div>
                         <div className="font-mono text-body font-black text-text-primary">{player.career_rpg.toFixed(1)}</div>
                       </div>
                       <div className="rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 p-2">
-                        <div className="text-[10px] uppercase font-bold text-text-muted">APG</div>
+                        <div className="text-caption uppercase font-bold text-text-muted">APG</div>
                         <div className="font-mono text-body font-black text-text-primary">{player.career_apg.toFixed(1)}</div>
                       </div>
                       <div className="rounded-[var(--radius-lg)] border border-border-subtle bg-surface-2 p-2">
-                        <div className="text-[10px] uppercase font-bold text-text-muted">PEAK PER</div>
+                        <div className="text-caption uppercase font-bold text-text-muted">PEAK PER</div>
                         <div className="font-mono text-body font-black text-accent">{player.peak_per.toFixed(1)}</div>
                       </div>
                     </div>
