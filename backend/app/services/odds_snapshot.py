@@ -55,6 +55,7 @@ from app.models import (
     Game,
     OddsSnapshotCapture,
 )
+from app.services.credit_budget import DEFAULT_MIN_REMAINING, credit_guard
 from app.services.odds_api_service import (
     DEFAULT_BOOKMAKERS,
     GAME_LINE_MARKETS,
@@ -69,8 +70,6 @@ logger = logging.getLogger(__name__)
 PHASES = ("opening", "closing")
 DEFAULT_PROPS_EVENTS = {"opening": 0, "closing": 1}
 DEFAULT_PROPS_MARKETS = ("player_points",)
-DEFAULT_MIN_REMAINING = 25
-PROPS_MIN_REMAINING = 35  # more conservative floor for props (costly: 2 events x 3 markets = 6 credits)
 DEFAULT_WINDOW_MINUTES = 45
 GAME_LINES_CREDITS = len(GAME_LINE_MARKETS)
 
@@ -128,17 +127,6 @@ def plan_snapshot(
             label += " (only events without a closing_props marker)"
         steps.append(PlanStep(label, len(props_markets)))
     return SnapshotPlan(phase=phase, steps=tuple(steps))
-
-
-def credit_guard(remaining: Optional[int], cost: int, min_remaining: int) -> Tuple[bool, str]:
-    """Allows a call only if the quota left AFTER paying `cost` stays at or above `min_remaining`."""
-    if cost <= 0:
-        return True, "free call"
-    if remaining is None:
-        return False, "remaining quota unknown; refusing to spend credits blind"
-    if remaining - cost < min_remaining:
-        return False, f"{remaining} credits remaining, call costs {cost}, floor is {min_remaining}"
-    return True, f"{remaining} credits remaining, call costs {cost}"
 
 
 # --------------------------- line-adjusted CLV (Gaussian margin translation) ---------------------------
@@ -290,12 +278,14 @@ def run_snapshot(
     window_minutes: int = DEFAULT_WINDOW_MINUTES,
     bookmakers: Sequence[str] = DEFAULT_BOOKMAKERS,
     now: Optional[datetime] = None,
+    props_min_remaining: Optional[int] = None,
 ) -> SnapshotSummary:
     """
     Captures one snapshot. Spends credits only when there is something to record, and writes a
     capture marker only after a call returned HTTP 200 (a failed call writes none, so the next
-    run retries it).
+    run retries it). ``props_min_remaining`` (default: ``min_remaining``) is a separate floor for the props calls.
     """
+    props_floor = min_remaining if props_min_remaining is None else props_min_remaining
     if phase not in PHASES:
         raise ValueError(f"unknown phase: {phase}")
     now = now or datetime.now(timezone.utc)
@@ -352,7 +342,7 @@ def run_snapshot(
     if lines_targets:
         allowed, reason = credit_guard(service.requests_remaining, GAME_LINES_CREDITS, min_remaining)
     else:  # every due game already has its closing marker: props-only run
-        allowed, reason = credit_guard(service.requests_remaining, len(props_markets), min_remaining)
+        allowed, reason = credit_guard(service.requests_remaining, len(props_markets), props_floor)
     if not allowed:
         summary.status = "aborted_low_credits"
         summary.message = f"Aborted before spending: {reason}."
@@ -372,7 +362,7 @@ def run_snapshot(
         session.commit()
 
     for event in props_targets:
-        allowed, reason = credit_guard(service.requests_remaining, len(props_markets), min_remaining)
+        allowed, reason = credit_guard(service.requests_remaining, len(props_markets), props_floor)
         if not allowed:
             summary.message = f"Props stopped early: {reason}."
             break

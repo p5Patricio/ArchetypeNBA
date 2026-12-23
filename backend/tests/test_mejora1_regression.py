@@ -40,9 +40,8 @@ from app.services.elo_service import MODEL_NAME, MODEL_VERSION
 from app.services.gemini_analyzer import GeminiAnalyzerService, SlateAnalysisResult
 from app.services.injury_scraper import InjuryReport, InjuryScraperService
 from app.services.odds_api_service import InsufficientQuotaError, OddsApiService
+from app.services.credit_budget import DEFAULT_MIN_REMAINING, PROPS_MIN_REMAINING
 from app.services.odds_snapshot import (
-    DEFAULT_MIN_REMAINING,
-    PROPS_MIN_REMAINING,
     gaussian_clv_adjustment,
 )
 from app.services.settlement import fill_clv
@@ -689,7 +688,7 @@ def test_props_endpoint_uses_props_min_remaining(isolated_props):
 
 def test_props_endpoint_raises_insufficient_quota_below_35(isolated_props):
     """With 30 credits left the 6-credit props fetch must be refused by the 35-credit floor."""
-    from app.services.odds_snapshot import credit_guard
+    from app.services.credit_budget import credit_guard
 
     # The guard refuses: 30 - 6 = 24 < 35.
     allowed, reason = credit_guard(30, 6, PROPS_MIN_REMAINING)
@@ -713,7 +712,7 @@ def test_props_endpoint_raises_insufficient_quota_below_35(isolated_props):
 
 def test_props_endpoint_allows_the_fetch_at_exactly_the_floor(isolated_props):
     """At 41 credits the 6-credit fetch leaves 35 -> exactly the floor -> allowed."""
-    from app.services.odds_snapshot import credit_guard
+    from app.services.credit_budget import credit_guard
 
     allowed, _ = credit_guard(41, 6, PROPS_MIN_REMAINING)
     assert allowed is True

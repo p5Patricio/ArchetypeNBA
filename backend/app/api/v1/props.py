@@ -235,7 +235,7 @@ def _compute_today_props() -> TodayPropsResponse:
         slate_summary = f"Reporte de lesiones no disponible ({injury_report.reason or 'deshabilitado'}). Capa cualitativa omitida."
 
     # 3. Retrieve live sportsbook lines via The Odds API
-    from app.services.odds_snapshot import PROPS_MIN_REMAINING
+    from app.services.credit_budget import PROPS_MIN_REMAINING
     odds_service = OddsApiService()
     props_map = index_props_by_player(odds_service.get_slate_props_map(min_remaining=PROPS_MIN_REMAINING))
 

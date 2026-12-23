@@ -122,6 +122,16 @@ Monthly arithmetic (from `odds_snapshot.py`), assuming about 3 tip-off clusters 
 
 15 to 18 credits x 28 days is 420 to 504 per month against 500. The guard is the hard stop: a paid call is refused when `remaining - cost < --min-remaining` (default 25), and an unknown balance also refuses, so the floor protects the last 25 credits. If credits run out, captures stop (`aborted_low_credits`), but predictions, settlement and learning keep running on what is already stored. The plan is free; do not add a paid tier without the maintainer's approval.
 
+The scheduled tick adds a monthly budget on top of that floor (`services/credit_budget.py`):
+
+| Call | Lowest balance it may leave |
+|------|------------------------------|
+| Opening | the floor (25) |
+| Closing game lines | the floor + 3 credits for every opening still due before the reset |
+| Closing player props | the closing floor, and never below the linear pace of the month: 25 + 475 x days left / days in the month |
+
+So a short month loses props first, then closings, and keeps one opening per day. Pinnacle's close of a skipped closing is still recovered from OddsPapi; the other books' closes are lost. `run_tick.py --dry-run` prints the floors in force.
+
 Check the balance: `Select-String -Path logs\tick.log -Pattern 'Quota Remaining' | Select-Object -Last 1`. Rule of thumb: credits left divided by game days left in the month should stay above about 16.
 
 Raising the props events per run from 1 to 3 would cost up to 3 + 3 x (3 + 3 x 2) = 30 credits a day and would exhaust the quota before month end. Do not.

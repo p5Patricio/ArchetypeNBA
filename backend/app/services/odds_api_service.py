@@ -6,6 +6,7 @@ import httpx
 
 from app.config import settings
 from app.analytics.props_engine import PropBetLine, american_to_decimal
+from app.services.credit_budget import credit_guard
 
 logger = logging.getLogger(__name__)
 
@@ -380,8 +381,6 @@ class OddsApiService:
             return {}
 
         if min_remaining is not None:
-            from app.services.odds_snapshot import credit_guard
-
             cost = len(events) * len(MARKET_TO_STAT)
             allowed, reason = credit_guard(self.requests_remaining, cost, min_remaining)
             if not allowed:
