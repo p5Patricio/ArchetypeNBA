@@ -126,19 +126,9 @@ export function modeForPathname(pathname: string | null | undefined): AppMode | 
   return routeForPathname(pathname)?.mode ?? null;
 }
 
-/**
- * Betting surfaces where NBA-only navbar controls (player search, season
- * select, unit switch) are hidden. Kept as one list so the navbar and any
- * future consumer do not drift apart.
- */
-const BETTING_NAVBAR_PREFIXES = ["/", "/paper", "/league", "/props", "/betting"];
-
+/** Betting surfaces hide the NBA-only navbar controls (player search, season select, unit switch). */
 export function isBettingRoute(pathname: string | null | undefined): boolean {
-  if (!pathname) return false;
-  const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  return BETTING_NAVBAR_PREFIXES.some((prefix) =>
-    prefix === "/" ? clean === "/" : clean === prefix || clean.startsWith(`${prefix}/`),
-  );
+  return modeForPathname(pathname) === "betting";
 }
 
 export function homeForMode(mode: AppMode): string {

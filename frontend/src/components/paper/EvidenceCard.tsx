@@ -228,6 +228,12 @@ export function EvidenceCard({
                 </span>
               </div>
               <div className="flex justify-between items-center">
+                <span className="text-text-secondary">
+                  {isEs ? "Tardías (al precio de cierre, sin CLV):" : "Late (took the close, no CLV):"}
+                </span>
+                <span className="font-bold text-text-primary tabular-nums">{pinnacleClv?.late_bets ?? 0}</span>
+              </div>
+              <div className="flex justify-between items-center">
                 <span className="text-text-secondary">{isEs ? "Total no comparables:" : "Total non-comparable:"}</span>
                 <span className="font-bold text-text-primary tabular-nums">
                   {pinnacleClv?.exclusions?.total ?? 0}
