@@ -14,7 +14,7 @@ from typing import Optional, Tuple
 MONTHLY_CREDITS = 500
 OPENING_CREDITS = 3  # one whole-slate call: h2h, spreads and totals
 DEFAULT_MIN_REMAINING = 25
-PROPS_MIN_REMAINING = 35  # on-demand props of the web page (2 events x 3 markets = 6 credits)
+PROPS_MIN_REMAINING = 35  # lowest floor for the on-demand props of the web page (2 events x 3 markets = 6 credits)
 
 
 def credit_guard(remaining: Optional[int], cost: int, min_remaining: int) -> Tuple[bool, str]:
@@ -58,5 +58,13 @@ def credit_floors(
     openings = days_left + (0 if opening_done else 1)
     closing = min_remaining + OPENING_CREDITS * openings
     days_in_month = calendar.monthrange(now.year, now.month)[1]
-    on_pace = min_remaining + math.ceil((MONTHLY_CREDITS - min_remaining) * days_left / days_in_month)
+    # West of UTC the new quota starts on the local evening before the 1st, when every day of the month is still ahead:
+    # that evening is allowed to spend like the first day, or the full 500 credits would count as "behind".
+    ahead = min(days_left, days_in_month - 1)
+    on_pace = min_remaining + math.ceil((MONTHLY_CREDITS - min_remaining) * ahead / days_in_month)
     return CreditFloors(opening=min_remaining, closing=closing, props=max(closing, on_pace))
+
+
+def on_demand_props_floor(now: datetime, local_tz: Optional[tzinfo] = None) -> int:
+    """Floor of the props a person asks for: no monthly pace, but the openings still due (today's too) stay reserved."""
+    return max(PROPS_MIN_REMAINING, credit_floors(now, local_tz=local_tz, opening_done=False).closing)

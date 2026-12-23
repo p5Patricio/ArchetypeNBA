@@ -109,7 +109,7 @@ The Odds API plan has **500 credits per month**, reset on the 1st (balance on 20
 | Opening, whole slate (`h2h`, `spreads`, `totals`, up to 10 bookmakers) | 3 credits, at most once per local day |
 | Closing, game lines for every game inside the window that lacks a marker | 3 credits per cluster of games |
 | Closing, player props for one event | 1 credit (one market, `player_points`), one event per run |
-| On-demand `POST /props/run-analysis` from the web page | Up to 6 credits (2 events x 3 markets), guarded by `PROPS_MIN_REMAINING = 35` (returns HTTP 429 below the floor) |
+| On-demand `POST /props/run-analysis` from the web page | Up to 6 credits (2 events x 3 markets), refused with HTTP 429 below 35 credits or below the openings still due this month (`on_demand_props_floor`) |
 
 Monthly arithmetic (from `odds_snapshot.py`), assuming about 3 tip-off clusters per game day and 28 game days:
 

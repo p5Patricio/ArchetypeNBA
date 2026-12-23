@@ -265,6 +265,7 @@ class PredictionRecorder:
         counted, and can never discard the champion's predictions or bets.
         """
         known = set(self._prop_predictions)
+        skipped = Counter(summary.skipped)
         written, existing = summary.predictions_written, summary.predictions_existing
         try:
             for game in games:
@@ -276,6 +277,8 @@ class PredictionRecorder:
             for key in set(self._prop_predictions) - known:
                 del self._prop_predictions[key]
             summary.predictions_written, summary.predictions_existing = written, existing
+            summary.skipped.clear()
+            summary.skipped.update(skipped)
             logger.warning(f"recorder: the props shadow failed and was rolled back: {exc!r}")
             summary.skipped["props_shadow_error"] += 1
 

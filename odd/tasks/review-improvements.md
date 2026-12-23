@@ -25,7 +25,7 @@ Constraints: paper trading only, free tiers only, no schema change, no betting-p
 - [x] T6 S6 backend structure - inline - 624f4a3, 3004a98
 - [x] T7 S6 frontend split and tests - inline - fe0a061
 - [x] T8 S6 S7 dependencies and docs - inline - 21244d8 and the docs commit
-- [ ] T9 full verification, independent check of T1 and T4
+- [x] T9 full verification, independent check of T1 and T4
 
 ## Log
 
@@ -35,3 +35,4 @@ Constraints: paper trading only, free tiers only, no schema change, no betting-p
 - L4 (2026-12-23) T5: known at the entry -0.005 (CI spans 0, n 314), news after it +0.034 (CI above 0), after its report -0.001 (CI spans 0). Nothing registered.
 - L5 (2026-12-23) Added while working, same surfaces: the props page paid for a slate and kept 8 hardcoded stars; cost-bearing routes accepted requests from any website; `check:icons` crashed on Windows; `/week` was not a betting route; 3 npm advisories.
 - L6 (2026-12-23) Risk: T1 item 1 (stored predictions), T4 item 5 (scheduled job). Differential check against production: `/teams/LAL/elo` identical, `/league` identical except timestamps.
+- L7 (2026-12-23) Independent verifier: S1 and S3 hold. Real gaps, all fixed with tests: on-demand props ignored the opening reserve; props were refused on the local evening before the 1st; a NaN baseline rolled back every props shadow; a page on another local port or a rebound host passed the guard. The dashboard summary no longer runs the shadow audits it never showed (15 s cold in production).

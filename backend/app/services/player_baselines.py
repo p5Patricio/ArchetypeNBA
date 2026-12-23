@@ -1,5 +1,6 @@
 """Per-minute player baselines for the props engine, read from the platform database."""
 import logging
+import math
 from typing import Dict, List, Optional
 
 from sqlmodel import Session, select
@@ -127,6 +128,8 @@ def load_player_baselines(
         pts_pm = total_weighted_pts / total_weighted_mins
         reb_pm = total_weighted_reb / total_weighted_mins
         ast_pm = total_weighted_ast / total_weighted_mins
+        if not all(math.isfinite(v) for v in (avg_min, pts_pm, reb_pm, ast_pm)):
+            continue  # a NaN in the stored season stats is missing data, not a baseline
 
         baselines.append(
             PlayerBaseline(

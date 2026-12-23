@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from app.api.deps import reject_foreign_origin
 from app.config import settings
+from app.services.credit_budget import on_demand_props_floor
 from app.services.injury_scraper import InjuryScraperService
 from app.services.gemini_analyzer import GeminiAnalyzerService
 from app.services.odds_api_service import InsufficientQuotaError, OddsApiService
@@ -237,9 +238,9 @@ def _compute_today_props() -> TodayPropsResponse:
         slate_summary = f"Reporte de lesiones no disponible ({injury_report.reason or 'deshabilitado'}). Capa cualitativa omitida."
 
     # 3. Retrieve live sportsbook lines via The Odds API
-    from app.services.credit_budget import PROPS_MIN_REMAINING
     odds_service = OddsApiService()
-    props_map = index_props_by_player(odds_service.get_slate_props_map(min_remaining=PROPS_MIN_REMAINING))
+    floor = on_demand_props_floor(datetime.now(timezone.utc))
+    props_map = index_props_by_player(odds_service.get_slate_props_map(min_remaining=floor))
 
     # 4. Quantitative simulations with PropsEngine
     engine = PropsEngine(simulation_runs=settings.PROPS_SIMULATION_RUNS)

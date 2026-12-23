@@ -187,7 +187,7 @@ Rejected/not done: paid odds feeds (OpticOdds ~$5k/mo), scraping ESPN/OddsPortal
 | CLV | Pinnacle-referenced per-game CLV: 140 games mean −0.53%, SE 0.81% (not significant); 227 bets placed in the closing tick have no CLV and are reported apart (D-73) |
 | Skill vs market | champion `elo_538` 1.1 Brier 0.2266 vs Pinnacle close 0.2042 over 317 games: the market is better |
 | League | no promotion; the best challenger is `elo_injury`, gain +0.0121, CI [−0.0022, +0.0272] |
-| Open edges | props bets are not settled; `GET /dashboard/summary` takes several seconds when its 60 s cache is cold |
+| Open edges | props bets are not settled; `GET /paper/summary` takes several seconds (it audits every stored prop quote) |
 
 Honest expectation, now with data: no evidence of edge, and the system does not generate profit. The same-book CLV and the Pinnacle-referenced CLV both say the baseline does not beat the market; real progress needs new *signal* (injuries/lineups already added, totals/props models, better priors), not more hyperparameter search.
 

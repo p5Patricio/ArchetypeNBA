@@ -333,3 +333,15 @@ def test_load_player_baselines_with_in_memory_sqlite(db_session):
 def test_load_player_baselines_empty_returns_empty_never_static_stars(db_session):
     baselines = load_player_baselines(session=db_session)
     assert baselines == []
+
+
+def test_load_player_baselines_skips_a_player_whose_stats_are_not_numbers(monkeypatch):
+    class Rows:
+        def execute(self, _stmt):
+            return self
+
+        def all(self):
+            row = lambda pid, name, pts: (pid, name, "Dallas Mavericks", "DAL", "2025-26", 30, 1000.0, pts, 100.0, 100.0)
+            return [row(1, "Broken Row", float("nan")), row(2, "Good Row", 500.0)]
+
+    assert [b.name for b in load_player_baselines(Rows())] == ["Good Row"]

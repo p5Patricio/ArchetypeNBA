@@ -412,7 +412,16 @@ def test_every_player_with_a_live_line_is_evaluated_not_only_famous_ones(monkeyp
         ("POST", "/api/v1/data/update"),
     ],
 )
-@pytest.mark.parametrize("headers", [{"Origin": "https://evil.example"}, {"Sec-Fetch-Site": "cross-site"}])
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {"Origin": "https://evil.example"},
+        {"Origin": "null"},
+        {"Sec-Fetch-Site": "cross-site"},
+        {"Sec-Fetch-Site": "same-site"},  # another port of this computer, for example an <img> tag
+        {"Sec-Fetch-Site": "same-origin", "Host": "rebound.example"},  # DNS rebinding
+    ],
+)
 def test_a_foreign_page_cannot_spend_quota_or_write_data(monkeypatch, method, path, headers):
     monkeypatch.setattr(props_module, "_compute_today_props", lambda: pytest.fail("the analysis must not run"))
     assert client.request(method, path, headers=headers).status_code == 403
@@ -420,5 +429,5 @@ def test_a_foreign_page_cannot_spend_quota_or_write_data(monkeypatch, method, pa
 
 def test_the_dashboard_origin_can_run_the_analysis(monkeypatch):
     _no_live_lines(monkeypatch)
-    headers = {"Origin": settings.CORS_ORIGINS[0], "Sec-Fetch-Site": "cross-site"}
+    headers = {"Origin": settings.CORS_ORIGINS[0], "Sec-Fetch-Site": "cross-site", "Host": "127.0.0.1:38921"}
     assert client.post("/api/v1/props/run-analysis", headers=headers).status_code == 200

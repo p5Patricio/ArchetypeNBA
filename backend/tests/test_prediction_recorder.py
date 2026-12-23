@@ -839,10 +839,13 @@ def test_a_props_shadow_failure_keeps_the_champions_predictions_and_bets(world, 
     player_id = _player_with_stats(world, db_session)
     world.prop(game, "draftkings", player_id, MarketType.player_points, 27.5, -115, -105)
 
-    def boom(*_args, **_kwargs):
+    store = PredictionRecorder._store_props_shadow_prediction
+
+    def store_then_fail(self, *args, **kwargs):
+        store(self, *args, **kwargs)  # the row is flushed, so the rollback has something to undo
         raise RuntimeError("numeric field overflow")
 
-    monkeypatch.setattr(PredictionRecorder, "_store_props_shadow_prediction", boom)
+    monkeypatch.setattr(PredictionRecorder, "_store_props_shadow_prediction", store_then_fail)
     summary = world.recorder().run()
 
     db_session.expire_all()
@@ -850,6 +853,11 @@ def test_a_props_shadow_failure_keeps_the_champions_predictions_and_bets(world, 
     assert _bets(db_session)
     assert not [p for p in _predictions(db_session) if p.player_id is not None]
     assert summary.skipped["props_shadow_error"] == 1
+
+
+def test_a_probability_that_is_not_a_number_is_refused_not_invented():
+    with pytest.raises(ValueError):
+        storable_probability(float("nan"))
 
 
 def test_props_shadow_skips_players_without_baselines(world, db_session):

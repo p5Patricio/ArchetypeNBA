@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from app.services.credit_budget import credit_floors, credit_guard, days_after_today
+from app.services.credit_budget import credit_floors, credit_guard, days_after_today, on_demand_props_floor
 
 MEXICO = timezone(timedelta(hours=-6))
 
@@ -60,3 +60,14 @@ def test_the_remaining_month_always_affords_its_openings():
         while credit_guard(balance, 3, floors.closing)[0]:
             balance -= 3
     assert balance >= 25
+
+
+@pytest.mark.parametrize("now", [at(1, hour=1, month=m) for m in (2, 3, 12)])
+def test_a_fresh_quota_can_be_used_on_the_local_evening_before_the_first(now):
+    """19:00 in Mexico City is already the 1st in UTC: the balance is 500 and nothing is behind pace."""
+    assert credit_guard(500, 1, credit_floors(now, 25, MEXICO).props)[0]
+
+
+def test_on_demand_props_keep_the_openings_still_due():
+    assert on_demand_props_floor(at(23), timezone.utc) == 25 + 3 * 9
+    assert on_demand_props_floor(at(31), timezone.utc) == 35

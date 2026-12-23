@@ -157,7 +157,8 @@ class PaperReport:
     line_move: Optional[Any] = None  # LineMoveLiveTest (D-71)
 
 
-def build_report(session: Session, now: Optional[datetime] = None) -> PaperReport:
+def build_report(session: Session, now: Optional[datetime] = None, *, shadow_audits: bool = True) -> PaperReport:
+    """``shadow_audits=False`` leaves out the totals and props shadow audits, which read every stored prop quote."""
     from app.services.market_audit import audit_props_shadow, audit_totals_shadow
 
     now = _aware_utc(now) if now is not None else datetime.now(timezone.utc)
@@ -171,8 +172,8 @@ def build_report(session: Session, now: Optional[datetime] = None) -> PaperRepor
         blend=compute_blend_weight(session),
         models=_active_models(session),
         league=build_league(session, now),
-        totals_shadow=audit_totals_shadow(session),
-        props_shadow=audit_props_shadow(session),
+        totals_shadow=audit_totals_shadow(session) if shadow_audits else None,
+        props_shadow=audit_props_shadow(session) if shadow_audits else None,
         line_move=build_line_move_live_test(session, now),
     )
 
