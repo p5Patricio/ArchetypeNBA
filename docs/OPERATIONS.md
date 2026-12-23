@@ -425,7 +425,7 @@ Notes:
 - The backend runs through `scripts/run_backend.bat`, which uses the virtualenv at `.venv` in the repository root. The backend process must be restarted to pick up code changes.
 - The frontend is served with `next start`, so it needs `npm run build` first. The API address (`NEXT_PUBLIC_API_BASE`, default `http://localhost:8000`) is inlined at build time; how the production PC sets it for port 38921 is **unverified** (the repository scripts do not set it).
 - In development use `python -m uvicorn app.main:app --reload --port 8000` from `backend/` and `npm run dev` (port 3000) from `frontend/`.
-- The "shutdown" button in the UI calls `POST /api/v1/system/shutdown`, which has no CSRF or origin check. Keep the backend bound to `127.0.0.1`.
+- The "shutdown" button in the UI calls `POST /api/v1/system/shutdown`, which only accepts the dashboard's own origin. Routes that spend quota or write data (`/props/run-analysis`, `/props/today`, `/data/update`, `/cluster/init`) refuse requests from other websites (`reject_foreign_origin`), but local scripts are not authenticated: keep the backend bound to `127.0.0.1`.
 - The home page (`/`) is the betting dashboard, backed by `GET /api/v1/dashboard/summary` (read-only, 60 s process-local cache). It needs no extra service: the news and roster cards read `~/ArchetypeNBA-data/cache/`, the Telegram card reads `logs/telegram_status.json`, and the timer card runs `systemctl --user show` on Linux and queries Task Scheduler on Windows ([`WINDOWS.md`](WINDOWS.md)).
 
 ## 7. Linux and macOS

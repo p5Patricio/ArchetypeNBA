@@ -240,7 +240,7 @@ Elo cannot see offseason roster moves, so early on it disagrees with Pinnacle a 
 | CLV | `clv_pct = price_taken / closing_price - 1` (decimal prices; a database generated column). Positive means the bet beat the close |
 | Line moved | If the book closed at another line, `closing_price` stays NULL (a price at a different line is not comparable); only `closing_line` is stored |
 | Line-adjusted CLV | `clv_line_adjusted_pct` (migration `e2a5c9d3f7b1`), spreads and totals only. Pinnacle's **de-vigged** close is translated to the bet's own line with a Gaussian margin shift: `z = (L_bet − L_close) / σ_margin` with `σ_margin = 14.14` (the Elo margin sigma); the anchor probability shifts by `Φ(z) − 0.5` (home/over add it, away/under subtract it), then `clv_line_adjusted_pct = (price_taken / (1/p_adjusted) − 1)`. NULL for h2h and for non-Pinnacle books |
-| Pinnacle CLV | Per-game CLV against Pinnacle's de-vigged close at the same line (supports h2h, spreads, and totals; lines that moved are excluded) |
+| Pinnacle CLV | Per-game CLV against Pinnacle's de-vigged close at the same line (supports h2h, spreads, and totals; lines that moved are excluded; bets placed in the closing tick are reported apart as an entry edge, D-73) |
 | Brier vs the market | Brier of the champion's h2h home probability against Brier of Pinnacle's de-vigged closing home probability, on the same final games |
 
 ### Known biases

@@ -17,17 +17,21 @@ Constraints: paper trading only, free tiers only, no schema change, no betting-p
 
 ## Tasks
 
-- [ ] T1 S1 props shadow overflow and isolation - inline
-- [ ] T2 S2 clock-independent league test - inline
-- [ ] T3 S3 late-bet reporting - inline
-- [ ] T4 S4 credit budget (also breaks the `odds_api_service` cycle) - inline
-- [ ] T5 S5 injury report vs line move evaluation - inline
-- [ ] T6 S6 backend structure - inline
-- [ ] T7 S6 frontend split and tests - inline
-- [ ] T8 S6 S7 dependencies and docs - inline
+- [x] T1 S1 props shadow overflow and isolation - inline - e2c3211
+- [x] T2 S2 clock-independent league test - inline - 926dde5
+- [x] T3 S3 late-bet reporting - inline - 04bfeb4
+- [x] T4 S4 credit budget (also breaks the `odds_api_service` cycle) - inline - c67ee2e
+- [x] T5 S5 injury report vs line move evaluation - inline - 7d4a7a9
+- [x] T6 S6 backend structure - inline - 624f4a3, 3004a98
+- [x] T7 S6 frontend split and tests - inline - fe0a061
+- [x] T8 S6 S7 dependencies and docs - inline - 21244d8 and the docs commit
 - [ ] T9 full verification, independent check of T1 and T4
 
 ## Log
 
 - L1 (2026-12-23) User request, verbatim: "Muy bien quiero que hagas un plan para todo lo que mejorarias y lo ejecutes, hazlo como mejor que parezca". It follows a review whose six recommendations were: the props overflow, the red CI, bets without measurable CLV, the credit budget, more signal instead of Elo tuning, and technical debt.
 - L2 (2026-12-23) Root cause of S1: `prob_over/under` are clamped to 0.0001 and `fair_decimal = 1 / model_prob` needs `< 10^4`; 24 consecutive ticks lost their `record` step on 2026-12-16 (12:15 to 18:00).
+- L3 (2026-12-23) T1 RED: `NUMERIC(8,4)` test and shadow-failure test failed before the fix. T3 on real data: 227 late bets, +3.56% entry edge over 104 games, CLV numbers unchanged. T4 on real data: closing floor 49, props floor 148 with 72 credits left.
+- L4 (2026-12-23) T5: known at the entry -0.005 (CI spans 0, n 314), news after it +0.034 (CI above 0), after its report -0.001 (CI spans 0). Nothing registered.
+- L5 (2026-12-23) Added while working, same surfaces: the props page paid for a slate and kept 8 hardcoded stars; cost-bearing routes accepted requests from any website; `check:icons` crashed on Windows; `/week` was not a betting route; 3 npm advisories.
+- L6 (2026-12-23) Risk: T1 item 1 (stored predictions), T4 item 5 (scheduled job). Differential check against production: `/teams/LAL/elo` identical, `/league` identical except timestamps.

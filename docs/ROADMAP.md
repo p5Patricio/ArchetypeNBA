@@ -24,7 +24,7 @@ What to build next and why, in priority order. Each item states the reason, how 
 | 10 | Legacy cleanup (done) | M | Dead code and confusing duplicates |
 | 11 | Fix `props_engine.load_baselines_from_db` (done) | S | It reads a SQLite file that does not exist |
 | 12 | Weekly view: predictions, injuries and candidate paper bets for next 7-14 days (done) | M | Visibility over upcoming week games, model edges and injury context |
-| 13 | Architectural audit backlog (lazy-import cycles, layering leaks, god files, unused/dead code — branch `fix/audit-2026-11-28`) | M | Structural debt found by the 2026-11-28 audit; no behaviour change |
+| 13 | Architectural audit backlog (lazy-import cycles, layering leaks, god files, unused/dead code) (done 2026-12-23, `feat/review-improvements`) | M | Structural debt found by the 2026-11-28 audit; no behaviour change |
 | 14 | Betting dashboard home and premium UI (done 2026-11-28, branch `feat/dashboard-redesign`) | L | The quant system was invisible in the browser; `/` now summarizes it |
 
 Small fixes found while writing these docs are listed at the end ([hygiene](#hygiene-fixes)).
@@ -231,23 +231,9 @@ Props quotes and shadow evaluation are completed under WP-S2:
 
 **First step.** Write the failing test against an in-memory database, then replace the SQLite access.
 
-## 13. Architectural audit backlog (branch `fix/audit-2026-11-28`)
+## 13. Architectural audit backlog (done 2026-12-23)
 
-**Why.** The 2026-11-28 audit (`odd/tasks/audit-fixes-2026-11-28.md`) found structural debt while the fabrication and quota-guard fixes in the same branch were applied. These are layering/import problems, not behaviour bugs.
-
-- Two lazy-import cycles: `model_registry` ↔ `elo_service`, and `odds_api_service` ↔ `odds_snapshot` (each imports the other only inside a function to avoid a hard cycle at module load).
-- Layering leaks: a repository importing a service, and `analytics` (meant to be pure, no I/O) importing the database.
-- God files: `frontend/src/lib/api.ts` (1,643 lines), `backend/app/services/injury_report_service.py` (1456), `backend/app/models.py` (1252).
-- Unused `frontend/src/components/reactbits/*` (6 files: `BorderBeam`, `CountUp`, `DecryptedText`, `GridPattern`, `ShinyText`, `SpotlightCard`) and test-only `backend/app/services/elo.py` + `services/similarity.py` (imported only by `tests/`).
-
-**Acceptance criteria.**
-
-- [ ] Each import cycle broken by moving the shared code to a lower-level module.
-- [ ] `analytics/` is pure again (no DB import); repositories no longer import services.
-- [ ] The god files split along feature boundaries.
-- [ ] Unused and test-only files deleted (after confirming no non-test importer).
-
-**First step.** Break the two cycles first (they are the riskiest), then delete the dead files with an importer check.
+**Outcome** (`odd/tasks/review-improvements.md`): both import cycles are gone (`services/elo_family.py`, `services/credit_budget.py`), `analytics/` is pure and repositories import no service, `tests/test_architecture.py` enforces all three, the test-only services were deleted, and `frontend/src/lib/api.ts` is split into `frontend/src/lib/api/`. `models.py` and `injury_report_service.py` stay whole on purpose (reasons in `AGENTS.md` section 9).
 
 ## 14. Betting dashboard home and premium UI (done 2026-11-28)
 
@@ -271,7 +257,7 @@ Small items found while documenting (2026-10-26). Each is a few lines.
 | On-demand props spend credits outside the guard | `POST /props/run-analysis` and `GET /props/today?refresh=true` call The Odds API for up to 2 events x 3 markets (6 credits) plus Gemini | `backend/app/api/v1/props.py`, `backend/app/services/odds_api_service.py` |
 | Props cache has no freshness check | The on-disk slate cache is served whatever its date | `backend/app/api/v1/props.py` |
 | Hardcoded interpreter path | `run_backend.bat` and `run_pipeline.bat` embed the old PC's Windows Python path (the tick registration no longer depends on it, see below) | `scripts/` |
-| Production API address | The frontend inlines `NEXT_PUBLIC_API_BASE` at build time (default port 8000), the scripts use 38921, and no repository file sets it | `frontend/src/lib/api.ts` |
+| Production API address | The frontend inlines `NEXT_PUBLIC_API_BASE` at build time (default port 8000), the scripts use 38921, and no repository file sets it | `frontend/src/lib/api/client.ts` |
 | README test count | It said 61 tests; now updated, but any number goes stale, so prefer a command over a count | `README.md` |
 
 ### Done since this list was written
@@ -296,11 +282,10 @@ Small items found while documenting (2026-10-26). Each is a few lines.
 
 | Item | Detail |
 |------|--------|
-| Hardcoded player filter in props | `_compute_today_props` analyses only 8 named star players; it limits credit use but is static data standing in for a rule |
 | Backend strings in English on Spanish pages | The league gate sentence and audit reason come from the backend untranslated |
 | `balldontlie` is not a free source of injuries | Injuries need the ALL-STAR tier ($9.99/month), lineups the GOAT tier; free tier is 5 requests/minute with basic data |
 | Items still open | 2 (shadow totals model built; props handled in a separate package), 8 (second odds feed, terms), 10 (legacy cleanup) |
 
 ## Next step
 
-Start item 13 (the architectural audit backlog) in branch `fix/audit-2026-11-28`: break the two import cycles first, then delete the unused/dead files with an importer check.
+Watch the live tests (`line_move`, `elo_injury`) and the January credit budget. For new signal, start from an idea that is not in the rejected list: a market-anchored model (D-68) and injury reports as a line-move signal (D-74) have been tested.

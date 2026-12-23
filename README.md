@@ -217,10 +217,10 @@ python -m pytest -q
 ```
 
 ```
-1,223 collected (1,122 test functions), 4 skipped without PowerShell, in about 2.5 minutes
+1,321 collected
 ```
 
-(2026-11-28. Without PowerShell installed, four tests of the Windows task registration are skipped.)
+(2026-12-23. Without PowerShell installed, four tests of the Windows task registration are skipped.)
 
 ---
 
