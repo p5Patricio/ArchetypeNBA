@@ -61,7 +61,7 @@ def test_dashboard_scripts_offer_offline_help(script_name):
         cwd=BACKEND_DIR,
         capture_output=True,
         text=True,
-        timeout=15,
+        timeout=60,  # start-up only; a busy computer needs more than the usual 2 s
         check=False,
     )
 
