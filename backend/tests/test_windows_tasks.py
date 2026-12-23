@@ -131,6 +131,14 @@ def test_job_runs_at_full_speed_inside_the_same_environment(tmp_path):
     assert (control, state) == (1, 0)  # throttling is controlled by us, and off
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Windows power throttling")
+def test_api_server_runs_at_full_speed():
+    result = subprocess.run(
+        [sys.executable, "-c", "import app.main\n" + PROBE], cwd=windows_tasks.BACKEND_DIR, capture_output=True, text=True
+    )
+    assert json.loads(result.stdout.split("PROBE")[1])[1:] == [1, 0], result.stderr
+
+
 def test_run_job_kills_the_whole_tree_on_timeout(tmp_path):
     beat = tmp_path / "beat.txt"
     grandchild = f"import time\nwhile True:\n    open({str(beat)!r}, 'a').write('x')\n    time.sleep(0.1)\n"

@@ -31,7 +31,7 @@ Run these from `backend/` with the project environment, which must be in the rep
 - Prefer `Start-ScheduledTask` over `python scripts/windows_tasks.py run nba-tick` for a manual run: the task never overlaps itself, and two overlapping runs overwrite each other's log lines.
 - All jobs except the backup wait for a network connection; in WSL only news and rosters do.
 - Output goes to `logs/<job>.log` (rotated once at 2 MB). If another program locks that file, the run writes to `logs/<job>.<pid>.log`. `nba-tick` also keeps `logs/tick.log`.
-- Windows keeps what Task Scheduler or WMI starts on the efficiency cores, about three times slower on the production PC. `run_job` opts each job out of that, and `start_services.ps1` starts the servers with `Start-Process` instead of WMI for the same reason.
+- Windows may keep processes without a window on the efficiency cores, about three times slower on the production PC. `app/windows_power.py` opts out: `run_job` calls it for each job and `app/main.py` for the API server.
 - A job over its time limit is killed together with its children and exits with code 124. The dashboard shows it as `timeout`.
 - `scripts/register_tick_task.ps1` is the older single-task setup. Do not register both.
 

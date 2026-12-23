@@ -16,6 +16,8 @@ import tempfile
 from typing import Callable, Dict, List, Optional, TextIO, Tuple
 from xml.sax.saxutils import escape
 
+from app.windows_power import use_full_speed
+
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 LOGS_DIR = BACKEND_DIR.parent / "logs"
 TASK_FOLDER = "\\ArchetypeNBA\\"
@@ -137,27 +139,6 @@ def _python_command() -> Tuple[str, Dict[str, str]]:
     return str(base), {"__PYVENV_LAUNCHER__": str(Path(sys.executable).with_name("python.exe"))}
 
 
-def _use_full_speed(process: subprocess.Popen) -> None:
-    """Opt out of power throttling.
-
-    Windows treats what Task Scheduler starts as background work and keeps it on the efficiency cores, about three
-    times slower on the production PC. Children do not inherit the setting. Failing to set it only costs speed.
-    """
-    if os.name != "nt":
-        return
-    import ctypes
-    from ctypes import wintypes
-
-    class PowerThrottlingState(ctypes.Structure):
-        _fields_ = [("Version", wintypes.ULONG), ("ControlMask", wintypes.ULONG), ("StateMask", wintypes.ULONG)]
-
-    process_power_throttling, execution_speed = 4, 1
-    state = PowerThrottlingState(1, execution_speed, 0)
-    set_information = ctypes.WinDLL("kernel32").SetProcessInformation
-    set_information.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
-    set_information(int(process._handle), process_power_throttling, ctypes.byref(state), ctypes.sizeof(state))
-
-
 def _kill_tree(process: subprocess.Popen) -> None:
     if os.name == "nt":  # killing only the direct child would leave its own children alive
         subprocess.run(
@@ -205,7 +186,8 @@ def run_job(job: ScheduledJob, *, backend_dir: Path = BACKEND_DIR, logs_dir: Pat
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             start_new_session=os.name != "nt",
         )
-        _use_full_speed(process)
+        if os.name == "nt":
+            use_full_speed(int(process._handle))
         try:
             code = process.wait(timeout=job.timeout_seconds)
         except subprocess.TimeoutExpired:

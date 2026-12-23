@@ -25,11 +25,11 @@ if (-not (Test-Path $LogsDir)) {
 $BackendPort = 38921
 $FrontendPort = 38920
 
-# Ejecucion oculta en segundo plano. No usar WMI (Win32_Process): Windows trata esos procesos
-# como trabajo de fondo y los deja en los nucleos de bajo consumo, unas 3 veces mas lentos.
-function Start-HiddenBatch([string]$BatchPath, [string]$WorkingDirectory) {
-    Start-Process -FilePath "cmd.exe" -ArgumentList ('/c "{0}"' -f $BatchPath) -WorkingDirectory $WorkingDirectory -WindowStyle Hidden
-}
+# Configuracion WMI para ejecucion 100% oculta en segundo plano (SW_HIDE = 0)
+$startup = [wmiclass]'Win32_ProcessStartup'
+$cfg = $startup.CreateInstance()
+$cfg.ShowWindow = 0
+$proc = [wmiclass]'Win32_Process'
 
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host " INICIANDO SERVICIOS NBA ANALYTICS PLATFORM (SILENT MODE)" -ForegroundColor Cyan
@@ -43,7 +43,8 @@ $backendConn = Get-NetTCPConnection -LocalPort $BackendPort -State Listen -Error
 if (-not $backendConn) {
     Write-Host "[1/4] Iniciando Backend en puerto $BackendPort (silencioso)..." -ForegroundColor Yellow
     $backendBat = Join-Path $ScriptsDir "run_backend.bat"
-    Start-HiddenBatch $backendBat $BackendDir
+    $bCmd = 'cmd.exe /c "{0}"' -f $backendBat
+    $proc.Create($bCmd, $BackendDir, $cfg) | Out-Null
 } else {
     Write-Host "[1/4] Backend ya esta activo en puerto $BackendPort." -ForegroundColor Green
 }
@@ -53,7 +54,8 @@ $frontendConn = Get-NetTCPConnection -LocalPort $FrontendPort -State Listen -Err
 if (-not $frontendConn) {
     Write-Host "[2/4] Iniciando Frontend en puerto $FrontendPort (silencioso)..." -ForegroundColor Yellow
     $frontendBat = Join-Path $ScriptsDir "run_frontend.bat"
-    Start-HiddenBatch $frontendBat $FrontendDir
+    $fCmd = 'cmd.exe /c "{0}"' -f $frontendBat
+    $proc.Create($fCmd, $FrontendDir, $cfg) | Out-Null
 } else {
     Write-Host "[2/4] Frontend ya esta activo en puerto $FrontendPort." -ForegroundColor Green
 }
@@ -63,7 +65,8 @@ if ($RunPipeline) {
     $pipelineBat = Join-Path $ScriptsDir "run_pipeline.bat"
     if (Test-Path $pipelineBat) {
         Write-Host "[OPCIONAL] Ejecutando pipeline diario en segundo plano..." -ForegroundColor Yellow
-        Start-HiddenBatch $pipelineBat $BackendDir
+        $pCmd = 'cmd.exe /c "{0}"' -f $pipelineBat
+        $proc.Create($pCmd, $BackendDir, $cfg) | Out-Null
     }
 }
 

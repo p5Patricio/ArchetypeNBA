@@ -1,12 +1,15 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
+from app.windows_power import use_full_speed
 from app.api.v1 import (
     health, teams, players, cluster, data, player_extras, historical,
     seasons, hall_of_fame, analytics, versus, lineup, training,
     pizza_chart, shotchart, doppelgangers, financial, matchups, timeline,
     shot_zones, props, system, paper, league, injuries, week, dashboard
 )
+
+use_full_speed()
 
 app = FastAPI(
     title="NBA Analytics Platform API",
