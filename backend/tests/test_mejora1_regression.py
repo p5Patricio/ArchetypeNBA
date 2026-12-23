@@ -663,7 +663,7 @@ def isolated_props(monkeypatch, tmp_path):
         lambda self, items: SlateAnalysisResult(modifiers=[], slate_summary="Test slate."),
     )
     monkeypatch.setattr(
-        PropsEngine, "load_baselines_from_db", lambda self, *a, **k: get_standard_star_baselines()
+        props_module, "load_player_baselines", lambda *a, **k: get_standard_star_baselines()
     )
     return monkeypatch
 

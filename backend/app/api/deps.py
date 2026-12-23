@@ -1,4 +1,4 @@
-from fastapi import Depends
+from fastapi import Depends, HTTPException, Request, status
 from sqlmodel import Session
 from app.deps import get_db_session
 from app.repositories.player import PlayerRepository
@@ -13,6 +13,22 @@ from app.services.historical import HistoricalService
 from app.services.data_update import DataUpdateService
 from app.services.cache import CacheService
 from app.config import settings
+
+
+def reject_foreign_origin(request: Request) -> None:
+    """
+    Stops another web page open in the owner's browser from calling a route that spends quota or writes data.
+
+    A browser adds ``Origin`` to every cross-site POST and ``Sec-Fetch-Site`` to simple GETs; clients that send
+    neither (scripts, curl) are not browsers and stay allowed.
+    """
+    origin = request.headers.get("origin")
+    if origin:
+        foreign = origin.rstrip("/") not in {o.rstrip("/") for o in settings.CORS_ORIGINS}
+    else:
+        foreign = request.headers.get("sec-fetch-site") == "cross-site"
+    if foreign:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden: invalid origin")
 
 
 def get_report_service(session: Session = Depends(get_db_session)) -> ReportService:

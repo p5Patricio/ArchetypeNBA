@@ -3,13 +3,15 @@ import json
 import logging
 from pathlib import Path
 from typing import List, Optional
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 
+from app.api.deps import reject_foreign_origin
 from app.config import settings
 from app.services.injury_scraper import InjuryScraperService
 from app.services.gemini_analyzer import GeminiAnalyzerService
 from app.services.odds_api_service import InsufficientQuotaError, OddsApiService
+from app.services.player_baselines import load_player_baselines
 from app.services.telegram_service import TelegramService
 from app.analytics.props_engine import (
     PropsEngine,
@@ -241,12 +243,7 @@ def _compute_today_props() -> TodayPropsResponse:
 
     # 4. Quantitative simulations with PropsEngine
     engine = PropsEngine(simulation_runs=settings.PROPS_SIMULATION_RUNS)
-    all_baselines = engine.load_baselines_from_db()
-    target_names = {
-        "luka doncic", "nikola jokic", "giannis antetokounmpo", "lebron james",
-        "anthony davis", "kyrie irving", "stephen curry", "jayson tatum"
-    }
-    baselines = [b for b in all_baselines if b.name.lower() in target_names] if all_baselines else []
+    baselines = load_player_baselines()
     baselines_available = bool(baselines)
 
     items: List[PropItemResponse] = []
@@ -342,7 +339,9 @@ def _compute_today_props() -> TodayPropsResponse:
     return resp
 
 
-@router.get("/today", response_model=TodayPropsResponse)
+@router.get(
+    "/today", response_model=TodayPropsResponse, dependencies=[Depends(reject_foreign_origin)]
+)
 def get_today_props(
     stat_type: Optional[str] = Query(None, description="Filter by stat type: PTS, REB, AST, PRA"),
     only_value: bool = Query(False, description="Filter only picks with positive edge"),
@@ -411,7 +410,9 @@ def get_today_props(
     )
 
 
-@router.post("/run-analysis", response_model=TodayPropsResponse)
+@router.post(
+    "/run-analysis", response_model=TodayPropsResponse, dependencies=[Depends(reject_foreign_origin)]
+)
 def run_props_analysis(
     send_telegram: bool = Query(False, description="Dispatch executive summary to Telegram"),
 ):

@@ -72,6 +72,7 @@ from app.services.elo_service import MODEL_NAME, MODEL_VERSION
 from app.services.model_registry import ModelFamily, ModelRegistryError, Prediction
 from app.services.odds_ingestion import OddsIngestionService
 
+from app.services.player_baselines import load_player_baselines
 logger = logging.getLogger(__name__)
 
 DEFAULT_HORIZON_HOURS = 20.0
@@ -1018,10 +1019,7 @@ class PredictionRecorder:
 
     def _get_player_baselines(self) -> Dict[int, Any]:
         if self._player_baselines is None:
-            from app.analytics.props_engine import PropsEngine
-
-            engine = PropsEngine()
-            baselines = engine.load_baselines_from_db(session=self.session)
+            baselines = load_player_baselines(self.session)
             self._player_baselines = {b.player_id: b for b in baselines}
         return self._player_baselines
 
