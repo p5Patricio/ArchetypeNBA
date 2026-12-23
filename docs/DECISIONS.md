@@ -721,6 +721,22 @@ Added after the first version of this log: decisions of PR #18 (portable install
 - **Consequences**: hand-written migration `c7e9a1b3d5f8` (down_revision `a4d6f8b0c3e5`): enum value `line_move`, nullable `simulated_bet.predicted_move` and `pinnacle_price_at_bet`. Lockstep deploy. The champion recorder now ignores ledger rows of strategies it does not run. The v1 strategies, `calibrated`, the blend calibration and the promotion gates are unchanged.
 - **Source**: `odd/tasks/line-move-shadow.md`; [`QUANT_MODULE.md`](QUANT_MODULE.md) section 16; [`OPERATIONS.md`](OPERATIONS.md) section 2.3; `backend/app/services/line_movement.py`, `line_move_strategy.py`, `line_move_report.py`, `scripts/register_line_move.py`.
 
+### D-72 Monthly budget for The Odds API credits
+- **Date**: 2026-12-23
+- **Problem**: the only guard was a floor of 25 credits. In November the quota ran out on the 12th and the system placed no bets until December; on 2026-12-23, 72 credits were left at about 20 a day.
+- **Decision**: `services/credit_budget.py` raises the floor of the scheduled closings to 25 + 3 for each opening still due before the reset (1st of the month, UTC). Closing props, which only feed a shadow evaluation, also need the balance to be at or above the linear pace of the month. Openings keep the plain floor.
+- **Why openings first**: without an opening there are no fresh quotes, so no predictions with a market and no bets. A missed Pinnacle close is recovered from OddsPapi (D-70); a missed opening is not.
+- **Consequence**: late in an expensive month some closings are skipped and the same-book CLV of those games is lost.
+
+### D-73 Late bets are reported apart from the CLV
+- **Date**: 2026-12-23
+- **Finding**: 227 of the 951 v1 bets were placed in the tick that had just captured the close, so they took the closing price itself. For `market_edge` it is 74 of 112.
+- **Decision**: `paper_report.py` and `/api/v1/paper/summary` show their number and their edge at entry against that close (+3.6% over 104 games), labelled as not a CLV: the policy selects bets on exactly that edge, so it is positive by construction. The betting policy is unchanged (rule 8).
+
+### D-74 Injury reports are not a line-move signal at the bettable instant
+- **Date**: 2026-12-23
+- **Decision**: register nothing. Evidence and limits: [`QUANT_MODULE.md`](QUANT_MODULE.md) section 17.
+
 ## Next step
 
 Planned work and the reasons behind it: [`ROADMAP.md`](ROADMAP.md).
