@@ -20,8 +20,8 @@ Everything written about ArchetypeNBA, in one place, with the order to read it i
 | [`OPERATIONS.md`](OPERATIONS.md) | Runbook: the scheduled task, credit budget, daily and weekly checks, schema deploys, manual controls, web services, Linux and macOS schedulers, troubleshooting |
 | [`RESEARCH_BETTING_IMPROVEMENTS.md`](RESEARCH_BETTING_IMPROVEMENTS.md) | Verified research on improving the betting side: what was confirmed, what was rejected, and the recommendations that became the 2026-10 work |
 | [`RESEARCH_LONG_TERM_EDGE.md`](RESEARCH_LONG_TERM_EDGE.md) | Multi-season outlook (2026-11-01): Mexican sportsbooks and their terms on automation, free historical odds and injury archives, NBA market-efficiency literature, ranked plan and continue/stop milestones |
-| [`WSL.md`](WSL.md) | The current production setup in WSL2: layout, boot chain, timers, commands, gotchas, restore |
-| [`WINDOWS.md`](WINDOWS.md) | Native Windows scheduler (not in use yet): tasks, commands, backups, cutover from WSL |
+| [`WSL.md`](WSL.md) | The previous production setup in WSL2 (until 2026-12-23): layout, boot chain, timers, commands, gotchas, restore |
+| [`WINDOWS.md`](WINDOWS.md) | The current production setup on native Windows: tasks, commands, backups, cutover from WSL |
 | [`SETUP.md`](SETUP.md) | Install and configure from scratch on any OS, fill the database, run the tests, first-day checklist |
 | [`DB_TRANSFER.md`](DB_TRANSFER.md) | Move the database to another PC and take periodic backups: the `db_transfer.py` export, verify and import procedure, cutover order, rollback, troubleshooting |
 | [`DECISIONS.md`](DECISIONS.md) | Decision log (54 entries): what was decided, why, what was rejected, what followed |

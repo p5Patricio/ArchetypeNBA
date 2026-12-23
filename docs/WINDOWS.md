@@ -1,6 +1,10 @@
 # Running on native Windows
 
-Alternative to the WSL setup in [`WSL.md`](WSL.md). Until the cutover below is done, production is still WSL.
+Production setup since 2026-12-23. It replaced the one in [`WSL.md`](WSL.md).
+
+- Database: `nba_platform` on the Windows PostgreSQL 18 service, port 5432.
+- Web services: `scripts/start_services.ps1` (API on 38921, page on 38920), started at logon by `NBAAnalyticsStartup.vbs` in the Startup folder. `scripts/stop_services.ps1` stops them.
+- After changing the frontend, set `NEXT_PUBLIC_API_BASE=http://127.0.0.1:38921` and run `npm run build` in `frontend/`. The address is fixed at build time.
 
 ## Scheduled jobs
 
@@ -39,7 +43,7 @@ Run these from `backend/` with the project environment, which must be in the rep
 
 `nba-backup` runs `scripts/backup_db.py`: export, verify, then keep the newest 7 automatic dumps in `~/ArchetypeNBA-backups`. `BACKUP_DIR` and `BACKUP_KEEP` override the defaults. Hand-named dumps are never deleted.
 
-## Cutover from WSL
+## Cutover from WSL (done on 2026-12-23)
 
 Two active schedulers would spend the same API quota twice and split the data, so WSL stops first.
 

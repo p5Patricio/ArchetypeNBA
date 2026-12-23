@@ -257,7 +257,8 @@ The quant system exposes no write endpoint: the dashboard and the model league a
 | [`docs/README.md`](docs/README.md) | Index of all documentation with reading orders |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Components, tick pipeline, data model, module map, configuration |
 | [`docs/QUANT_MODULE.md`](docs/QUANT_MODULE.md) | Methodology of the paper-trading system |
-| [`docs/WSL.md`](docs/WSL.md) | The WSL2 production setup: services, timers, backups, gotchas |
+| [`docs/WSL.md`](docs/WSL.md) | The previous WSL2 production setup: services, timers, backups, gotchas |
+| [`docs/WINDOWS.md`](docs/WINDOWS.md) | The current production setup on native Windows: tasks, services, backups |
 | [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | Runbook: scheduled task, credit budget, checks, deploys, troubleshooting |
 | [`docs/SETUP.md`](docs/SETUP.md) | Setup from scratch on any OS |
 | [`docs/DB_TRANSFER.md`](docs/DB_TRANSFER.md) | Move the database to another PC and take verified backups |

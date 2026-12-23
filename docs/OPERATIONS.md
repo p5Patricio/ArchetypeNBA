@@ -1,6 +1,6 @@
 # Operations runbook
 
-> **Current production setup is WSL2 (since 2026-10-27): see [`WSL.md`](WSL.md) for the systemd timers, commands and gotchas.** The PowerShell / Task Scheduler / `pythonw.exe` procedures below describe a native Windows install; section 7 holds the Linux equivalents that WSL uses.
+> **Current production setup is native Windows (since 2026-12-23): see [`WINDOWS.md`](WINDOWS.md) for the seven tasks, commands and backups.** The single `NBA-Odds-Tick` task described below is the older setup. Section 7 holds the Linux equivalents, used in WSL until that date.
 
 How to keep the paper-trading system running: the scheduled tick, the credit budget, the daily and weekly checks, schema deploys, manual controls, the web services and a troubleshooting table. Commands are shown for Windows PowerShell (the production setup) with Linux/macOS equivalents where they differ. Run them from the repository root unless a `cd` says otherwise. Facts were verified against the code on 2026-10-26; items that could not be checked from a development machine are marked **unverified**.
 

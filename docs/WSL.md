@@ -1,4 +1,6 @@
-# Running ArchetypeNBA in WSL (current production setup)
+# Running ArchetypeNBA in WSL (production until 2026-12-23)
+
+> Production moved to native Windows on 2026-12-23: see [`WINDOWS.md`](WINDOWS.md). The timers here are disabled and the WSL database is a frozen copy. Do not enable them while the Windows tasks are registered.
 
 Since 2026-10-27 the whole project lives in WSL2 (Ubuntu 24.04) on the owner's Windows PC. Nothing runs natively on Windows except one launcher stub. The Windows-specific procedures in the rest of `docs/` (PowerShell, Task Scheduler, `pythonw.exe`) describe the previous setup and still apply to a native Windows install.
 

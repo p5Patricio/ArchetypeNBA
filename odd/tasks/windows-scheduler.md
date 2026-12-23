@@ -33,3 +33,6 @@ Branch: `feat/windows-scheduler` (worktree `../ArchetypeNBA-worktrees/windows-sc
 - L6 (2026-12-23) Full suite after the fix, six parts, PC under other load: 1275 passed, 1 skipped, 4 failed. One is the known league test. Three are 15 s timeouts of `test_dashboard_scripts_offer_offline_help`; that file alone passes 13 of 13, with calls of up to 14.2 s.
 - Follow-up: `app/services/__init__.py` imports sklearn, so every scheduled script spends about 12 s starting on this PC under load. Lazy imports there would fix both the timeouts and that cost.
 - Accepted: six tasks wait for the network (Linux only does for two); ending only the wrapper process leaves its job running until it finishes.
+- L7 (2026-12-23, owner): "Sí, pasalos". Cutover done: WSL timers and services stopped at 00:58, final dump restored with 31 tables and 1,805,507 rows matching, 1,155 data and backup files identical, seven tasks registered. Six ran through Task Scheduler with result 0 and no window; `nba-maintenance` only had a dry run and is first due at 06:00.
+- L8 (2026-12-23) Background processes ran about three times slower on the efficiency cores. `app/windows_power.py` fixes it: dashboard summary from 22.4 s to 8.8 s. Final suite: 1280 passed, 1 skipped, 1 failed (the known league test).
+- Pending: first real `nba-maintenance` run, and a Windows restart to confirm the logon launcher.
