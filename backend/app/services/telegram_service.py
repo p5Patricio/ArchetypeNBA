@@ -15,14 +15,42 @@ import httpx
 # httpx INFO logs include the full request URL, which contains the bot token.
 logging.getLogger("httpx").setLevel(logging.WARNING)
 
-try:  # WSL/Linux has fcntl; a thread lock still protects other platforms.
+try:
     import fcntl
-except ImportError:  # pragma: no cover - platform dependent
+except ImportError:  # Windows
     fcntl = None  # type: ignore[assignment]
+    import msvcrt
 
 from app.config import settings
 
 logger = logging.getLogger(__name__)
+
+
+LOCK_TIMEOUT_SECONDS = 10.0
+
+
+def _lock_file(handle: int) -> None:
+    """Exclusive lock between processes; raises OSError when it cannot be taken."""
+    if fcntl is not None:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        return
+    deadline = time.monotonic() + LOCK_TIMEOUT_SECONDS
+    while True:
+        try:
+            msvcrt.locking(handle, msvcrt.LK_NBLCK, 1)
+            return
+        except OSError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.05)
+
+
+def _unlock_file(handle: int) -> None:
+    if fcntl is not None:
+        fcntl.flock(handle, fcntl.LOCK_UN)
+    else:
+        os.lseek(handle, 0, os.SEEK_SET)
+        msvcrt.locking(handle, msvcrt.LK_UNLCK, 1)
 
 
 def _parse_iso_epoch(value: object) -> Optional[float]:
@@ -78,22 +106,21 @@ class TelegramService:
         """Serialize status read-modify-write across threads and local processes."""
         with self._status_lock:
             handle: Optional[int] = None
-            if fcntl is not None:
-                lock_path = self.status_path.with_name(self.status_path.name + ".lock")
-                try:
-                    self.status_path.parent.mkdir(parents=True, exist_ok=True)
-                    handle = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
-                    fcntl.flock(handle, fcntl.LOCK_EX)
-                except OSError:
-                    if handle is not None:
-                        os.close(handle)
-                    handle = None
+            lock_path = self.status_path.with_name(self.status_path.name + ".lock")
+            try:
+                self.status_path.parent.mkdir(parents=True, exist_ok=True)
+                handle = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+                _lock_file(handle)
+            except OSError:
+                if handle is not None:
+                    os.close(handle)
+                handle = None
             try:
                 yield
             finally:
                 if handle is not None:
                     try:
-                        fcntl.flock(handle, fcntl.LOCK_UN)
+                        _unlock_file(handle)
                     finally:
                         os.close(handle)
 

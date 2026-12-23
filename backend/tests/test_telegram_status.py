@@ -2,7 +2,11 @@ import json
 import logging
 import multiprocessing
 import os
+import subprocess
+import sys
 import threading
+import time
+from pathlib import Path
 
 import httpx
 import pytest
@@ -55,6 +59,11 @@ def _make_fake_client(calls, *, fail_get=False, fail_post=False):
     return FakeClient
 
 
+def _assert_owner_only(path):
+    if os.name == "posix":  # Windows has no mode bits; the file inherits the user profile ACL
+        assert os.stat(path).st_mode & 0o077 == 0
+
+
 def _record_attempts(path, count):
     service = TelegramService(TOKEN, CHAT, status_path=path)
     for _ in range(count):
@@ -94,7 +103,7 @@ def test_successful_send_records_attempt_without_message_or_token(tmp_path, monk
     assert TOKEN not in serialized
     assert CHAT not in serialized
     assert "private message body" not in serialized
-    assert os.stat(status_path).st_mode & 0o077 == 0
+    _assert_owner_only(status_path)
 
 
 def test_failed_getme_returns_error_class_without_leaking_token(tmp_path, monkeypatch, caplog):
@@ -198,7 +207,7 @@ def test_concurrent_status_writes_keep_the_file_valid(tmp_path, monkeypatch):
     assert payload["ok"] is True
     assert payload["last_sent_at"]
     assert TOKEN not in path.read_text(encoding="utf-8")
-    assert os.stat(path).st_mode & 0o077 == 0
+    _assert_owner_only(path)
 
 
 def test_cross_process_status_writes_keep_the_file_valid(tmp_path):
@@ -217,4 +226,33 @@ def test_cross_process_status_writes_keep_the_file_valid(tmp_path):
     assert payload["ok"] is True
     assert TOKEN not in path.read_text(encoding="utf-8")
     assert CHAT not in path.read_text(encoding="utf-8")
-    assert os.stat(path).st_mode & 0o077 == 0
+    _assert_owner_only(path)
+
+
+HOLDER = """
+import sys, time
+from pathlib import Path
+from app.services.telegram_service import TelegramService
+
+service = TelegramService("t", "c", status_path=sys.argv[1])
+with service._status_transaction():
+    Path(sys.argv[2]).write_text("locked")
+    time.sleep(2)
+    Path(sys.argv[3]).write_text("done")
+"""
+
+
+def test_status_transaction_excludes_other_processes(tmp_path):
+    path, locked, done = tmp_path / "telegram.json", tmp_path / "locked", tmp_path / "done"
+    holder = subprocess.Popen(
+        [sys.executable, "-c", HOLDER, str(path), str(locked), str(done)], cwd=Path(__file__).resolve().parents[1]
+    )
+    try:
+        deadline = time.monotonic() + 30
+        while not locked.exists():
+            assert holder.poll() is None and time.monotonic() < deadline
+            time.sleep(0.02)
+        with TelegramService(TOKEN, CHAT, status_path=path)._status_transaction():
+            assert done.exists()
+    finally:
+        assert holder.wait(timeout=30) == 0
