@@ -6,6 +6,7 @@ from sqlmodel import select
 
 from app.analytics import betting_policy as policy
 from app.analytics import elo
+from app.analytics.stored_probability import storable_probability
 from app.models import (
     BetSide,
     BetStatus,
@@ -792,6 +793,63 @@ def test_props_shadow_model_predictions_recorded_and_no_bets_created(world, db_s
         )
     ).all()
     assert len(shadow_preds_after) == 2
+
+
+def _player_with_stats(world, db_session, player_id=101):
+    from app.models import Player, PlayerSeasonStats
+
+    db_session.add(Player(id=player_id, full_name="Luka Doncic"))
+    db_session.commit()
+    db_session.add(PlayerSeasonStats(
+        player_id=player_id, team_id=world.teams["AAA"].id, season_id=world.old.id,
+        gp=20, min=700.0, pts=560.0, reb=140.0, ast=140.0,
+    ))
+    db_session.commit()
+    return player_id
+
+
+def test_an_extreme_props_line_is_stored_with_a_fair_price_that_fits_its_column(world, db_session):
+    """model_prediction.fair_decimal is NUMERIC(8,4) = 1 / model_prob: a probability of 0.0001 overflows it."""
+    game = world.game()
+    player_id = _player_with_stats(world, db_session)
+    world.prop(game, "draftkings", player_id, MarketType.player_points, 400.5, -115, -105)
+
+    world.recorder().run()
+
+    probs = [p.model_prob for p in _predictions(db_session) if p.player_id == player_id]
+    assert len(probs) == 2
+    assert all(0 < p < 1 and round(1 / p, 4) < Decimal(10_000) for p in probs)
+
+
+@pytest.mark.parametrize("value", [-1.0, 0.0, 1e-9, 0.0001, 0.5, 0.99999999, 1.0])
+def test_every_stored_probability_fits_the_generated_fair_price(value):
+    stored = storable_probability(value)
+    assert 0 < stored < 1 and round(1 / stored, 4) < Decimal(10_000)
+
+
+def test_ordinary_probabilities_are_stored_unchanged():
+    assert storable_probability(0.52381) == Decimal("0.52381")
+    assert storable_probability(0.0002) == Decimal("0.00020")
+
+
+def test_a_props_shadow_failure_keeps_the_champions_predictions_and_bets(world, db_session, monkeypatch):
+    game = world.game()
+    world.h2h(game, "pinnacle", 100, -120)
+    world.h2h(game, "draftkings", 130, -150)
+    player_id = _player_with_stats(world, db_session)
+    world.prop(game, "draftkings", player_id, MarketType.player_points, 27.5, -115, -105)
+
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("numeric field overflow")
+
+    monkeypatch.setattr(PredictionRecorder, "_store_props_shadow_prediction", boom)
+    summary = world.recorder().run()
+
+    db_session.expire_all()
+    assert [p for p in _predictions(db_session) if p.market == MarketType.h2h]
+    assert _bets(db_session)
+    assert not [p for p in _predictions(db_session) if p.player_id is not None]
+    assert summary.skipped["props_shadow_error"] == 1
 
 
 def test_props_shadow_skips_players_without_baselines(world, db_session):

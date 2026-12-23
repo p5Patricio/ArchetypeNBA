@@ -39,6 +39,7 @@ from app.analytics import betting_policy as policy
 from app.analytics.elo import EloParams
 from app.analytics.features import FEATURE_NAMES, FeatureState
 from app.analytics.props_engine import devig_two_way
+from app.analytics.stored_probability import storable_probability
 from app.analytics.totals_model import TotalsParams, TotalsState
 from app.models import (
     MODEL_ROLE_SHADOW,
@@ -80,10 +81,6 @@ def _enum(value) -> str:
 
 def _line(value) -> Optional[Decimal]:
     return None if value is None else Decimal(str(value)).quantize(Decimal("0.1"))
-
-
-def _prob(value: float) -> Decimal:
-    return Decimal(f"{min(max(value, 1e-5), 1.0 - 1e-5):.5f}")
 
 
 def _normal_cdf(x: float) -> float:
@@ -492,7 +489,7 @@ class LineMoveRecorder:
             return
         prediction = ModelPrediction(
             model_version_id=row.id, game_id=game.id, market=market_type, side=side, line=_line(side_line),
-            model_prob=_prob(p_model), projection=Decimal(f"{move:.2f}"), predicted_at=self.now,
+            model_prob=storable_probability(p_model), projection=Decimal(f"{move:.2f}"), predicted_at=self.now,
         )
         self.session.add(prediction)
         self.session.flush()
@@ -503,7 +500,7 @@ class LineMoveRecorder:
             odds_taken_id=best.id,
             price_taken=Decimal(f"{best.price:.4f}"),
             line_taken=_line(best.line),
-            fair_prob_at_bet=_prob(p_fair),
+            fair_prob_at_bet=storable_probability(p_fair),
             ev_per_unit=Decimal(f"{p_model * best.price - 1.0:.5f}"),
             strategy=STRATEGY,
             stake_units=Decimal(f"{stake:.3f}"),

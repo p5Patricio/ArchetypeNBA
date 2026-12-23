@@ -51,6 +51,7 @@ from sqlmodel import Session
 from app.analytics import betting_policy as policy
 from app.analytics import elo
 from app.analytics.props_engine import american_to_decimal, devig_two_way
+from app.analytics.stored_probability import storable_probability
 from app.models import (
     BetSide,
     BetStatus,
@@ -170,10 +171,6 @@ def _line(value) -> Optional[Decimal]:
     return None if value is None else Decimal(str(value)).quantize(Decimal("0.1"))
 
 
-def _prob(value: float) -> Decimal:
-    return Decimal(f"{min(max(value, 1e-5), 1.0 - 1e-5):.5f}")
-
-
 def _local_day(moment: datetime) -> date:
     return _aware_utc(moment).astimezone().date()
 
@@ -240,13 +237,13 @@ class PredictionRecorder:
                 else:
                     summary.games_processed += 1
                     self._record_game(game, champion, prediction, quotes.get(game.id, []), summary, season_id=season_id)
-                self._record_props_shadow(game, summary)
             if not dry_run:
                 self.session.commit()  # the champion's work is durable before any challenger runs
         except Exception:
             self.session.rollback()
             raise
 
+        self._run_props_shadow([game for game in games if game.id not in blocked], summary)
         for challenger in challengers:
             self._run_challenger(challenger, games, blocked, quotes, season_ids, summary)
         return summary
@@ -260,6 +257,26 @@ class PredictionRecorder:
             self.session.rollback()
             logger.warning(f"recorder: blend weight could not be computed, `calibrated` will not bet: {exc!r}")
             return BlendWeight()
+
+    def _run_props_shadow(self, games: Sequence[Game], summary: RecorderSummary) -> None:
+        """
+        The props shadow in its own transaction, after the champion's commit: a failure is rolled back, logged and
+        counted, and can never discard the champion's predictions or bets.
+        """
+        known = set(self._prop_predictions)
+        written, existing = summary.predictions_written, summary.predictions_existing
+        try:
+            for game in games:
+                self._record_props_shadow(game, summary)
+            if not self._dry_run:
+                self.session.commit()
+        except Exception as exc:
+            self.session.rollback()
+            for key in set(self._prop_predictions) - known:
+                del self._prop_predictions[key]
+            summary.predictions_written, summary.predictions_existing = written, existing
+            logger.warning(f"recorder: the props shadow failed and was rolled back: {exc!r}")
+            summary.skipped["props_shadow_error"] += 1
 
     def _run_challenger(
         self,
@@ -698,7 +715,7 @@ class PredictionRecorder:
             market=market,
             side=side,
             line=_line(line),
-            model_prob=_prob(p_win),
+            model_prob=storable_probability(p_win),
             projection=projection,
             predicted_at=self.now,
         )
@@ -806,7 +823,7 @@ class PredictionRecorder:
                     odds_taken_id=quote.id,
                     price_taken=Decimal(f"{quote.price:.4f}"),
                     line_taken=_line(quote.line),
-                    fair_prob_at_bet=_prob(p_fair),
+                    fair_prob_at_bet=storable_probability(p_fair),
                     ev_per_unit=Decimal(f"{strat_ev:.5f}"),
                     strategy=strategy,
                     kelly_multiplier=multiplier,
@@ -886,7 +903,7 @@ class PredictionRecorder:
                 odds_taken_id=quote.id,
                 price_taken=Decimal(f"{quote.price:.4f}"),
                 line_taken=_line(quote.line),
-                fair_prob_at_bet=_prob(p_fair),
+                fair_prob_at_bet=storable_probability(p_fair),
                 ev_per_unit=Decimal(f"{market_decision.ev:.5f}"),
                 strategy=StakingStrategy.market_edge,
                 kelly_multiplier=None,
@@ -926,7 +943,7 @@ class PredictionRecorder:
             player_id=None,
             side=side,
             line=line,
-            model_prob=Decimal(f"{model_prob:.5f}"),
+            model_prob=storable_probability(model_prob),
             projection=None,
         )
         self.session.add(row)
@@ -991,7 +1008,7 @@ class PredictionRecorder:
             player_id=None,
             side=side,
             line=line,
-            model_prob=Decimal(f"{model_prob:.5f}"),
+            model_prob=storable_probability(model_prob),
             projection=Decimal(f"{mu:.2f}"),
         )
         self.session.add(row)
@@ -1061,8 +1078,8 @@ class PredictionRecorder:
             k = int(np.floor(float(line)))
             cdf_k = float(nbinom.cdf(k, r_param, p_param))
             p_push = float(nbinom.pmf(k, r_param, p_param)) if float(line) == k else 0.0
-            prob_over = max(0.0001, min(0.9999, float(1.0 - cdf_k)))
-            prob_under = max(0.0001, min(0.9999, float(cdf_k - p_push)))
+            prob_over = float(1.0 - cdf_k)
+            prob_under = float(cdf_k - p_push)
 
             self._store_props_shadow_prediction(
                 game, p_id, market, BetSide.over, line, prob_over, projected_mean, summary
@@ -1105,7 +1122,7 @@ class PredictionRecorder:
             player_id=player_id,
             side=side,
             line=line,
-            model_prob=Decimal(f"{model_prob:.5f}"),
+            model_prob=storable_probability(model_prob),
             projection=Decimal(f"{mu:.2f}"),
         )
         self.session.add(row)
