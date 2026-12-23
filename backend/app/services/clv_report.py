@@ -110,9 +110,30 @@ class PinnacleClvReport:
     same_book_avg_clv: Optional[float] = None
     same_book_clv_bets: int = 0
     game_rows: List[GamePinnacleClvRow] = field(default_factory=list)
+    # Bets placed at or after the closing capture: price taken against that same close. An entry edge, NOT a CLV.
+    late_stats: ClvStats = field(default_factory=lambda: ClvStats(n_games=0))
     recovered_games: int = 0  # games evaluated against an OddsPapi-recovered close (include_recovered only)
     stats_with_recovered: Optional[ClvStats] = None  # captured + recovered closes (include_recovered only)
 
+
+def _fair_close(pre_tipoff, market: str, side, taken_line: Optional[Decimal], presence):
+    """((fair probability, fair price), "") at Pinnacle's close, or (None, name of the exclusion counter)."""
+    if not pre_tipoff:
+        return None, "no_pinnacle_quote"
+    if market == MarketType.h2h.value:
+        fair, reason = _devig_h2h(pre_tipoff, side, presence=presence)
+    elif market == MarketType.spreads.value:
+        fair, reason = _devig_spread(pre_tipoff, side, taken_line, presence=presence)
+    else:
+        fair, reason = _devig_totals(pre_tipoff, side, taken_line)
+    if fair is not None:
+        return fair, ""
+    return None, _EXCLUSION_BY_REASON.get(reason, "no_pinnacle_quote")
+
+
+_EXCLUSION_BY_REASON = {
+    "absent_at_close": "absent_at_close", "one_sided": "one_sided_quote", "line_moved": "line_moved",
+}
 
 LIVE_TEST_STRATEGIES = ("line_move",)  # D-71: reported on their own, never mixed into the v1 numbers
 
@@ -212,6 +233,7 @@ def build_pinnacle_clv_report(
     recovered_games: Set[int] = set()
 
     valid_records: List[BetClvRecord] = []
+    late_records: List[BetClvRecord] = []
     # For per-game rows tracking: game_id -> list of (price_taken, fair_price, fair_prob, log_clv, commence)
     game_bet_details: Dict[int, List[Tuple[float, float, float, float, datetime]]] = defaultdict(list)
 
@@ -234,76 +256,29 @@ def build_pinnacle_clv_report(
             report.exclusions.unsupported_market += 1
             continue
 
-        # Check placed_at vs closed_at
-        if bet.placed_at is None or closed_at <= _aware_utc(bet.placed_at):
+        # A bet placed at or after the closing capture took the closing price itself: it has no CLV by construction.
+        late = bet.placed_at is None or closed_at <= _aware_utc(bet.placed_at)
+        if late:
             report.exclusions.closing_before_bet += 1
-            continue
 
         commence = _aware_utc(commence_time)
-        game_quotes = quotes_by_game.get(game_id, [])
         # Only quotes captured at or before tip-off
-        pre_tipoff = [q for q in game_quotes if _aware_utc(q.captured_at) <= commence]
-
-        if not pre_tipoff:
-            report.exclusions.no_pinnacle_quote += 1
-            continue
-
+        pre_tipoff = [q for q in quotes_by_game.get(game_id, []) if _aware_utc(q.captured_at) <= commence]
         presence = presence_by_capture.get(capture_id)  # None if capture has no presence rows (legacy)
-        if m_str == MarketType.h2h.value:
-            fair_result, reason = _devig_h2h(pre_tipoff, side, presence=presence)
-            if fair_result is None:
-                if reason == "absent_at_close":
-                    report.exclusions.absent_at_close += 1
-                elif reason == "one_sided":
-                    report.exclusions.one_sided_quote += 1
-                else:
-                    report.exclusions.no_pinnacle_quote += 1
-                continue
-            fair_prob, fair_price = fair_result
-            rec = BetClvRecord(game_id=game_id, price_taken=float(bet.price_taken), fair_closing_price=fair_price)
-            valid_records.append(rec)
-            game_bet_details[game_id].append(
-                (float(bet.price_taken), fair_price, fair_prob, rec.log_clv, commence)
-            )
+        fair_result, reason = _fair_close(pre_tipoff, m_str, side, _line(bet.line_taken), presence)
+        if fair_result is None:
+            if not late:
+                setattr(report.exclusions, reason, getattr(report.exclusions, reason) + 1)
+            continue
+        fair_prob, fair_price = fair_result
+        rec = BetClvRecord(game_id=game_id, price_taken=float(bet.price_taken), fair_closing_price=fair_price)
+        if late:
+            late_records.append(rec)
+            continue
+        valid_records.append(rec)
+        game_bet_details[game_id].append((float(bet.price_taken), fair_price, fair_prob, rec.log_clv, commence))
 
-        elif m_str == MarketType.spreads.value:
-            taken_line = _line(bet.line_taken)
-            fair_result, reason = _devig_spread(pre_tipoff, side, taken_line, presence=presence)
-            if fair_result is None:
-                if reason == "absent_at_close":
-                    report.exclusions.absent_at_close += 1
-                elif reason == "line_moved":
-                    report.exclusions.line_moved += 1
-                elif reason == "one_sided":
-                    report.exclusions.one_sided_quote += 1
-                else:
-                    report.exclusions.no_pinnacle_quote += 1
-                continue
-            fair_prob, fair_price = fair_result
-            rec = BetClvRecord(game_id=game_id, price_taken=float(bet.price_taken), fair_closing_price=fair_price)
-            valid_records.append(rec)
-            game_bet_details[game_id].append(
-                (float(bet.price_taken), fair_price, fair_prob, rec.log_clv, commence)
-            )
-
-        elif m_str == MarketType.totals.value:
-            taken_line = _line(bet.line_taken)
-            fair_result, reason = _devig_totals(pre_tipoff, side, taken_line)
-            if fair_result is None:
-                if reason == "line_moved":
-                    report.exclusions.line_moved += 1
-                elif reason == "one_sided":
-                    report.exclusions.one_sided_quote += 1
-                else:
-                    report.exclusions.no_pinnacle_quote += 1
-                continue
-            fair_prob, fair_price = fair_result
-            rec = BetClvRecord(game_id=game_id, price_taken=float(bet.price_taken), fair_closing_price=fair_price)
-            valid_records.append(rec)
-            game_bet_details[game_id].append(
-                (float(bet.price_taken), fair_price, fair_prob, rec.log_clv, commence)
-            )
-
+    report.late_stats = compute_clv_stats(late_records)
     report.stats = compute_clv_stats(valid_records)
     report.games_count = report.stats.n_games
     if include_recovered:

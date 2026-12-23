@@ -175,3 +175,19 @@ def test_pinnacle_clv_totals_bet_and_line_moved(world):
     assert len(report.game_rows) == 1
     assert report.game_rows[0].game_id == g1.id
     assert report.game_rows[0].fair_closing_price == pytest.approx(fair_price)
+
+
+def test_late_bets_report_an_entry_edge_apart_from_the_clv(world):
+    """A bet placed in the tick that captured the close took the close itself: it must never enter the CLV."""
+    game = add_game(world, "BOS", "LAC", start=TIPOFF)
+    add_marker(world, game, at=CLOSING_AT)
+    add_quote(world, game, "pinnacle", MarketType.h2h, BetSide.home, -110, captured_at=CLOSING_AT)
+    add_quote(world, game, "pinnacle", MarketType.h2h, BetSide.away, -110, captured_at=CLOSING_AT)
+    place_bet(world, game, MarketType.h2h, BetSide.home, price="2.1000", placed_at=CLOSING_AT)
+
+    report = build_pinnacle_clv_report(world, NOW)
+
+    assert report.games_count == 0 and report.stats.mean_clv is None and report.game_rows == []
+    assert report.exclusions.closing_before_bet == 1 and report.exclusions.total == 1
+    assert report.late_stats.n_games == 1
+    assert report.late_stats.mean_clv == pytest.approx(math.log(2.10 / 2.0))

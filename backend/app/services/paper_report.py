@@ -536,6 +536,13 @@ def format_report(report: PaperReport) -> str:
             f"one-sided {exc.one_sided_quote}, closing before bet {exc.closing_before_bet}, "
             f"absent at close {exc.absent_at_close})"
         )
+        if exc.closing_before_bet:
+            late = pclv.late_stats
+            lines.append(
+                f"  Late bets: {exc.closing_before_bet} placed at or after the closing capture, so they have no CLV | "
+                f"edge at entry vs that close {_pct(late.mean_clv, 2)} over {late.n_games} game(s) "
+                "(what the policy selects on, not evidence of skill)"
+            )
         if pclv.recovered_games and pclv.stats_with_recovered is not None:
             rs = pclv.stats_with_recovered
             lines.append(

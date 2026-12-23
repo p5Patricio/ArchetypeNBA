@@ -1442,6 +1442,9 @@ export interface PinnacleClvSummaryResponse {
   std_dev?: number | null;
   bets_needed_1pct?: number | null;
   exclusions: PinnacleClvExclusionsResponse;
+  late_bets?: number;
+  late_games?: number;
+  late_edge_at_entry?: number | null;
   same_book_avg_clv?: number | null;
   same_book_clv_bets: number;
 }
