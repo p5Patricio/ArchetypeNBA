@@ -6,6 +6,8 @@ from sqlmodel import select
 
 from app.models import Game, ModelVersion, Season, Team, TeamEloRating
 from app.repositories.historical import HistoricalRepository
+from app.repositories.team import TeamRepository
+from app.services.historical import HistoricalService
 from app.services import model_registry
 from app.services.elo_service import EloRatingService
 from app.services.results_sync import count_final_games_without_ratings
@@ -141,9 +143,12 @@ def test_the_team_elo_timeline_api_reads_the_champion_only(world):
     EloRatingService(session, model_version_id=challenger.id).rebuild_all()
     atl, season = world["teams"]["ATL"], world["seasons"]["2003-04"]
 
-    timeline = HistoricalRepository(session).list_team_elo(atl, season)
+    repo = HistoricalRepository(session)
+    champion_rows = repo.list_team_elo(atl, season, champion.id)
+    assert champion_rows and {row.model_version_id for row in champion_rows} == {champion.id}
 
-    assert timeline and {row.model_version_id for row in timeline} == {champion.id}
+    service = HistoricalService(None, TeamRepository(session), repo)
+    assert len(service.get_team_elo("ATL", season).timeline) == len(champion_rows)
 
 
 def test_the_rating_catch_up_counts_games_the_champion_has_not_rated(db_session):

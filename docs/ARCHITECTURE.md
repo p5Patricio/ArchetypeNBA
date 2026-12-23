@@ -354,7 +354,6 @@ The betting dashboard is the home page (`/`); the scouting suite that used to be
 | `REDIS_URL` | `redis://localhost:6379/0` | Optional cache; if Redis is absent the cache is silently disabled |
 | `CORS_ORIGINS` | localhost and 127.0.0.1 on 38920, 38921, 3000, 8000, 8001 | Browser origins allowed by the API |
 | `DEBUG` | `false` | SQLAlchemy `echo` |
-| `ETL_BATCH_SIZE` | 100 | Defined but not referenced anywhere in the code |
 
 Everything else that defines behavior (Elo constants, betting thresholds, the credit floor, tick windows) is a **module constant**, not a setting; the values are listed in [`QUANT_MODULE.md`](QUANT_MODULE.md). Changing them is a code change and, for betting policy or model parameters, a new `model_version`.
 

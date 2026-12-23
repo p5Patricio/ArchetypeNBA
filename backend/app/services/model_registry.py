@@ -21,7 +21,6 @@ from typing import Callable, Dict, List, Optional, Protocol
 from sqlalchemy import select
 from sqlmodel import Session
 
-from app.analytics.elo import EloParams
 from app.models import (
     MODEL_ROLE_BENCHMARK,
     MODEL_ROLE_CHALLENGER,
@@ -262,42 +261,12 @@ def ensure_props_shadow_model(session: Session) -> ModelVersion:
 
 # ------------------------------------------------------------------------------------------- families
 
-class EloFamily:
-    """``elo_538``: Elo with hyperparameters in ``params`` (missing keys keep the defaults) and a margin sigma."""
-
-    def __init__(self, session: Session, model_version: ModelVersion):
-        from app.services.elo_service import EloRatingService  # lazy: elo_service imports this module
-
-        params = model_version.params or {}
-        sigma = float(params.get("sigma") or 0.0)
-        if sigma <= 0:
-            raise ModelRegistryError(f"model_version {model_version.name} {model_version.version} has no sigma in its params")
-        self.name = model_version.name
-        self.version = model_version.version
-        self.model_version_id = model_version.id
-        self.sigma = sigma
-        self._service = EloRatingService(
-            session, sigma=sigma, model_version_id=model_version.id, params=EloParams.from_dict(params)
-        )
-        self._ratings: Dict[int, Dict[int, float]] = {}  # season id -> current ratings (with the season carryover)
-
-    def predict(
-        self, home_team_id: int, away_team_id: int, season_id: int, game_time: datetime
-    ) -> Optional[Prediction]:
-        if season_id not in self._ratings:
-            self._ratings[season_id] = self._service.current_ratings(for_season_id=season_id)
-        ratings = self._ratings[season_id]
-        if home_team_id not in ratings or away_team_id not in ratings:
-            return None
-        prediction = self._service.predict(home_team_id, away_team_id, ratings)
-        return Prediction(prediction.p_home, prediction.expected_margin, prediction.sigma)
-
-
 FamilyFactory = Callable[[Session, ModelVersion], ModelFamily]
 
-_FAMILIES: Dict[str, FamilyFactory] = {ELO_FAMILY_NAME: EloFamily}
+_FAMILIES: Dict[str, FamilyFactory] = {}
 # Families defined in their own module register themselves on import; load_model imports them on first use.
 _FAMILY_MODULES: Dict[str, str] = {
+    ELO_FAMILY_NAME: "app.services.elo_family",
     "margin_features": "app.services.margin_features_model",
     "elo_injury": "app.services.elo_injury_model",
 }
