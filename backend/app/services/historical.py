@@ -16,6 +16,7 @@ from app.schemas import (
     TeamEloItem,
     TeamEloResponse,
 )
+from app.services.model_registry import get_elo_reference
 
 
 class HistoricalService:
@@ -282,7 +283,8 @@ class HistoricalService:
         cached = self.cache.get_json(cache_key) if self.cache else None
         if cached:
             return TeamEloResponse.model_validate(cached)
-        timeline = self.historical_repo.list_team_elo(team.id, season_id)
+        reference = get_elo_reference(self.historical_repo.session)
+        timeline = self.historical_repo.list_team_elo(team.id, season_id, reference.id if reference else None)
         response = TeamEloResponse(
             team_abbreviation=team.abbreviation,
             season_id=season_id,

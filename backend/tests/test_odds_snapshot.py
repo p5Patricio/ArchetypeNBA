@@ -475,3 +475,12 @@ def test_cli_without_api_key_exits_before_any_call(no_network, monkeypatch, caps
 
     assert cli.main(["--phase", "opening"]) == 1
     assert "THE_ODDS_API_KEY" in capsys.readouterr().out
+
+
+def test_the_props_floor_is_separate_from_the_game_lines_floor(world):
+    service = FakeService([_event("a", 10)], remaining=60)
+
+    summary = run_snapshot(world, service, "closing", props_events=1, min_remaining=25, props_min_remaining=100, now=NOW)
+
+    assert summary.status == "captured" and summary.prop_calls == 0
+    assert service.requests_remaining == 57 and "Props stopped early" in summary.message

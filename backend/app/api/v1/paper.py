@@ -75,6 +75,9 @@ class PinnacleClvSummaryResponse(BaseModel):
     std_dev: Optional[float] = None
     bets_needed_1pct: Optional[float] = None
     exclusions: PinnacleClvExclusionsResponse
+    late_bets: int = 0  # placed at or after the closing capture: no CLV by construction
+    late_games: int = 0
+    late_edge_at_entry: Optional[float] = None  # price taken vs that same close; not a CLV
     same_book_avg_clv: Optional[float] = None
     same_book_clv_bets: int = 0
 
@@ -234,6 +237,9 @@ def get_paper_summary(session: Session = Depends(get_db_session)) -> PaperSummar
                 closing_before_bet=pclv.exclusions.closing_before_bet,
                 unsupported_market=pclv.exclusions.unsupported_market,
             ),
+            late_bets=pclv.exclusions.closing_before_bet,
+            late_games=pclv.late_stats.n_games,
+            late_edge_at_entry=pclv.late_stats.mean_clv,
             same_book_avg_clv=pclv.same_book_avg_clv,
             same_book_clv_bets=pclv.same_book_clv_bets,
         )

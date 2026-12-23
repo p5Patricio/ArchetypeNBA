@@ -109,7 +109,7 @@ The Odds API plan has **500 credits per month**, reset on the 1st (balance on 20
 | Opening, whole slate (`h2h`, `spreads`, `totals`, up to 10 bookmakers) | 3 credits, at most once per local day |
 | Closing, game lines for every game inside the window that lacks a marker | 3 credits per cluster of games |
 | Closing, player props for one event | 1 credit (one market, `player_points`), one event per run |
-| On-demand `POST /props/run-analysis` from the web page | Up to 6 credits (2 events x 3 markets), guarded by `PROPS_MIN_REMAINING = 35` (returns HTTP 429 below the floor) |
+| On-demand `POST /props/run-analysis` from the web page | Up to 6 credits (2 events x 3 markets), refused with HTTP 429 below 35 credits or below the openings still due this month (`on_demand_props_floor`) |
 
 Monthly arithmetic (from `odds_snapshot.py`), assuming about 3 tip-off clusters per game day and 28 game days:
 
@@ -121,6 +121,16 @@ Monthly arithmetic (from `odds_snapshot.py`), assuming about 3 tip-off clusters 
 | **Total** | **15 to 18** |
 
 15 to 18 credits x 28 days is 420 to 504 per month against 500. The guard is the hard stop: a paid call is refused when `remaining - cost < --min-remaining` (default 25), and an unknown balance also refuses, so the floor protects the last 25 credits. If credits run out, captures stop (`aborted_low_credits`), but predictions, settlement and learning keep running on what is already stored. The plan is free; do not add a paid tier without the maintainer's approval.
+
+The scheduled tick adds a monthly budget on top of that floor (`services/credit_budget.py`):
+
+| Call | Lowest balance it may leave |
+|------|------------------------------|
+| Opening | the floor (25) |
+| Closing game lines | the floor + 3 credits for every opening still due before the reset |
+| Closing player props | the closing floor, and never below the linear pace of the month: 25 + 475 x days left / days in the month |
+
+So a short month loses props first, then closings, and keeps one opening per day. Pinnacle's close of a skipped closing is still recovered from OddsPapi; the other books' closes are lost. `run_tick.py --dry-run` prints the floors in force.
 
 Check the balance: `Select-String -Path logs\tick.log -Pattern 'Quota Remaining' | Select-Object -Last 1`. Rule of thumb: credits left divided by game days left in the month should stay above about 16.
 
@@ -415,7 +425,7 @@ Notes:
 - The backend runs through `scripts/run_backend.bat`, which uses the virtualenv at `.venv` in the repository root. The backend process must be restarted to pick up code changes.
 - The frontend is served with `next start`, so it needs `npm run build` first. The API address (`NEXT_PUBLIC_API_BASE`, default `http://localhost:8000`) is inlined at build time; how the production PC sets it for port 38921 is **unverified** (the repository scripts do not set it).
 - In development use `python -m uvicorn app.main:app --reload --port 8000` from `backend/` and `npm run dev` (port 3000) from `frontend/`.
-- The "shutdown" button in the UI calls `POST /api/v1/system/shutdown`, which has no CSRF or origin check. Keep the backend bound to `127.0.0.1`.
+- The "shutdown" button in the UI calls `POST /api/v1/system/shutdown`, which only accepts the dashboard's own origin. Routes that spend quota or write data (`/props/run-analysis`, `/props/today`, `/data/update`, `/cluster/init`) refuse requests from other websites (`reject_foreign_origin`), but local scripts are not authenticated: keep the backend bound to `127.0.0.1`.
 - The home page (`/`) is the betting dashboard, backed by `GET /api/v1/dashboard/summary` (read-only, 60 s process-local cache). It needs no extra service: the news and roster cards read `~/ArchetypeNBA-data/cache/`, the Telegram card reads `logs/telegram_status.json`, and the timer card runs `systemctl --user show` on Linux and queries Task Scheduler on Windows ([`WINDOWS.md`](WINDOWS.md)).
 
 ## 7. Linux and macOS

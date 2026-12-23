@@ -240,7 +240,7 @@ Elo cannot see offseason roster moves, so early on it disagrees with Pinnacle a 
 | CLV | `clv_pct = price_taken / closing_price - 1` (decimal prices; a database generated column). Positive means the bet beat the close |
 | Line moved | If the book closed at another line, `closing_price` stays NULL (a price at a different line is not comparable); only `closing_line` is stored |
 | Line-adjusted CLV | `clv_line_adjusted_pct` (migration `e2a5c9d3f7b1`), spreads and totals only. Pinnacle's **de-vigged** close is translated to the bet's own line with a Gaussian margin shift: `z = (L_bet − L_close) / σ_margin` with `σ_margin = 14.14` (the Elo margin sigma); the anchor probability shifts by `Φ(z) − 0.5` (home/over add it, away/under subtract it), then `clv_line_adjusted_pct = (price_taken / (1/p_adjusted) − 1)`. NULL for h2h and for non-Pinnacle books |
-| Pinnacle CLV | Per-game CLV against Pinnacle's de-vigged close at the same line (supports h2h, spreads, and totals; lines that moved are excluded) |
+| Pinnacle CLV | Per-game CLV against Pinnacle's de-vigged close at the same line (supports h2h, spreads, and totals; lines that moved are excluded; bets placed in the closing tick are reported apart as an entry edge, D-73) |
 | Brier vs the market | Brier of the champion's h2h home probability against Brier of Pinnacle's de-vigged closing home probability, on the same final games |
 
 ### Known biases
@@ -553,6 +553,20 @@ Reading:
 | Evaluation | `paper_report.py` section "LIVE TEST (paper only): line_move" and `/api/v1/paper/summary` `line_move_live_test`: points CLV against Pinnacle's close (captured close, or the OddsPapi-recovered one, counted separately), share moved our way, ROI with a bootstrap CI, and the existing per-game Pinnacle price CLV restricted to `line_move` (captured and incl. recovered; it excludes bets whose line moved, i.e. this strategy's best bets, so read it with the points CLV). Under 30 bets: insufficient. The aggregate market breakdown, CLV coverage and Pinnacle CLV lines exclude `line_move` |
 
 Expected sample: ~8 games a day; offline about half cleared the spread threshold and one in ten the totals threshold, so ~4-5 bets a day, ~120-150 a month; a 0.4-point CLV needs a few hundred bets to separate from zero, ROI thousands.
+
+## 17. Do injury reports predict the line move? (evaluation only, 2026-12-23)
+
+`scripts/injury_move_report.py` (read-only, no network; `services/injury_move.py`) asks whether the official injury report known at the bettable instant (section 16) says where Pinnacle's spread will move. Absences are weighted by the `analytics/availability.py` impact proxy, computed only from earlier games, and by `1 - availability_prob`. 949 leak-safe entries; 314 had a report covering the game at the entry (February-March and November-December 2026; seed 42, 2,000 resamples).
+
+| Report information | Line movement explained | n | Points per impact point (95% CI) |
+|---|---|---|---|
+| Known at the entry (bettable) | entry to close | 314 | -0.005 (-0.015 .. +0.006) |
+| News after the entry (positive control) | entry to close | 314 | +0.034 (+0.020 .. +0.052) |
+| The same news | first quote after its report to close | 286 | -0.001 (-0.005 .. +0.003) |
+
+Reading: injury news does move the line, so the method sees the effect, but what is public at the entry is already priced, and once the last report before the tip is published no measurable move is left. Betting the walk-forward prediction gave spreads CLV +0.21 points (-0.07 .. +0.51, n 90), not different from zero. **Nothing was registered.** Reacting faster would need the news before the report, which no free source provides. A market-anchored model is not the next idea either: section 14 already tested it and it does not beat the close.
+
+Limits: the control uses the last report, which is often published hours before the tip; the third row starts at the first stored quote after it, so a jump inside those minutes counts as already priced. The sample can exclude a large effect, not a tiny one.
 
 ## Where each constant lives
 

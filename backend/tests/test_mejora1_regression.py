@@ -40,9 +40,8 @@ from app.services.elo_service import MODEL_NAME, MODEL_VERSION
 from app.services.gemini_analyzer import GeminiAnalyzerService, SlateAnalysisResult
 from app.services.injury_scraper import InjuryReport, InjuryScraperService
 from app.services.odds_api_service import InsufficientQuotaError, OddsApiService
+from app.services.credit_budget import DEFAULT_MIN_REMAINING, PROPS_MIN_REMAINING
 from app.services.odds_snapshot import (
-    DEFAULT_MIN_REMAINING,
-    PROPS_MIN_REMAINING,
     gaussian_clv_adjustment,
 )
 from app.services.settlement import fill_clv
@@ -664,13 +663,15 @@ def isolated_props(monkeypatch, tmp_path):
         lambda self, items: SlateAnalysisResult(modifiers=[], slate_summary="Test slate."),
     )
     monkeypatch.setattr(
-        PropsEngine, "load_baselines_from_db", lambda self, *a, **k: get_standard_star_baselines()
+        props_module, "load_player_baselines", lambda *a, **k: get_standard_star_baselines()
     )
+    # The real floor depends on the day of the month (test_credit_budget.py); here it is the last day.
+    monkeypatch.setattr(props_module, "on_demand_props_floor", lambda now: PROPS_MIN_REMAINING)
     return monkeypatch
 
 
 def test_props_endpoint_uses_props_min_remaining(isolated_props):
-    """_compute_today_props must pass min_remaining=35 to the odds service."""
+    """_compute_today_props must pass the on-demand floor to the odds service."""
     captured = {}
 
     def fake_get_slate_props_map(self, min_remaining=None):
@@ -682,14 +683,13 @@ def test_props_endpoint_uses_props_min_remaining(isolated_props):
 
     props_module._compute_today_props()
 
-    assert captured["min_remaining"] == PROPS_MIN_REMAINING
-    assert captured["min_remaining"] == 35
+    assert captured["min_remaining"] == PROPS_MIN_REMAINING == 35
     assert captured["min_remaining"] != DEFAULT_MIN_REMAINING
 
 
 def test_props_endpoint_raises_insufficient_quota_below_35(isolated_props):
     """With 30 credits left the 6-credit props fetch must be refused by the 35-credit floor."""
-    from app.services.odds_snapshot import credit_guard
+    from app.services.credit_budget import credit_guard
 
     # The guard refuses: 30 - 6 = 24 < 35.
     allowed, reason = credit_guard(30, 6, PROPS_MIN_REMAINING)
@@ -713,7 +713,7 @@ def test_props_endpoint_raises_insufficient_quota_below_35(isolated_props):
 
 def test_props_endpoint_allows_the_fetch_at_exactly_the_floor(isolated_props):
     """At 41 credits the 6-credit fetch leaves 35 -> exactly the floor -> allowed."""
-    from app.services.odds_snapshot import credit_guard
+    from app.services.credit_budget import credit_guard
 
     allowed, _ = credit_guard(41, 6, PROPS_MIN_REMAINING)
     assert allowed is True

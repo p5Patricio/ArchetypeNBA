@@ -31,7 +31,7 @@ sys.path.insert(0, str(backend_dir))
 from sqlmodel import Session
 
 from app.services.odds_api_service import OddsApiService
-from app.services.odds_snapshot import DEFAULT_MIN_REMAINING
+from app.services.credit_budget import DEFAULT_MIN_REMAINING
 from app.services.results_sync import NbaApiResultsProvider
 from app.services.tick import (
     DEFAULT_STEPS,

@@ -216,7 +216,7 @@ def test_closing_delegates_with_the_30_minute_window_and_one_props_event(world, 
 
     closing = [(props, kw) for phase, props, kw in calls if phase == "closing"]
     assert closing[0][0] == 1 and closing[0][1]["window_minutes"] == 30
-    assert closing[0][1]["now"] == NOW and closing[0][1]["min_remaining"] == 25
+    assert closing[0][1]["now"] == NOW and closing[0][1]["min_remaining"] == 25 + 3 * 11  # the openings of Oct 21 to 31
     assert closing[1][0] == 0 and closing[1][1]["window_minutes"] == 20
     assert [props for phase, props, _ in calls if phase == "opening"] == [0, 0]
 

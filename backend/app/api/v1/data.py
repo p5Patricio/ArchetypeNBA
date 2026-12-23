@@ -1,13 +1,13 @@
 from fastapi import APIRouter, Depends
 
-from app.api.deps import get_data_update_service
+from app.api.deps import get_data_update_service, reject_foreign_origin
 from app.schemas import DataUpdateRequest, DataUpdateResponse
 from app.services.data_update import DataUpdateService
 
 router = APIRouter()
 
 
-@router.post("/data/update", response_model=DataUpdateResponse)
+@router.post("/data/update", response_model=DataUpdateResponse, dependencies=[Depends(reject_foreign_origin)])
 def data_update(
     request: DataUpdateRequest,
     service: DataUpdateService = Depends(get_data_update_service),

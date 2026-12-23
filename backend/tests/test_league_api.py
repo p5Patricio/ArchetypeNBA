@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from app.api.v1 import league as league_module
 from app.api.v1.league import league_cache
 from app.models import ModelVersion
+from app.services.league_report import build_league
 from sqlmodel import select
 from tests.test_model_evaluation import NOW, SIGMA, League, simulate
 
@@ -45,7 +46,12 @@ def test_populated_league_returns_full_structure(client: TestClient, db_session)
     win, margin, mu_champion, mu_challenger = simulate(12, 3, 6.0, 5.0)
     league.populate(win, margin, mu_champion, mu_challenger, days=5)
 
-    response = client.get("/api/v1/league")
+    # The fixtures live around NOW; without a pinned clock the "days live" gate expires as real time passes.
+    def build_at_now(session):
+        return build_league(session, now=NOW)
+
+    with patch.object(league_module, "build_league", side_effect=build_at_now):
+        response = client.get("/api/v1/league")
     assert response.status_code == 200
     data = response.json()
 

@@ -77,7 +77,6 @@ Create `backend/.env` (git-ignored; never commit it; never paste it into chat). 
 | `REDIS_URL` | No (cache) | `redis://localhost:6379/0` |
 | `CORS_ORIGINS` | No | localhost and 127.0.0.1 on the dev and production ports |
 | `DEBUG` | No | `false` (`true` echoes every SQL statement) |
-| `ETL_BATCH_SIZE` | No | `100`; defined but not used by the code |
 
 Two behaviors to know:
 

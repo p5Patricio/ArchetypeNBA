@@ -30,7 +30,6 @@ class Settings(BaseSettings):
         "http://127.0.0.1:8001",
     ]
     DEBUG: bool = False
-    ETL_BATCH_SIZE: int = 100
 
     # AI & Notifications
     GEMINI_API_KEY: str = ""

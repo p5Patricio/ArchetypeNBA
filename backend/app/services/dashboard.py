@@ -250,7 +250,7 @@ def _build_games(session: Session, now: datetime) -> dict:
 
 
 def _build_betting(session: Session, now: datetime) -> dict:
-    report = build_report(session, now)
+    report = build_report(session, now, shadow_audits=False)
     pinnacle = report.pinnacle_clv
     stats = pinnacle.stats if pinnacle is not None else None
     return {

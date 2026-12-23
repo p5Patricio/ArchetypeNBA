@@ -1,3 +1,4 @@
+from dataclasses import replace
 import json
 
 import pytest
@@ -5,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.analytics.props_engine import PropBetLine, PropsEngine
 from app.api.v1 import props as props_module
+from app.config import settings
 from app.main import app
 from app.services.gemini_analyzer import GeminiAnalyzerService, SlateAnalysisResult
 from app.services.injury_scraper import InjuryReport, InjuryScraperService
@@ -31,7 +33,7 @@ def isolated_props(monkeypatch, tmp_path):
         lambda self, items: SlateAnalysisResult(modifiers=[], slate_summary="Test slate."),
     )
     monkeypatch.setattr(
-        PropsEngine, "load_baselines_from_db", lambda self, *a, **k: get_standard_star_baselines()
+        props_module, "load_player_baselines", lambda *a, **k: get_standard_star_baselines()
     )
 
 
@@ -254,7 +256,7 @@ def test_refresh_with_no_baselines_reports_baselines_available_false(monkeypatch
             }
         },
     )
-    monkeypatch.setattr(PropsEngine, "load_baselines_from_db", lambda self, *a, **k: [])
+    monkeypatch.setattr(props_module, "load_player_baselines", lambda *a, **k: [])
 
     response = client.get("/api/v1/props/today?refresh=true")
 
@@ -390,3 +392,42 @@ def test_today_props_with_real_injury_report(monkeypatch):
     assert data["injury_report"]["snapshot_timestamp"] == now_utc.isoformat()
 
 
+def test_every_player_with_a_live_line_is_evaluated_not_only_famous_ones(monkeypatch):
+    role_player = replace(get_standard_star_baselines()[0], player_id=987, name="Role Player")
+    monkeypatch.setattr(props_module, "load_player_baselines", lambda *a, **k: [role_player])
+    line = PropBetLine(stat_type="PTS", line=12.5, over_odds=-110, under_odds=-110, bookmaker="bravo")
+    _live_lines(monkeypatch, {"Role Player": {"PTS": line}})
+
+    items = client.get("/api/v1/props/today?refresh=true").json()["items"]
+
+    assert [i["player_name"] for i in items] == ["Role Player"]
+
+
+@pytest.mark.parametrize(
+    "method,path",
+    [
+        ("POST", "/api/v1/props/run-analysis"),
+        ("GET", "/api/v1/props/today?refresh=true"),
+        ("POST", "/api/v1/cluster/init?season_id=1"),
+        ("POST", "/api/v1/data/update"),
+    ],
+)
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {"Origin": "https://evil.example"},
+        {"Origin": "null"},
+        {"Sec-Fetch-Site": "cross-site"},
+        {"Sec-Fetch-Site": "same-site"},  # another port of this computer, for example an <img> tag
+        {"Sec-Fetch-Site": "same-origin", "Host": "rebound.example"},  # DNS rebinding
+    ],
+)
+def test_a_foreign_page_cannot_spend_quota_or_write_data(monkeypatch, method, path, headers):
+    monkeypatch.setattr(props_module, "_compute_today_props", lambda: pytest.fail("the analysis must not run"))
+    assert client.request(method, path, headers=headers).status_code == 403
+
+
+def test_the_dashboard_origin_can_run_the_analysis(monkeypatch):
+    _no_live_lines(monkeypatch)
+    headers = {"Origin": settings.CORS_ORIGINS[0], "Sec-Fetch-Site": "cross-site", "Host": "127.0.0.1:38921"}
+    assert client.post("/api/v1/props/run-analysis", headers=headers).status_code == 200

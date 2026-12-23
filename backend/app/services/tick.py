@@ -38,7 +38,8 @@ Steps live in an ordered registry of ``(name, callable)`` pairs, so a new step i
 Safety
 - ``logs/tick.lock`` (pid + start time) stops overlapping ticks; a lock older than 20 minutes is stale and is
   replaced (the task itself is limited to 10 minutes); the lock is always released in ``finally``.
-- The Odds API credit guard (``min_remaining``) applies to both capture steps.
+- The Odds API credit guard (``min_remaining``) applies to both capture steps; closings and props use the higher
+  floors of ``credit_budget.credit_floors`` so the daily openings last until the monthly reset.
 - ``missed_closing`` counts games that tipped off in the last 12 hours without a ``closing`` marker, i.e. the
   closing lines lost while the PC was off (final games included: a game that already finished still lost its
   line). With the ``oddspapi`` step enabled, Pinnacle's close of those games is recovered the next day from
@@ -66,8 +67,8 @@ from app.services.odds_ingestion import OddsIngestionService
 from app.services.odds_providers.sportsgameodds import SportsGameOddsService
 from app.services import oddspapi as oddspapi_service
 from app.services.oddspapi_client import DbRequestLedger, OddsPapiClient
+from app.services.credit_budget import DEFAULT_MIN_REMAINING, credit_floors
 from app.services.odds_snapshot import (
-    DEFAULT_MIN_REMAINING,
     DEFAULT_PROPS_MARKETS,
     SnapshotSummary,
     format_plan,
@@ -462,11 +463,15 @@ def oddspapi_step(ctx: TickContext) -> StepResult:
 
 
 def closing_step(ctx: TickContext) -> StepResult:
+    # Closings never spend the credits of the openings still due before the monthly reset (services/credit_budget.py).
+    floors = credit_floors(
+        ctx.now, ctx.min_remaining, ctx.local_tz, opening_captured_today(ctx.session, ctx.now, ctx.local_tz)
+    )
     if ctx.dry_run:
         plan = plan_snapshot("closing", ctx.props_events, DEFAULT_PROPS_MARKETS, window_minutes=ctx.window_minutes)
         return StepResult(
             "", STEP_OK, f"would capture closing lines for events tipping off within {ctx.window_minutes} min",
-            format_plan(plan, ctx.min_remaining), plan.total_credits,
+            format_plan(plan, floors.closing) + f"; props floor: {floors.props}", plan.total_credits,
         )
     not_ready = _service_ready(ctx)
     if not_ready is not None:
@@ -476,7 +481,8 @@ def closing_step(ctx: TickContext) -> StepResult:
         ctx.service,
         "closing",
         props_events=ctx.props_events,
-        min_remaining=ctx.min_remaining,
+        min_remaining=floors.closing,
+        props_min_remaining=floors.props,
         window_minutes=ctx.window_minutes,
         now=ctx.now,
     )

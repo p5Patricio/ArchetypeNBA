@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 from scipy.stats import nbinom
 
+from app.services.player_baselines import load_player_baselines
 from app.analytics.props_engine import (
     PropsEngine,
     PlayerBaseline,
@@ -284,7 +285,7 @@ def test_one_sided_integer_line_still_uses_the_refund_ev():
     )
 
 
-def test_load_baselines_from_db_with_in_memory_sqlite(db_session):
+def test_load_player_baselines_with_in_memory_sqlite(db_session):
     from app.models import Player, PlayerSeasonStats, Season, Team
 
     # Notice: season ids are intentionally non-chronological to test ordering by season_label!
@@ -312,8 +313,7 @@ def test_load_baselines_from_db_with_in_memory_sqlite(db_session):
     ])
     db_session.commit()
 
-    engine = PropsEngine()
-    baselines = engine.load_baselines_from_db(session=db_session, min_minutes=200.0)
+    baselines = load_player_baselines(session=db_session, min_minutes=200.0)
 
     assert len(baselines) == 1
     luka = baselines[0]
@@ -330,7 +330,18 @@ def test_load_baselines_from_db_with_in_memory_sqlite(db_session):
     assert luka.avg_minutes == pytest.approx(1000.0 * 3 / 90, abs=0.5)
 
 
-def test_load_baselines_from_db_empty_returns_empty_never_static_stars(db_session):
-    engine = PropsEngine()
-    baselines = engine.load_baselines_from_db(session=db_session)
+def test_load_player_baselines_empty_returns_empty_never_static_stars(db_session):
+    baselines = load_player_baselines(session=db_session)
     assert baselines == []
+
+
+def test_load_player_baselines_skips_a_player_whose_stats_are_not_numbers(monkeypatch):
+    class Rows:
+        def execute(self, _stmt):
+            return self
+
+        def all(self):
+            row = lambda pid, name, pts: (pid, name, "Dallas Mavericks", "DAL", "2025-26", 30, 1000.0, pts, 100.0, 100.0)
+            return [row(1, "Broken Row", float("nan")), row(2, "Good Row", 500.0)]
+
+    assert [b.name for b in load_player_baselines(Rows())] == ["Good Row"]

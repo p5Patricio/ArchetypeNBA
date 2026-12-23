@@ -301,7 +301,7 @@ Platform services (not documented here): `cache`, `clustering`, `data_update`, `
 | `GET /api/v1/league` | Champion, challengers, gate progress and promotion history, 5-minute cache | Wraps `league_report.build_league`; read-only, no promote action |
 | `GET /api/v1/props/today` | Cached Monte Carlo player props | Reads a 1 h in-memory cache, then the on-disk cache file; the response reports cache freshness (`stale`, `age_seconds`); `refresh=true` recomputes |
 | `POST /api/v1/props/run-analysis` | Recompute the props slate now | **Spends The Odds API credits** (up to 2 events x 3 markets = 6) and Gemini quota, guarded by `PROPS_MIN_REMAINING = 35`; returns HTTP 429 below the floor |
-| `POST /api/v1/system/shutdown` | Stops both web services through `scripts/delayed_stop.ps1` | Windows only; **no CSRF or origin guard** (see [`ROADMAP.md`](ROADMAP.md)) |
+| `POST /api/v1/system/shutdown` | Stops both web services through `scripts/delayed_stop.ps1` | Requires the dashboard's own Origin and a local Host (`verify_shutdown_safety`) |
 
 There is no write endpoint for odds, predictions, bets, evaluations or the model league: the dashboard summary and the league view are read-only.
 
@@ -321,7 +321,7 @@ The betting dashboard is the home page (`/`); the scouting suite that used to be
 | `frontend/src/components/charts/Charts.tsx` | Copy-paste D3 primitives (line/area, horizontal and vertical bars, diverging bars, donut/half-donut, heatmap) with an accessible label and a hidden data table; the approach follows Rosen Charts (source `github.com/Filsommer/rosenCharts`) |
 | `frontend/src/components/reactbits/` | `SplitText` (welcome message), `BranchedMenu` (sidebar), `Counter` (scheduled-task countdowns) |
 | `frontend/src/app/globals.css` | The design-token system: colour, surface, text, chart palette, radius, spacing, elevation and motion tokens, dark and light themes, visible focus, `prefers-reduced-motion` rules |
-| `frontend/src/lib/api.ts` | `getDashboardSummary`, `getLeague`, `getTodayProps`, `runPropsAnalysis`, `shutdownServices`; API base from `NEXT_PUBLIC_API_BASE` (default `http://localhost:8000`, inlined at build time) |
+| `frontend/src/lib/api/` | One module per backend area behind the `@/lib/api` import path. `getDashboardSummary`, `getLeague`, `getTodayProps`, `runPropsAnalysis`, `shutdownServices`; API base from `NEXT_PUBLIC_API_BASE` (default `http://localhost:8000`, inlined at build time) |
 | `frontend/src/app/props/page.tsx` | Props table and the "run analysis" button |
 | `frontend/src/components/ShutdownModal.tsx`, `Navbar.tsx` | The shutdown button |
 | `frontend/scripts/check-icons.mjs` | `npm run check:icons`: fails on `lucide-react`/`@radix-ui/react-icons` imports, direct `@tabler/icons-react` imports outside the registry, or one component mapped to two names |
@@ -354,7 +354,6 @@ The betting dashboard is the home page (`/`); the scouting suite that used to be
 | `REDIS_URL` | `redis://localhost:6379/0` | Optional cache; if Redis is absent the cache is silently disabled |
 | `CORS_ORIGINS` | localhost and 127.0.0.1 on 38920, 38921, 3000, 8000, 8001 | Browser origins allowed by the API |
 | `DEBUG` | `false` | SQLAlchemy `echo` |
-| `ETL_BATCH_SIZE` | 100 | Defined but not referenced anywhere in the code |
 
 Everything else that defines behavior (Elo constants, betting thresholds, the credit floor, tick windows) is a **module constant**, not a setting; the values are listed in [`QUANT_MODULE.md`](QUANT_MODULE.md). Changing them is a code change and, for betting policy or model parameters, a new `model_version`.
 
