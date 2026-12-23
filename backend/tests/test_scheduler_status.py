@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 
 import pytest
@@ -154,3 +155,17 @@ def test_windows_without_registered_tasks_reports_them_missing(monkeypatch):
 def test_windows_query_failure_makes_the_section_unavailable(monkeypatch, stdout, returncode):
     with pytest.raises(scheduler_status.SchedulerUnavailable, match="Task Scheduler"):
         _windows_status(monkeypatch, stdout, returncode)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="needs Windows PowerShell")
+@pytest.mark.parametrize("culture", ["th-TH", "fi-FI"])
+def test_windows_dates_do_not_depend_on_the_regional_settings(culture):
+    iso = next(line for line in scheduler_status.WINDOWS_QUERY.splitlines() if line.startswith("function Iso"))
+    script = (
+        f"[Threading.Thread]::CurrentThread.CurrentCulture = '{culture}'; {iso}; "
+        "Iso ([datetime]::new(2026, 12, 23, 6, 15, 0, [DateTimeKind]::Utc))"
+    )
+    result = subprocess.run(
+        ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script], capture_output=True, text=True, timeout=60
+    )
+    assert result.stdout.strip() == "2026-12-23T06:15:00Z"

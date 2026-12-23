@@ -2,6 +2,9 @@
 
 Task Scheduler starts ``pythonw.exe scripts/windows_tasks.py run <job>``. pythonw has no console, so nothing
 flashes on screen; the job itself runs as a hidden child whose output goes to ``logs/<job>.log``.
+
+This module stays outside ``app.services`` on purpose: importing that package loads pandas and sklearn, several
+seconds that every scheduled run would pay twice.
 """
 from dataclasses import dataclass
 from datetime import datetime
@@ -10,10 +13,10 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, List, Optional, TextIO, Tuple
 from xml.sax.saxutils import escape
 
-BACKEND_DIR = Path(__file__).resolve().parents[2]
+BACKEND_DIR = Path(__file__).resolve().parents[1]
 LOGS_DIR = BACKEND_DIR.parent / "logs"
 TASK_FOLDER = "\\ArchetypeNBA\\"
 TIMEOUT_EXIT_CODE = 124
@@ -87,6 +90,7 @@ def build_task_xml(job: ScheduledJob, *, user: str, pythonw: Path, backend_dir: 
     <StartWhenAvailable>true</StartWhenAvailable>
     <RunOnlyIfNetworkAvailable>{str(job.needs_network).lower()}</RunOnlyIfNetworkAvailable>
     <Hidden>true</Hidden>
+    <Priority>5</Priority>
     <ExecutionTimeLimit>PT{limit_minutes}M</ExecutionTimeLimit>
   </Settings>
   <Actions Context="Author">
@@ -142,14 +146,24 @@ def _kill_tree(process: subprocess.Popen) -> None:
     process.wait()
 
 
+def _open_log(logs_dir: Path, name: str) -> TextIO:
+    """Open the job log. A log held by another program must never stop the job."""
+    logs_dir.mkdir(parents=True, exist_ok=True)
+    path = logs_dir / f"{name}.log"
+    try:
+        if path.exists() and path.stat().st_size > MAX_LOG_BYTES:
+            os.replace(path, path.with_name(path.name + ".1"))
+    except OSError:
+        pass  # someone is reading it: keep appending and rotate on a later run
+    try:
+        return path.open("a", encoding="utf-8")
+    except OSError:
+        return (logs_dir / f"{name}.{os.getpid()}.log").open("a", encoding="utf-8")
+
+
 def run_job(job: ScheduledJob, *, backend_dir: Path = BACKEND_DIR, logs_dir: Path = LOGS_DIR) -> int:
     """Run one job hidden, append its output to ``<logs_dir>/<job>.log`` and return its exit code."""
-    logs_dir.mkdir(parents=True, exist_ok=True)
-    log_path = logs_dir / f"{job.name}.log"
-    if log_path.exists() and log_path.stat().st_size > MAX_LOG_BYTES:
-        os.replace(log_path, log_path.with_name(log_path.name + ".1"))
-
-    with log_path.open("a", encoding="utf-8") as log:
+    with _open_log(logs_dir, job.name) as log:
         def note(message: str) -> None:
             log.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} [{job.name}] {message}\n")
             log.flush()

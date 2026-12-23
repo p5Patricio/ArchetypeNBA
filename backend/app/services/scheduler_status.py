@@ -25,7 +25,7 @@ PROPERTIES = "NextElapseUSecRealtime,LastTriggerUSec,Result,ActiveState,LoadStat
 WINDOWS_QUERY = r"""
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-function Iso($d) { if ($d -and $d.Year -gt 2000) { $d.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') } }
+function Iso($d) { if ($d -and $d.Year -gt 2000) { $d.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ', [cultureinfo]::InvariantCulture) } }
 Get-ScheduledTask | Where-Object TaskPath -eq '\ArchetypeNBA\' | ForEach-Object {
   $i = $_ | Get-ScheduledTaskInfo
   [pscustomobject]@{ name = $_.TaskName; state = $_.State.ToString(); last_run = Iso $i.LastRunTime

@@ -7,8 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from app.services import scheduler_status, windows_tasks
-from app.services.windows_tasks import ScheduledJob
+from app import windows_tasks
+from app.services import scheduler_status
+from app.windows_tasks import ScheduledJob
 
 UNIT_DIR = Path(__file__).resolve().parents[2] / "scripts" / "systemd"
 NS = {"t": "http://schemas.microsoft.com/windows/2004/02/mit/task"}
@@ -72,6 +73,8 @@ def test_task_action_uses_pythonw_and_never_overlaps():
     )
     assert root.findtext("t:Principals/t:Principal/t:UserId", namespaces=NS) == "PC\\Ana & Co"
     assert root.findtext("t:Settings/t:MultipleInstancesPolicy", namespaces=NS) == "IgnoreNew"
+    # The default (7) also lowers disk and memory priority, too slow for the two-minute jobs.
+    assert root.findtext("t:Settings/t:Priority", namespaces=NS) == "5"
 
 
 def test_only_the_local_backup_runs_without_network():
@@ -129,6 +132,37 @@ def test_run_job_rotates_a_large_log(tmp_path):
 
     assert (logs / "nba-test.log.1").stat().st_size == windows_tasks.MAX_LOG_BYTES + 1
     assert "new" in (logs / "nba-test.log").read_text(encoding="utf-8")
+
+
+def test_run_job_still_runs_when_a_reader_blocks_the_rotation(tmp_path):
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    log = logs / "nba-test.log"
+    log.write_text("o" * (windows_tasks.MAX_LOG_BYTES + 1), encoding="utf-8")
+
+    with log.open(encoding="utf-8"):
+        code = windows_tasks.run_job(_job(tmp_path, "print('ran')\n"), backend_dir=tmp_path, logs_dir=logs)
+
+    assert code == 0
+    assert log.read_text(encoding="utf-8").count("ran") == 1
+
+
+def test_run_job_uses_another_file_when_the_log_cannot_be_opened(tmp_path):
+    logs = tmp_path / "logs"
+    (logs / "nba-test.log").mkdir(parents=True)
+
+    code = windows_tasks.run_job(_job(tmp_path, "print('ran')\n"), backend_dir=tmp_path, logs_dir=logs)
+
+    assert code == 0
+    fallback = [p for p in logs.iterdir() if p.is_file()]
+    assert len(fallback) == 1
+    assert "ran" in fallback[0].read_text(encoding="utf-8")
+
+
+def test_wrapper_does_not_load_the_analytics_stack():
+    code = "import sys; import app.windows_tasks; print([m for m in ('sklearn', 'pandas', 'sqlmodel') if m in sys.modules])"
+    result = subprocess.run([sys.executable, "-c", code], cwd=windows_tasks.BACKEND_DIR, capture_output=True, text=True)
+    assert result.stdout.strip() == "[]", result.stderr
 
 
 def test_register_creates_every_task_and_stops_at_the_first_error():

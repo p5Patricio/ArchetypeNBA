@@ -4,7 +4,7 @@ Alternative to the WSL setup in [`WSL.md`](WSL.md). Until the cutover below is d
 
 ## Scheduled jobs
 
-`backend/app/services/windows_tasks.py` holds one table with the seven jobs. Schedules and time limits are the same as in `scripts/systemd/`, and a test fails when the two definitions differ.
+`backend/app/windows_tasks.py` holds one table with the seven jobs. Schedules and time limits are the same as in `scripts/systemd/`, and a test fails when the two definitions differ.
 
 | Task (`\ArchetypeNBA\...`) | Schedule | Time limit |
 |---|---|---|
@@ -16,19 +16,21 @@ Alternative to the WSL setup in [`WSL.md`](WSL.md). Until the cutover below is d
 | `nba-news` | every 2 h | 2 min |
 | `nba-rosters` | daily 07:00 | 2 min |
 
-Run these from `backend/` with the project environment (`..\.venv\Scripts\python.exe`):
+Run these from `backend/` with the project environment, which must be in the repository root (`..\.venv\Scripts\python.exe`; `run_backend.bat` uses it too):
 
 | Goal | Command |
 |---|---|
 | Print the definitions, change nothing | `python scripts/windows_tasks.py register --dry-run` |
 | Create or replace the tasks | `python scripts/windows_tasks.py register` |
 | Delete the tasks | `python scripts/windows_tasks.py unregister` |
-| Run one job now, as the task does | `python scripts/windows_tasks.py run nba-tick` |
+| Run one job now (PowerShell, after registering) | `Start-ScheduledTask -TaskPath '\ArchetypeNBA\' -TaskName nba-tick` |
 | Pause one task (PowerShell) | `Disable-ScheduledTask -TaskPath '\ArchetypeNBA\' -TaskName nba-tick` |
 
 - Tasks run while the user is logged on. A daily run missed while the PC was off starts as soon as possible.
 - Task Scheduler calls `pythonw.exe`, and the job runs as a hidden child, so no window appears.
-- Output goes to `logs/<job>.log` (rotated once at 2 MB). `nba-tick` also keeps `logs/tick.log`.
+- Prefer `Start-ScheduledTask` over `python scripts/windows_tasks.py run nba-tick` for a manual run: the task never overlaps itself, and two overlapping runs overwrite each other's log lines.
+- All jobs except the backup wait for a network connection; in WSL only news and rosters do.
+- Output goes to `logs/<job>.log` (rotated once at 2 MB). If another program locks that file, the run writes to `logs/<job>.<pid>.log`. `nba-tick` also keeps `logs/tick.log`.
 - A job over its time limit is killed together with its children and exits with code 124. The dashboard shows it as `timeout`.
 - `scripts/register_tick_task.ps1` is the older single-task setup. Do not register both.
 
@@ -41,7 +43,7 @@ Run these from `backend/` with the project environment (`..\.venv\Scripts\python
 Two active schedulers would spend the same API quota twice and split the data, so WSL stops first.
 
 1. In WSL: `systemctl --user disable --now nba-{tick,maintenance,injuries,lineups,backup,news,rosters}.timer`, then `scripts/stop_services_wsl.sh`. Check that no job is still running.
-2. In WSL: `python scripts/db_transfer.py export`. Import that dump on Windows with `python scripts/db_transfer.py import` (see [`DB_TRANSFER.md`](DB_TRANSFER.md)); it compares every table.
+2. In WSL: `python scripts/db_transfer.py export`. Import that dump on Windows with `python scripts/db_transfer.py import --dump FILE` (see [`DB_TRANSFER.md`](DB_TRANSFER.md)); it compares every table.
 3. Copy `~/ArchetypeNBA-data` and `~/ArchetypeNBA-backups` to the Windows user folder, and the `logs/*.jsonl` and `logs/telegram_status.json` files to `logs/`.
 4. On Windows: `python scripts/run_tick.py --dry-run`, then `python scripts/windows_tasks.py register`.
 5. Move `NBAAnalyticsWSL.vbs` out of the Startup folder and run `scripts/setup_windows_autostart.ps1`.

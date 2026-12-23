@@ -17,7 +17,7 @@ from typing import List, Optional
 # Add backend directory to sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.services.windows_tasks import (  # noqa: E402
+from app.windows_tasks import (  # noqa: E402
     JOBS,
     build_task_xml,
     get_job,

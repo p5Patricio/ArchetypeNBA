@@ -18,7 +18,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.services.db_transfer import DbTarget, TransferError, manifest_path_for  # noqa: E402
 
+DEFAULT_KEEP = 7
 AUTOMATIC_DUMP = re.compile(r"^nba_platform_\d{8}_\d{4}\.dump$")
+
+
+def keep_from_environment() -> int:
+    return int(os.environ.get("BACKUP_KEEP") or DEFAULT_KEEP)
 
 
 def run_backup(service, source, *, out_dir: Path, keep: int) -> None:
@@ -29,8 +34,11 @@ def run_backup(service, source, *, out_dir: Path, keep: int) -> None:
     dumps = sorted((p for p in out_dir.iterdir() if AUTOMATIC_DUMP.match(p.name)), key=lambda p: p.name, reverse=True)
     for old in dumps[keep:]:
         print(f"Pruning {old}", flush=True)
-        old.unlink()
-        manifest_path_for(old).unlink(missing_ok=True)
+        try:
+            old.unlink()
+            manifest_path_for(old).unlink(missing_ok=True)
+        except OSError as exc:  # the new backup is already verified; the next run retries
+            print(f"WARNING: could not delete {old}: {exc}", flush=True)
 
 
 def main() -> int:
@@ -40,7 +48,7 @@ def main() -> int:
     out_dir = Path(os.environ.get("BACKUP_DIR") or Path.home() / "ArchetypeNBA-backups")
     try:
         source = DbTarget.from_url(default_database_url())
-        run_backup(build_service(None), source, out_dir=out_dir, keep=int(os.environ.get("BACKUP_KEEP", "7")))
+        run_backup(build_service(None), source, out_dir=out_dir, keep=keep_from_environment())
     except TransferError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return exc.exit_code

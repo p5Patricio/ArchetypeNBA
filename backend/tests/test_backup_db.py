@@ -61,3 +61,28 @@ def test_backup_refuses_to_keep_zero_dumps(tmp_path):
     with pytest.raises(ValueError):
         backup_db.run_backup(FakeService(tmp_path), source=None, out_dir=tmp_path, keep=0)
     assert list(tmp_path.iterdir()) == []
+
+
+def test_backup_survives_an_old_dump_that_cannot_be_deleted(tmp_path, monkeypatch, capsys):
+    for day in (10, 11):
+        _dump(tmp_path, f"202612{day}_0330")
+    real_unlink = backup_db.Path.unlink
+
+    def unlink(self, *args, **kwargs):
+        if self.name == "nba_platform_20261211_0330.dump":
+            raise PermissionError("in use")
+        return real_unlink(self, *args, **kwargs)
+
+    monkeypatch.setattr(backup_db.Path, "unlink", unlink)
+    backup_db.run_backup(FakeService(tmp_path), source=None, out_dir=tmp_path, keep=1)
+
+    assert sorted(p.name for p in tmp_path.glob("*.json")) == [
+        "nba_platform_20261211_0330.manifest.json",
+        "nba_platform_20261223_0330.manifest.json",
+    ]
+    assert "WARNING" in capsys.readouterr().out
+
+
+def test_empty_backup_keep_means_the_default(monkeypatch):
+    monkeypatch.setenv("BACKUP_KEEP", "")
+    assert backup_db.keep_from_environment() == 7
