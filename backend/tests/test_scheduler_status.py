@@ -1,3 +1,4 @@
+import json
 import subprocess
 
 import pytest
@@ -12,6 +13,11 @@ LastTriggerUSec=Sat 2026-11-28 12:00:00 UTC
 SERVICE_OUTPUT = """ActiveState=inactive
 Result=success
 """
+
+
+@pytest.fixture(autouse=True)
+def linux_host(monkeypatch):
+    monkeypatch.setattr(scheduler_status, "_is_windows", lambda: False)
 
 
 def test_scheduler_parses_systemctl_timer_and_service_output(monkeypatch):
@@ -70,3 +76,81 @@ def test_last_odds_quota_comes_from_log_not_api(tmp_path):
     )
 
     assert scheduler_status.latest_odds_credits(log) == 39
+
+
+def _windows_status(monkeypatch, stdout, returncode=0):
+    calls = []
+
+    def fake_run(command, **kwargs):
+        calls.append((command, kwargs))
+        return subprocess.CompletedProcess(command, returncode, stdout=stdout, stderr="")
+
+    monkeypatch.setattr(scheduler_status, "_is_windows", lambda: True)
+    monkeypatch.setattr(scheduler_status.subprocess, "run", fake_run)
+    result = scheduler_status.get_scheduler_status()
+    return {item["name"]: item for item in result["timers"]}, calls
+
+
+def _task(name, **values):
+    return {
+        "name": name,
+        "state": "Ready",
+        "last_run": "2026-12-23T06:00:00Z",
+        "next_run": "2026-12-23T06:15:00Z",
+        "result": 0,
+        **values,
+    }
+
+
+def test_windows_tasks_use_the_same_shape_as_systemd(monkeypatch):
+    timers, calls = _windows_status(
+        monkeypatch,
+        json.dumps(
+            [
+                _task("nba-tick"),
+                _task("nba-news", state="Running", result=267009),
+                _task("nba-rosters", state="Disabled", last_run=None, next_run=None, result=267011),
+                _task("nba-backup", result=1),
+                _task("nba-lineups", result=124),
+            ]
+        ),
+    )
+
+    assert timers["nba-tick"] == {
+        "name": "nba-tick",
+        "status": "ok",
+        "reason": None,
+        "last_run": "2026-12-23T06:00:00+00:00",
+        "next_run": "2026-12-23T06:15:00+00:00",
+        "last_result": "success",
+        "timer_active_state": "active",
+        "service_active_state": "inactive",
+    }
+    assert timers["nba-news"]["last_result"] is None
+    assert timers["nba-news"]["service_active_state"] == "activating"
+    assert timers["nba-rosters"]["last_result"] is None
+    assert timers["nba-rosters"]["last_run"] is None
+    assert timers["nba-rosters"]["timer_active_state"] == "inactive"
+    assert timers["nba-backup"]["last_result"] == "exit-code"
+    assert timers["nba-lineups"]["last_result"] == "timeout"
+    assert timers["nba-injuries"]["status"] == "unavailable"
+    assert timers["nba-injuries"]["reason"] == "unit_not_found"
+    assert set(timers) == set(scheduler_status.TIMER_NAMES)
+    assert len(calls) == 1
+    assert calls[0][1]["shell"] is False
+
+
+def test_windows_single_task_is_not_a_json_list(monkeypatch):
+    timers, _ = _windows_status(monkeypatch, json.dumps(_task("nba-tick")))
+    assert timers["nba-tick"]["status"] == "ok"
+
+
+def test_windows_without_registered_tasks_reports_them_missing(monkeypatch):
+    timers, _ = _windows_status(monkeypatch, "")
+    assert {item["reason"] for item in timers.values()} == {"unit_not_found"}
+
+
+@pytest.mark.parametrize("stdout,returncode", [("", 1), ("not json", 0)])
+def test_windows_query_failure_makes_the_section_unavailable(monkeypatch, stdout, returncode):
+    with pytest.raises(scheduler_status.SchedulerUnavailable, match="Task Scheduler"):
+        _windows_status(monkeypatch, stdout, returncode)

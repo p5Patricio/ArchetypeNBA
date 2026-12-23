@@ -1,6 +1,8 @@
-"""Read-only systemd user timer status and the latest locally recorded odds quota."""
+"""Read-only scheduled job status (systemd user timers or Windows Task Scheduler) and the latest locally recorded odds quota."""
 from collections import deque
 from datetime import datetime, timezone
+import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -20,10 +22,27 @@ TIMER_NAMES = (
     "nba-rosters",
 )
 PROPERTIES = "NextElapseUSecRealtime,LastTriggerUSec,Result,ActiveState,LoadState"
+WINDOWS_QUERY = r"""
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+function Iso($d) { if ($d -and $d.Year -gt 2000) { $d.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') } }
+Get-ScheduledTask | Where-Object TaskPath -eq '\ArchetypeNBA\' | ForEach-Object {
+  $i = $_ | Get-ScheduledTaskInfo
+  [pscustomobject]@{ name = $_.TaskName; state = $_.State.ToString(); last_run = Iso $i.LastRunTime
+    next_run = Iso $i.NextRunTime; result = [int64]$i.LastTaskResult }
+} | ConvertTo-Json -Compress
+"""
+# LastTaskResult: 0x41301 while the task runs, 0x41303 before its first run. Neither is a result.
+WINDOWS_NO_RESULT = {267009, 267011}
+WINDOWS_RESULTS = {0: "success", 124: "timeout"}  # 124: windows_tasks.TIMEOUT_EXIT_CODE
 
 
 class SchedulerUnavailable(Exception):
-    """The host cannot provide systemd user-manager state."""
+    """The host cannot provide the state of its scheduler."""
+
+
+def _is_windows() -> bool:
+    return os.name == "nt"
 
 
 def _unit_present(properties: Optional[dict[str, str]]) -> bool:
@@ -116,13 +135,60 @@ def _latest_capture(session: Optional[Session]) -> Optional[dict]:
     }
 
 
+def _windows_timers(runner: Callable) -> list[dict]:
+    """Task Scheduler state in the same shape and vocabulary as the systemd timers."""
+    try:
+        completed = runner(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", WINDOWS_QUERY],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+            shell=False,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except OSError as exc:
+        raise SchedulerUnavailable("Task Scheduler unavailable") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise SchedulerUnavailable("Task Scheduler timed out") from exc
+    if completed.returncode != 0:
+        raise SchedulerUnavailable("Task Scheduler query failed")
+    try:
+        tasks = json.loads(completed.stdout or "[]")
+    except ValueError as exc:
+        raise SchedulerUnavailable("Task Scheduler answer is not valid") from exc
+    by_name = {task["name"]: task for task in (tasks if isinstance(tasks, list) else [tasks])}
+
+    timers = []
+    for name in TIMER_NAMES:
+        task = by_name.get(name)
+        result = task["result"] if task else None
+        timers.append(
+            {
+                "name": name,
+                "status": "ok" if task else "unavailable",
+                "reason": None if task else "unit_not_found",
+                "last_run": parse_systemd_timestamp(task["last_run"]) if task else None,
+                "next_run": parse_systemd_timestamp(task["next_run"]) if task else None,
+                "last_result": (
+                    None if task is None or result in WINDOWS_NO_RESULT else WINDOWS_RESULTS.get(result, "exit-code")
+                ),
+                "timer_active_state": ("inactive" if task["state"] == "Disabled" else "active") if task else None,
+                "service_active_state": ("activating" if task["state"] == "Running" else "inactive") if task else None,
+            }
+        )
+    return timers
+
+
 def get_scheduler_status(
     *,
     session: Optional[Session] = None,
     runner: Optional[Callable] = None,
 ) -> dict:
-    """Read each timer and its oneshot service independently with short subprocess timeouts."""
+    """Read every scheduled job with short subprocess timeouts."""
     runner = runner or subprocess.run
+    if _is_windows():
+        return {"timers": _windows_timers(runner), "last_capture": _latest_capture(session)}
     timers = []
     for name in TIMER_NAMES:
         timer = _show_systemd(f"{name}.timer", runner)

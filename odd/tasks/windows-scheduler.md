@@ -1,0 +1,31 @@
+# Native Windows scheduler
+
+Objective: run the seven scheduled jobs on native Windows so production can leave WSL.
+Branch: `feat/windows-scheduler` (worktree `../ArchetypeNBA-worktrees/windows-scheduler`). Delivery: `ask-on-risk`. Runner: `python -m pytest tests -q -p no:cacheprovider` from `backend/`.
+
+## Specs
+
+- **S1** The seven systemd timers get one Windows task each, with the same schedule and time limit. A test compares both definitions.
+- **S2** Jobs never show a window (AGENTS.md rule 4), keep their output in `logs/<job>.log`, and are killed with their children when they exceed the time limit.
+- **S3** The dashboard shows last run, next run and last result from Task Scheduler. Linux behavior does not change. Missing values stay missing.
+- **S4** Telegram status writes are serialized between processes on Windows, as `fcntl` does on Linux.
+- **S5** `backup_db.py` does what `backup_db_wsl.sh` does: export, verify, keep the newest `BACKUP_KEEP` (7) automatic dumps, never touch hand-named ones.
+- **S6** Registering tasks on the machine is a separate step that needs the owner's approval.
+
+## Tasks
+
+| ID | Specs | Route | Status |
+|----|-------|-------|--------|
+| T1 | S1 S2 S6 | inline | done |
+| T2 | S3 | inline | done |
+| T3 | S4 | inline | done |
+| T4 | S5 | inline | done |
+| T5 | all | docs, inline | done |
+
+## Log
+
+- L1 (2026-12-22, owner): "Pues eliminaremos WSL. Al menos el Ubuntu, porque Docker sí lo utilizó."
+- L2 (2026-12-23, owner): "Sí, arrancá" to adapting ArchetypeNBA to Windows in a new branch.
+- L3 Baseline on Windows: 1239 passed, 7 failed (1 known on Linux too, 4 timeouts under load that pass alone, 2 POSIX permission assertions).
+- L4 (2026-12-23) Full suite on Windows, four shards: 1271 passed, 1 skipped, 1 failed (`test_populated_league_returns_full_structure`, also fails on Linux). The seven definitions pass Task Scheduler validation (validate-only, nothing registered). A real `nba-backup` run through `pythonw.exe` exported and verified 1,803,997 rows and opened no window.
+- Next: independent verification, then the cutover in `docs/WINDOWS.md` with the owner's approval.
