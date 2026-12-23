@@ -1,3 +1,5 @@
+import json
+import os
 import re
 import subprocess
 import sys
@@ -102,6 +104,31 @@ def test_run_job_keeps_output_and_exit_code(tmp_path):
     assert code == 3
     assert "señal []" in log
     assert "bad" in log
+
+
+PROBE = """
+import ctypes, json, sys
+from ctypes import wintypes
+
+class State(ctypes.Structure):
+    _fields_ = [("Version", wintypes.ULONG), ("ControlMask", wintypes.ULONG), ("StateMask", wintypes.ULONG)]
+
+state = State(1, 0, 0)
+get = ctypes.WinDLL("kernel32").GetProcessInformation
+get.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+assert get(wintypes.HANDLE(-1), 4, ctypes.byref(state), ctypes.sizeof(state))
+print("PROBE" + json.dumps([sys.prefix, state.ControlMask, state.StateMask]))
+"""
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows power throttling")
+def test_job_runs_at_full_speed_inside_the_same_environment(tmp_path):
+    windows_tasks.run_job(_job(tmp_path, PROBE), backend_dir=tmp_path, logs_dir=tmp_path / "logs")
+
+    log = (tmp_path / "logs" / "nba-test.log").read_text(encoding="utf-8")
+    prefix, control, state = json.loads(log.split("PROBE")[1].splitlines()[0])
+    assert Path(prefix) == Path(sys.prefix)
+    assert (control, state) == (1, 0)  # throttling is controlled by us, and off
 
 
 def test_run_job_kills_the_whole_tree_on_timeout(tmp_path):

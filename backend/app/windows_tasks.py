@@ -13,7 +13,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
-from typing import Callable, List, Optional, TextIO, Tuple
+from typing import Callable, Dict, List, Optional, TextIO, Tuple
 from xml.sax.saxutils import escape
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -125,16 +125,41 @@ def unregister_tasks(*, runner: Callable = subprocess.run) -> None:
         _schtasks(["/Delete", "/TN", TASK_FOLDER + job.name, "/F"], runner)
 
 
-def _console_python() -> str:
-    """python.exe next to the running pythonw.exe: scripts that print need a real stdout."""
-    executable = Path(sys.executable)
-    if executable.name.lower() == "pythonw.exe":
-        return str(executable.with_name("python.exe"))
-    return str(executable)
+def _python_command() -> Tuple[str, Dict[str, str]]:
+    """Interpreter for a job (python.exe, because scripts that print need a real stdout) and its extra environment.
+
+    On Windows a virtualenv python.exe only launches the base interpreter as a second process. Start the base one
+    directly, as multiprocessing does, so that its handle is the job itself.
+    """
+    if os.name != "nt":
+        return sys.executable, {}
+    base = Path(getattr(sys, "_base_executable", sys.executable)).with_name("python.exe")
+    return str(base), {"__PYVENV_LAUNCHER__": str(Path(sys.executable).with_name("python.exe"))}
+
+
+def _use_full_speed(process: subprocess.Popen) -> None:
+    """Opt out of power throttling.
+
+    Windows treats what Task Scheduler starts as background work and keeps it on the efficiency cores, about three
+    times slower on the production PC. Children do not inherit the setting. Failing to set it only costs speed.
+    """
+    if os.name != "nt":
+        return
+    import ctypes
+    from ctypes import wintypes
+
+    class PowerThrottlingState(ctypes.Structure):
+        _fields_ = [("Version", wintypes.ULONG), ("ControlMask", wintypes.ULONG), ("StateMask", wintypes.ULONG)]
+
+    process_power_throttling, execution_speed = 4, 1
+    state = PowerThrottlingState(1, execution_speed, 0)
+    set_information = ctypes.WinDLL("kernel32").SetProcessInformation
+    set_information.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    set_information(int(process._handle), process_power_throttling, ctypes.byref(state), ctypes.sizeof(state))
 
 
 def _kill_tree(process: subprocess.Popen) -> None:
-    if os.name == "nt":  # a venv python.exe is a launcher, so killing only the direct child leaves the job alive
+    if os.name == "nt":  # killing only the direct child would leave its own children alive
         subprocess.run(
             ["taskkill", "/PID", str(process.pid), "/T", "/F"],
             capture_output=True,
@@ -169,16 +194,18 @@ def run_job(job: ScheduledJob, *, backend_dir: Path = BACKEND_DIR, logs_dir: Pat
             log.flush()
 
         note("start")
+        python, extra_env = _python_command()
         process = subprocess.Popen(
-            [_console_python(), "-u", str(backend_dir / "scripts" / job.script), *job.args],
+            [python, "-u", str(backend_dir / "scripts" / job.script), *job.args],
             cwd=backend_dir,
-            env={**os.environ, "PYTHONUTF8": "1"},
+            env={**os.environ, **extra_env, "PYTHONUTF8": "1"},
             stdin=subprocess.DEVNULL,
             stdout=log,
             stderr=subprocess.STDOUT,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             start_new_session=os.name != "nt",
         )
+        _use_full_speed(process)
         try:
             code = process.wait(timeout=job.timeout_seconds)
         except subprocess.TimeoutExpired:
