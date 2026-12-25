@@ -104,6 +104,10 @@
   --focus-ring: var(--deep-ink);
 }
 
+[data-surface="betting"] p {
+  text-wrap: pretty;
+}
+
 /* Overscroll and the strip beside a short page. */
 html:has([data-surface="betting"]) {
   background: #141a19;
