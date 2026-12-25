@@ -125,6 +125,8 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
         return (
           r.label.es.toLowerCase().includes(q) ||
           r.label.en.toLowerCase().includes(q) ||
+          r.navLabel?.es.toLowerCase().includes(q) ||
+          r.navLabel?.en.toLowerCase().includes(q) ||
           MODE_THEME[m].label.es.toLowerCase().includes(q) ||
           MODE_THEME[m].label.en.toLowerCase().includes(q)
         );
@@ -212,7 +214,7 @@ export function CommandPalette({ isOpen, onClose, seasonId }: CommandPaletteProp
                     >
                       <span className="flex items-center gap-3">
                         <Icon name={route.icon} className={`h-4 w-4 ${theme.accentText}`} />
-                        <span className="text-body font-bold text-text-primary">{route.label[language]}</span>
+                        <span className="text-body font-bold text-text-primary">{((mode === "betting" && route.navLabel) || route.label)[language]}</span>
                       </span>
                       <Icon name="arrowRight" className="h-4 w-4 text-text-muted transition group-hover:text-text-secondary" />
                     </button>

@@ -108,6 +108,11 @@
   text-wrap: pretty;
 }
 
+/* The shared dialogs cover the page with a solid surface; here the page stays visible behind them. */
+[data-surface="betting"] .fixed.inset-0 {
+  background: rgb(8 12 12 / 0.6);
+}
+
 /* Overscroll and the strip beside a short page. */
 html:has([data-surface="betting"]) {
   background: #141a19;
@@ -167,6 +172,10 @@ html[data-theme="light"]:has([data-surface="betting"]) {
 }
 .bt-button:hover {
   background: var(--track);
+}
+.bt-button:active {
+  background: var(--mut);
+  color: var(--plane);
 }
 .bt-button[data-strong] {
   background: var(--ink);

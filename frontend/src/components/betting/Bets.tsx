@@ -99,7 +99,7 @@ function Season({ strategy }: { strategy: string }) {
                 <span className="mt-2 block text-lg text-mut">{c.home.seasonNote(record.settled)}</span>
               </p>
               <SeasonSteps steps={seasonSteps(days)} />
-              <dl className="bt-num mt-6 grid grid-cols-[1fr_auto] gap-y-1.5">
+              <dl className="bt-num mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 [&_dt]:whitespace-nowrap">
                 <dt className="text-mut">{c.bets.hits}</dt>
                 <dd className="text-right">{c.bets.record(record.won, record.lost, record.push)}</dd>
                 <dt className="text-mut">{c.bets.perUnit}</dt>

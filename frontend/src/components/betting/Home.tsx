@@ -26,13 +26,13 @@ export function Home() {
       <div className="flex flex-col max-lg:contents">
         <Today />
         <LastDay />
+        <Headlines />
       </div>
       <div className="flex flex-col max-lg:contents">
         <Season />
         <Evidence />
+        <Absences />
       </div>
-      <Headlines />
-      <Absences />
     </div>
   );
 }
@@ -60,7 +60,7 @@ function Today() {
 
   if (!ready) {
     return (
-      <Plane level={1} title={c.home.title} className="flex-1">
+      <Plane level={1} title={c.home.title}>
         {weekState.error && !weekState.loading ? <Failure message={weekState.error} onRetry={weekState.retry} /> : <Loading rows={5} height="4.5rem" />}
       </Plane>
     );
@@ -68,18 +68,20 @@ function Today() {
 
   const shown = todays.length ? todays : next.filter((game) => game.day === nextDay);
   return (
-    <Plane level={1} title={c.home.today(todays.length)} note={`${c.home.hello} ${todayLine(todays, now, nextDay, recent.data !== undefined)}`} className="flex-1">
+    <Plane level={1} title={c.home.today(todays.length)} note={`${c.home.hello} ${todayLine(todays, now, nextDay, recent.data !== undefined)}`}>
       {overdue ? <p className="mt-3 font-semibold">{c.home.overdue(overdue)}</p> : null}
       {weekState.error && !weekState.loading && !weekState.data ? <Failure message={weekState.error} onRetry={weekState.retry} /> : null}
-      <ul className="mt-5 divide-y divide-rule border-t border-rule">
-        {shown.map((game) => (
-          <li key={game.id}>
-            <Link href={`/week?game=${game.id}`} className="block hover:bg-plane-2">
-              <GameLine game={game} />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {shown.length ? (
+        <ul className="mt-5 divide-y divide-rule border-t border-rule">
+          {shown.map((game) => (
+            <li key={game.id}>
+              <Link href={`/week?game=${game.id}`} className="block hover:bg-plane-2">
+                <GameLine game={game} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </Plane>
   );
 
@@ -162,13 +164,13 @@ function Evidence() {
   const { c } = useCopy();
   const summary = useResource(dashboardSummary);
   return (
-    <Plane tone="deep" className="flex-1 lg:pt-0">
+    <Plane tone="deep" className="lg:pt-0">
       <div>
         <Async
           of={summary}
           fallback={
             <>
-              <h2 className="bt-head">{c.common.model}, {c.common.market.toLowerCase()}</h2>
+              <h2 className="bt-head">{c.bets.brierTitle}</h2>
               <Loading rows={2} height="1.25rem" slow />
             </>
           }
@@ -235,7 +237,7 @@ function Headlines() {
   const { c } = useCopy();
   const summary = useResource(dashboardSummary);
   return (
-    <Plane title={c.home.headlines} action={<TextLink href="/news">{c.home.moreNews}</TextLink>}>
+    <Plane className="flex-1 max-lg:order-1" title={c.home.headlines} action={<TextLink href="/news">{c.home.moreNews}</TextLink>}>
       <Async of={summary} fallback={<Loading rows={5} slow />}>
         {({ news }) => {
           const items = news.status === "ok" ? news.data.items.filter((item) => item.title && item.url).slice(0, 5) : [];
@@ -255,7 +257,7 @@ function Absences() {
   const { weekState, todays } = useTodayGames();
   const reportAt = todays.find((game) => game.detail?.injury_snapshot_timestamp)?.detail?.injury_snapshot_timestamp;
   return (
-    <Plane tone="plane2" title={c.home.absences}>
+    <Plane className="flex-1 max-lg:order-1" tone="plane2" title={c.home.absences}>
       <Async of={weekState} fallback={<Loading rows={5} />}>
         {() => {
           const absences = heaviestAbsences(todays, 6);
@@ -277,7 +279,7 @@ function Absences() {
               {reportAt ? <p className="bt-small mt-3 text-mut">{c.home.absencesNote(`${longDate(reportAt, lang)}, ${clock(reportAt)}`)}</p> : null}
             </>
           ) : (
-            <p className="mt-3 text-mut">{c.home.noAbsences}</p>
+            <p className="mt-3 text-mut">{todays.length ? c.home.noAbsences : c.home.today(0)}</p>
           );
         }}
       </Async>

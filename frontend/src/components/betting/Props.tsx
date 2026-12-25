@@ -56,6 +56,7 @@ function Empty({ data }: { data: TodayPropsResponse }) {
 function Analyze() {
   const { c } = useCopy();
   const dialog = useRef<HTMLDialogElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
   const [telegram, setTelegram] = useState(true);
   const [running, setRunning] = useState(false);
   const [failure, setFailure] = useState<{ quota: boolean; detail: string } | null>(null);
@@ -75,9 +76,15 @@ function Analyze() {
     }
   };
 
+  // Leaving costs nothing, so the focus starts there and not on the option that spends credits.
+  const open = () => {
+    dialog.current?.showModal();
+    cancel.current?.focus();
+  };
+
   return (
     <div className="mt-5">
-      <button type="button" className="bt-button" disabled={running} onClick={() => dialog.current?.showModal()}>
+      <button type="button" className="bt-button" disabled={running} onClick={open}>
         {running ? c.props.analyzing : c.props.analyze}
       </button>
       {failure ? (
@@ -98,8 +105,7 @@ function Analyze() {
           {c.props.telegram}
         </label>
         <div className="mt-5 flex flex-wrap gap-3">
-          {/* First in order, so it takes the focus: leaving costs nothing. */}
-          <button type="button" className="bt-button" onClick={() => dialog.current?.close()}>
+          <button ref={cancel} type="button" className="bt-button" onClick={() => dialog.current?.close()}>
             {c.props.cancel}
           </button>
           <button type="button" className="bt-button" data-strong="" onClick={run}>

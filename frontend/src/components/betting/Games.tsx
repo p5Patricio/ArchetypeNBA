@@ -111,7 +111,8 @@ export function Games() {
       </Plane>
       {wide ? (
         <section data-tone="plane2" aria-live="polite" className="bg-plane-2">
-          <div className="sticky top-15 max-h-[calc(100vh-3.75rem)] overflow-y-auto p-8">
+          {/* It scrolls on its own and may hold no control, so the keyboard needs a way in. */}
+          <div tabIndex={0} role="region" aria-label={c.games.detail} className="sticky top-15 max-h-[calc(100vh-3.75rem)] overflow-y-auto p-8 focus-visible:-outline-offset-4">
             {selected ? (
               <>
                 <h2 className="bt-title">
