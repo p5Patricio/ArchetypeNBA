@@ -6,6 +6,14 @@ export const REFERENCE_STRATEGY = "flat";
 /** Forward test with its own model; never added to the others. */
 export const LIVE_TEST_STRATEGY = "line_move";
 
+const STRATEGY_ORDER = [REFERENCE_STRATEGY, "kelly_fractional", "kelly_shrunk", "market_edge", "calibrated", LIVE_TEST_STRATEGY];
+
+/** Same order everywhere: the reference first, the live test last, anything new at the end. */
+export function byStrategyOrder(a: string, b: string): number {
+  const rank = (strategy: string) => (STRATEGY_ORDER.indexOf(strategy) + STRATEGY_ORDER.length + 1) % (STRATEGY_ORDER.length + 1);
+  return rank(a) - rank(b) || a.localeCompare(b);
+}
+
 const NICKNAMES: Record<string, string> = {
   ATL: "Hawks", BKN: "Nets", BOS: "Celtics", CHA: "Hornets", CHI: "Bulls", CLE: "Cavaliers", DAL: "Mavericks",
   DEN: "Nuggets", DET: "Pistons", GSW: "Warriors", HOU: "Rockets", IND: "Pacers", LAC: "Clippers", LAL: "Lakers",
@@ -58,6 +66,7 @@ export function groupSelections(bets: PaperBetItem[]): Selection[] {
     group.bets.push(bet);
     groups.set(key, group);
   }
+  for (const group of groups.values()) group.bets.sort((a, b) => byStrategyOrder(a.strategy, b.strategy));
   return [...groups.values()].sort((a, b) => Date.parse(a.commenceTime) - Date.parse(b.commenceTime) || a.gameId - b.gameId);
 }
 
@@ -132,4 +141,43 @@ export function balanceOf(days: GameDay[]): number {
 
 export function settledCount(days: GameDay[]): number {
   return days.reduce((sum, day) => sum + day.won + day.lost + day.push, 0);
+}
+
+export interface BetRecord {
+  settled: number;
+  won: number;
+  lost: number;
+  push: number;
+  pending: number;
+  net: number;
+  /** Result per unit staked, null without settled bets. */
+  perUnit: number | null;
+}
+
+export function recordOf(bets: PaperBetItem[]): BetRecord {
+  const settled = bets.filter((bet) => SETTLED.has(bet.status) && bet.profit_units != null);
+  const count = (status: string) => settled.filter((bet) => bet.status === status).length;
+  const staked = settled.reduce((sum, bet) => sum + bet.stake_units, 0);
+  const net = settled.reduce((sum, bet) => sum + (bet.profit_units ?? 0), 0);
+  return {
+    settled: settled.length,
+    won: count("won"),
+    lost: count("lost"),
+    push: count("push"),
+    pending: bets.filter((bet) => bet.status === "pending").length,
+    net,
+    perUnit: staked > 0 ? net / staked : null,
+  };
+}
+
+/** Bets by date of the game, newest day first; undecided ones included. */
+export function ledgerDays(bets: PaperBetItem[]): { day: string; bets: PaperBetItem[] }[] {
+  const days = new Map<string, PaperBetItem[]>();
+  for (const bet of bets) {
+    const key = dayKey(bet.game.commence_time);
+    days.set(key, [...(days.get(key) ?? []), bet]);
+  }
+  return [...days.entries()]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([day, list]) => ({ day, bets: list.sort((a, b) => Date.parse(a.game.commence_time) - Date.parse(b.game.commence_time) || a.game.id - b.game.id) }));
 }

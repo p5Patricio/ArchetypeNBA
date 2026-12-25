@@ -55,6 +55,13 @@ function keep(key: string, data: unknown, fetchedAt: number) {
   }
 }
 
+/** Puts data obtained by an explicit action where every page reads it. */
+export function storeResource<T>(resource: Resource<T>, data: T) {
+  const fetchedAt = Date.now();
+  publish(resource.key, { data, error: undefined, fetchedAt, loading: false });
+  keep(resource.key, data, fetchedAt);
+}
+
 export function fetchResource<T>(resource: Resource<T>): Promise<void> {
   const { key } = resource;
   const current = running.get(key);
@@ -62,11 +69,7 @@ export function fetchResource<T>(resource: Resource<T>): Promise<void> {
   publish(key, { ...read(key), loading: true });
   const request = resource
     .load()
-    .then((data) => {
-      const fetchedAt = Date.now();
-      publish(key, { data, error: undefined, fetchedAt, loading: false });
-      keep(key, data, fetchedAt);
-    })
+    .then((data) => storeResource(resource, data))
     .catch((error: unknown) => {
       // The last good data stays on screen; the page says it could not be updated.
       publish(key, { ...read(key), error: error instanceof Error ? error.message : String(error), loading: false });

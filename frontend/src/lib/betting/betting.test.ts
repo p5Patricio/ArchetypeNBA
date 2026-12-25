@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import type { PaperBetItem } from "@/lib/api";
-import { balanceOf, gameDays, groupSelections, nickname, pickName, seasonSteps, settledCount } from "./bets";
-import { dayKey, decimal, line, percent, relative, shortDate, signed, signedPercent, weekdayDate } from "./format";
+import { balanceOf, byStrategyOrder, gameDays, groupSelections, ledgerDays, nickname, pickName, recordOf, seasonSteps, settledCount } from "./bets";
+import { bookName, dayKey, decimal, line, percent, relative, shortDate, signed, signedPercent, weekdayDate } from "./format";
 import { systemIssues } from "./status";
 import type { DashboardSummaryResponse } from "@/lib/api";
 
@@ -37,6 +37,12 @@ describe("format", () => {
     expect(dayKey("2026-12-23")).toBe("2026-12-23");
     expect(weekdayDate("2026-12-23", "en")).toBe("Wednesday, December 23");
     expect(shortDate("2026-12-23", "es")).toBe("mié 23 dic");
+  });
+
+  it("names the book, not the feed its price came from", () => {
+    expect(["sgo_bovada", "Bovada (SportsGameOdds)", "bovada"].map(bookName)).toEqual(["Bovada", "Bovada", "Bovada"]);
+    expect(bookName("newbook")).toBe("newbook");
+    expect(bookName(null)).toBe("–");
   });
 
   it("describes distances in both directions", () => {
@@ -83,6 +89,31 @@ describe("bets", () => {
     expect(steps[1].to).toBeCloseTo(-0.8);
     expect(balanceOf(days)).toBeCloseTo(-0.8);
     expect(settledCount(days)).toBe(4);
+  });
+
+  it("keeps one order of strategies and puts unknown ones last", () => {
+    expect(["new_one", "line_move", "calibrated", "flat"].sort(byStrategyOrder)).toEqual(["flat", "calibrated", "line_move", "new_one"]);
+  });
+
+  it("reports the record per unit staked, leaving open and void bets out", () => {
+    const record = recordOf([
+      bet({ status: "won", profit_units: 1, stake_units: 1 }),
+      bet({ status: "lost", profit_units: -0.5, stake_units: 0.5 }),
+      bet({ status: "push", profit_units: 0, stake_units: 0.5 }),
+      bet({ status: "void", profit_units: 0, stake_units: 5 }),
+      bet(),
+    ]);
+    expect(record).toEqual({ settled: 3, won: 1, lost: 1, push: 1, pending: 1, net: 0.5, perUnit: 0.25 });
+    expect(recordOf([]).perUnit).toBeNull();
+  });
+
+  it("lists the ledger from the newest game day, undecided bets included", () => {
+    const days = ledgerDays([
+      bet({ at: "2026-12-22T19:00:00", status: "lost", profit_units: -1 }),
+      bet({ at: "2026-12-25T21:00:00", gameId: 3 }),
+      bet({ at: "2026-12-25T19:00:00", gameId: 2 }),
+    ]);
+    expect(days.map((d) => [d.day, d.bets.map((b) => b.game.id)])).toEqual([["2026-12-25", [2, 3]], ["2026-12-22", [1]]]);
   });
 
   it("falls back to the abbreviation for an unknown team", () => {

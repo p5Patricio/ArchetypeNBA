@@ -90,3 +90,19 @@ export function relative(iso: string | null | undefined, lang: Language, now: nu
   if (minutes < 0) return lang === "es" ? `hace ${amount} ${unit}` : `${amount} ${unit} ago`;
   return lang === "es" ? `en ${amount} ${unit}` : `in ${amount} ${unit}`;
 }
+
+/** American odds as the decimal price used everywhere else: -110 -> 1.909, +150 -> 2.5. */
+export function decimalFromAmerican(odds: number): number {
+  return odds > 0 ? 1 + odds / 100 : 1 + 100 / Math.abs(odds);
+}
+
+const BOOKS: Record<string, string> = {
+  pinnacle: "Pinnacle", draftkings: "DraftKings", fanduel: "FanDuel", betmgm: "BetMGM", williamhill: "William Hill",
+  williamhill_us: "Caesars", caesars: "Caesars", betrivers: "BetRivers", bovada: "Bovada", espnbet: "ESPN BET", fanatics: "Fanatics", unibet: "Unibet", pointsbet: "PointsBet",
+};
+
+/** Display name of a sportsbook. "sgo_bovada" and "Bovada (SportsGameOdds)" name the feed too, which is not the book. */
+export function bookName(key: string | null | undefined): string {
+  if (!key) return MISSING;
+  return BOOKS[key.toLowerCase().replace(/^(sgo|op)_/, "")] ?? key.replace(/ \(.*\)$/, "");
+}
