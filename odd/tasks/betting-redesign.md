@@ -31,12 +31,12 @@ Routes: `/` Summary, `/week` Games, `/paper` Bets, `/league` Models, `/props` Pr
 
 ## Tasks
 
-- [ ] T1 S1 S3 S5 shell, scoped tokens, copy module, data helpers with tests - inline
-- [ ] T2 S2 S7 dashboard - inline
-- [ ] T3 S4 Games and Bets - inline
-- [ ] T4 S4 S7 Models, Props, News, System; remove dead components - inline
-- [ ] T5 S5 S8 visual comparison of the laboratory, responsive, themes, states, accessibility - inline
-- [ ] T6 docs (`AGENTS.md`, `docs/ARCHITECTURE.md`) - inline
+- [x] T1 S1 S3 S5 shell, scoped tokens, copy module, data helpers with tests - inline - 427e076
+- [x] T2 S2 S7 dashboard - inline - 41e9bfd
+- [x] T3 S4 Games and Bets - inline - ad18cb4
+- [x] T4 S4 S7 Models, Props, News, System; remove dead components - inline - 32a95ab, f61798d
+- [x] T5 S5 S8 visual comparison of the laboratory, responsive, themes, states, accessibility - inline - 69b0164
+- [x] T6 docs (`AGENTS.md`, `docs/ARCHITECTURE.md`) - inline - the docs commit that closes this file
 
 ## Log
 
@@ -44,3 +44,7 @@ Routes: `/` Summary, `/week` Games, `/paper` Bets, `/league` Models, `/props` Pr
 - L2 (2026-12-25) Baseline: `/` 4,168 px tall at 1440 with scheduled jobs taking more room than performance; `/paper` 27,646 px tall and 88 px of sideways scroll on a phone; the same pick repeated once per strategy; a challenger with 423 of 150 games labelled "insufficient data".
 - L3 (2026-12-25) Previews use a read-only proxy in front of the production API (GET only, props refresh and every betting POST blocked). No credits spent, no database access.
 - L4 (2026-12-25) `profit_units` grouped by `settled_at` hides game days (results are settled in batches), so the season steps group by the game's own date.
+- L5 (2026-12-25) Decisions while building: copy lives in `lib/betting/copy.ts`, because `translations.ts` belongs to the laboratory; the result colours changed after a colour-blindness check; the dashboard lists only the reference strategy as chips and counts the others in words; the two columns of the dashboard flow independently, so a day without games leaves no hole.
+- L6 (2026-12-25) Removed: the 25 components only the old betting pages used. Kept although nothing imports them now: `components/ui/{Badge,Card,EmptyState,ErrorState,Skeleton,StatTile}` and `components/charts` (generic kits), and `HistoricalComps`, already unused before this branch.
+- L7 (2026-12-25) Evidence on the production build: typecheck, 37 vitest tests, icon check and build pass, lint has 0 errors (6 warnings in laboratory files). axe finds no WCAG A/AA violation on the 7 routes at 1440 and 390 px in both themes. No sideways scroll from 320 to 1440 px. 17 scripted interactions pass (keyboard, deep links, dialogs, quota refusal, phone sheet). Failing, hanging and empty responses were simulated in the browser. Laboratory: 25 of 26 before/after screenshots are pixel-identical; `/teams` in light differs by two logos that had not loaded in the "before" shot.
+- L8 (2026-12-25) Not verified: a screen reader, a physical phone, and `/props` with a real stored analysis (there was none; sample data was used in the preview only). Next step: the owner approves merge, push and deploy (`docs/WINDOWS.md`).

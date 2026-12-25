@@ -398,7 +398,7 @@ Free historical lines (SBRO archive 2007-08..2023-01-16 with open and close; Kag
   - Matches stored market quotes: Pinnacle's de-vigged sharp probability (fair reference), best available price per side with bookmaker key and quote age in minutes.
   - Line-shopping and edge evaluation: computes model edge against Pinnacle fair close, and a read-only "would qualify" candidate flag per side using `analytics.betting_policy.evaluate_candidate` (flat strategy, edge $\ge$ 2 pp, EV $\ge$ 2%) with plain-language skip reasons when not eligible.
   - Official injury report: attaches non-Available players with status and reasons from the latest `injury_report_snapshot` per team, plus snapshot timestamp and a stale flag (older than 36 h). Empty database returns status 200 with `[]`.
-- **Frontend page `/week`**: Next.js responsive page organized by day sections with game cards, team logos, model vs market win probability comparison bars, best available odds, candidate paper bet badges, team injury drawers, quote age warnings, day/team filters, and candidate-only toggle. Never gives betting advice (paper trading only). Accessible down to 360 px width.
+- **Frontend page `/week`** ("Games"): games by day with model and market probability, the simulated bets on each game and, on selection (`?game=<id>`), best prices, bets by strategy, injuries and quote age. Never gives betting advice (paper trading only).
 
 ### Qualitative Gemini AI Layer
 
@@ -426,7 +426,7 @@ Notes:
 - The frontend is served with `next start`, so it needs `npm run build` first. The API address (`NEXT_PUBLIC_API_BASE`, default `http://localhost:8000`) is inlined at build time; how the production PC sets it for port 38921 is **unverified** (the repository scripts do not set it).
 - In development use `python -m uvicorn app.main:app --reload --port 8000` from `backend/` and `npm run dev` (port 3000) from `frontend/`.
 - The "shutdown" button in the UI calls `POST /api/v1/system/shutdown`, which only accepts the dashboard's own origin. Routes that spend quota or write data (`/props/run-analysis`, `/props/today`, `/data/update`, `/cluster/init`) refuse requests from other websites (`reject_foreign_origin`), but local scripts are not authenticated: keep the backend bound to `127.0.0.1`.
-- The home page (`/`) is the betting dashboard, backed by `GET /api/v1/dashboard/summary` (read-only, 60 s process-local cache). It needs no extra service: the news and roster cards read `~/ArchetypeNBA-data/cache/`, the Telegram card reads `logs/telegram_status.json`, and the timer card runs `systemctl --user show` on Linux and queries Task Scheduler on Windows ([`WINDOWS.md`](WINDOWS.md)).
+- The home page (`/`) is the betting dashboard, backed by `GET /api/v1/dashboard/summary` (read-only, 60 s process-local cache). It needs no extra service: the news and roster sections read `~/ArchetypeNBA-data/cache/`, the Telegram status (`/system`) reads `logs/telegram_status.json`, and the scheduled-task list (`/system`) runs `systemctl --user show` on Linux and queries Task Scheduler on Windows ([`WINDOWS.md`](WINDOWS.md)).
 
 ## 7. Linux and macOS
 
