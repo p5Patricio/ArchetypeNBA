@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import type { DashboardSummaryResponse } from "@/lib/api";
-import { balanceOf, gameDays, LIVE_TEST_STRATEGY, pickName, REFERENCE_STRATEGY, seasonSteps, settledCount } from "@/lib/betting/bets";
+import { balanceOf, byStrategyOrder, gameDays, LIVE_TEST_STRATEGY, pickName, REFERENCE_STRATEGY, seasonSteps, settledCount } from "@/lib/betting/bets";
 import { bankroll, dashboardSummary, pendingBets, recentBets, referenceBets, week } from "@/lib/betting/data";
-import { clock, dayKey, longDate, relative, signed, weekdayDate } from "@/lib/betting/format";
+import { clock, dayKey, longDate, signed, weekdayDate } from "@/lib/betting/format";
 import { buildGames, heaviestAbsences, type GameView } from "@/lib/betting/games";
 import { useNow, useResource } from "@/lib/betting/useResource";
 import { ErrorBars, SeasonSteps } from "./charts";
+import { HeadlineList } from "./News";
 import { GameLine } from "./picks";
 import { Async, Failure, Loading, Plane, TextLink, toneOf } from "./ui";
 import { useCopy } from "./useCopy";
@@ -207,7 +208,7 @@ function Strategies() {
           <ul className="bt-num mt-3 divide-y divide-rule border-t border-rule">
             {Object.entries(series)
               .map(([strategy, points]) => ({ strategy, settled: points.length, net: points.at(-1)?.cumulative_profit_units ?? null }))
-              .sort((a, b) => Number(b.strategy === REFERENCE_STRATEGY) - Number(a.strategy === REFERENCE_STRATEGY) || b.settled - a.settled)
+              .sort((a, b) => byStrategyOrder(a.strategy, b.strategy))
               .map(({ strategy, settled, net }) => (
                 <li key={strategy}>
                   <Link href={`/paper?strategy=${strategy}`} className="flex min-h-11 items-center gap-3 hover:bg-plane-2">
@@ -231,28 +232,15 @@ function Strategies() {
 }
 
 function Headlines() {
-  const { c, lang } = useCopy();
+  const { c } = useCopy();
   const summary = useResource(dashboardSummary);
-  const now = useNow();
   return (
     <Plane title={c.home.headlines} action={<TextLink href="/news">{c.home.moreNews}</TextLink>}>
       <Async of={summary} fallback={<Loading rows={5} slow />}>
         {({ news }) => {
           const items = news.status === "ok" ? news.data.items.filter((item) => item.title && item.url).slice(0, 5) : [];
           return items.length ? (
-            <ul className="mt-3 divide-y divide-rule border-t border-rule">
-              {items.map((item) => (
-                <li key={item.url}>
-                  <a href={item.url!} target="_blank" rel="noreferrer" className="block py-3 hover:bg-plane-2">
-                    <span className="font-semibold">{item.title}</span>
-                    <span className="bt-small block text-mut">
-                      {[item.source, relative(item.published_at, lang, now)].filter(Boolean).join(", ")}
-                      <span className="sr-only"> ({c.news.newTab})</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <HeadlineList items={items} />
           ) : (
             <p className="mt-3 text-mut">{c.home.noHeadlines}</p>
           );
