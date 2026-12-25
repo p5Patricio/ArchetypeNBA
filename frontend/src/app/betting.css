@@ -1,0 +1,214 @@
+/*
+ * Bet tracking surface. Everything here is scoped to [data-surface="betting"]; the laboratory
+ * never matches it. Solid planes that touch each other: no cards, shadows, gradients or radii.
+ *
+ * Colour has one meaning each: sand = in play, green/brick = won/lost. The rest is neutral.
+ * The green and the brick differ in lightness too, so they stay apart for a colour-blind reader.
+ */
+@theme inline {
+  --color-ground: var(--ground);
+  --color-plane: var(--plane);
+  --color-plane-2: var(--plane-2);
+  --color-ink: var(--ink);
+  --color-mut: var(--mut);
+  --color-rule: var(--rule);
+  --color-track: var(--track);
+  --color-play: var(--play);
+  --color-play-ink: var(--play-ink);
+  --color-win: var(--win);
+  --color-loss: var(--loss);
+}
+
+[data-surface="betting"] {
+  --ground: #141a19;
+  --plane: #1f2726;
+  --plane-2: #29322f;
+  --deep: #0e1312;
+  --deep-ink: #e9efed;
+  --deep-mut: #9aaba6;
+  --deep-rule: #2c3735;
+  --deep-track: #3a4643;
+  --deep-win: #93dcb9;
+  --deep-loss: #e57f66;
+  --ink: #e6ecea;
+  --mut: #a3b0ac;
+  --rule: #35403e;
+  --track: #43504d;
+  --play: #cdb67c;
+  --play-ink: #211b0a;
+  --win: #93dcb9;
+  --loss: #e57f66;
+
+  /* Shared pieces (command palette, shutdown dialog) read the global tokens. */
+  --background: var(--ground);
+  --surface-1: var(--plane);
+  --surface-2: var(--plane-2);
+  --surface-3: var(--plane-2);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink);
+  --text-muted: var(--mut);
+  --accent: var(--ink);
+  --on-accent: var(--plane);
+  --danger: var(--loss);
+  --success: var(--win);
+  --border-subtle: var(--rule);
+  --border-strong: var(--mut);
+  --focus-ring: var(--ink);
+  --shadow-soft-value: none;
+  --shadow-raised-value: none;
+  --radius-card-value: 0;
+  --radius-xs-value: 0;
+  --radius-sm-value: 0;
+  --radius-md-value: 0;
+  --radius-lg-value: 0;
+  --radius-xl-value: 0;
+
+  min-height: 100vh;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-betting), "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: normal;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+[data-theme="light"] [data-surface="betting"] {
+  --ground: #d5dcda;
+  --plane: #f4f6f5;
+  --plane-2: #e3e8e6;
+  --deep: #22302f;
+  --deep-mut: #a3b3af;
+  --deep-rule: #3a4a48;
+  --deep-track: #4a5b58;
+  --ink: #1b2524;
+  --mut: #51605c;
+  --rule: #cfd7d5;
+  --track: #c3cdca;
+  --play: #e2cd98;
+  --play-ink: #2b2410;
+  --win: #2a7355;
+  --loss: #7f2619;
+}
+
+/* On the dark plane the same names point at the values that read there. */
+[data-surface="betting"] [data-tone="deep"] {
+  --plane: var(--deep);
+  --plane-2: var(--deep-rule);
+  --ink: var(--deep-ink);
+  --mut: var(--deep-mut);
+  --rule: var(--deep-rule);
+  --track: var(--deep-track);
+  --win: var(--deep-win);
+  --loss: var(--deep-loss);
+  --border-subtle: var(--deep-rule);
+  --focus-ring: var(--deep-ink);
+}
+
+/* Overscroll and the strip beside a short page. */
+html:has([data-surface="betting"]) {
+  background: #141a19;
+  scroll-padding-top: 5rem;
+}
+html[data-theme="light"]:has([data-surface="betting"]) {
+  background: #d5dcda;
+}
+
+.bt-title {
+  font-size: clamp(1.75rem, 1.5rem + 1vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.bt-head {
+  font-size: 1.375rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.bt-small {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.bt-figure {
+  font-size: clamp(4rem, 2.6rem + 4vw, 5.75rem);
+  font-weight: 750;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.bt-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.bt-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Solid buttons. 44 px tall: they are also used with a thumb. */
+.bt-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1rem;
+  background: var(--plane-2);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.bt-button:hover {
+  background: var(--track);
+}
+.bt-button[data-strong] {
+  background: var(--ink);
+  color: var(--plane);
+}
+.bt-button[data-strong]:hover {
+  background: var(--mut);
+}
+.bt-button[aria-pressed="true"],
+.bt-button[aria-current="true"] {
+  background: var(--ink);
+  color: var(--plane);
+}
+.bt-button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.bt-field {
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0 0.75rem;
+  background: var(--plane-2);
+  color: var(--ink);
+  font-weight: 600;
+}
+.bt-field option {
+  background: var(--plane);
+  color: var(--ink);
+}
+
+.bt-sheet {
+  width: 100%;
+  max-width: none;
+  margin: auto 0 0;
+  padding: 0 0 env(safe-area-inset-bottom);
+  background: var(--plane);
+  color: var(--ink);
+}
+.bt-dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  margin: auto;
+  background: var(--plane);
+  color: var(--ink);
+}
+.bt-sheet::backdrop,
+.bt-dialog::backdrop {
+  background: rgb(8 12 12 / 0.6);
+}

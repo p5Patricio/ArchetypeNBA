@@ -1,11 +1,16 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import { BettingShell } from "@/components/betting/BettingShell";
 import { Sidebar } from "@/components/Sidebar";
 import { ShutdownModal } from "@/components/ShutdownModal";
 import { usePreferences } from "@/context/PreferencesContext";
+import { isBettingRoute } from "@/lib/modes";
+import { AppShellContext, type AppShellContextValue, type ThemeMode } from "./shellContext";
 
-type ThemeMode = "dark" | "light";
+export { useAppShell } from "./shellContext";
+
 const THEME_STORAGE_KEY = "archetype_nba_theme";
 const themeListeners = new Set<() => void>();
 
@@ -48,23 +53,9 @@ function applyAndPersistTheme(next: ThemeMode) {
   themeListeners.forEach((listener) => listener());
 }
 
-interface AppShellContextValue {
-  openMobileMenu: () => void;
-  closeMobileMenu: () => void;
-  openShutdown: () => void;
-  toggleCollapsed: () => void;
-}
-
-const AppShellContext = createContext<AppShellContextValue | null>(null);
-
-export function useAppShell() {
-  const context = useContext(AppShellContext);
-  if (!context) throw new Error("useAppShell must be used inside AppShell");
-  return context;
-}
-
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = usePreferences();
+  const pathname = usePathname();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isShutdownOpen, setIsShutdownOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -120,9 +111,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       toggleCollapsed: () => {
         setCollapsed((previous) => !previous);
       },
+      theme,
+      setTheme: applyAndPersistTheme,
     }),
-    [],
+    [theme],
   );
+
+  // Two products, two shells: bet tracking never shows the laboratory's sidebar or background.
+  if (isBettingRoute(pathname)) {
+    return (
+      <AppShellContext.Provider value={contextValue}>
+        <BettingShell>
+          {children}
+          <ShutdownModal isOpen={isShutdownOpen} onClose={() => setIsShutdownOpen(false)} />
+        </BettingShell>
+      </AppShellContext.Provider>
+    );
+  }
 
   return (
     <AppShellContext.Provider value={contextValue}>
