@@ -1,5 +1,5 @@
-import DashboardHome from "@/components/dashboard/DashboardHome";
+import { Home } from "@/components/betting/Home";
 
-export default function Home() {
-  return <DashboardHome />;
+export default function Page() {
+  return <Home />;
 }
