@@ -20,6 +20,8 @@ export interface ModeRoute {
   mode: AppMode;
   label: Bilingual;
   icon: IconName;
+  /** Shorter name used by the bet tracking bar; the laboratory sidebar prints `label`. */
+  navLabel?: Bilingual;
   /** Listed in the sidebar and the command palette (false for detail routes such as /player/[name]). */
   nav: boolean;
   /** "exact" only matches the path itself (used for "/"); "prefix" also matches nested paths. */
@@ -43,12 +45,15 @@ export const MODE_ROUTES: ModeRoute[] = [
   { href: "/player", mode: "analysis", label: { es: "Scouting Lab de Jugador", en: "Player Scouting Lab" }, icon: "player", nav: false, match: "prefix" },
 
   // ---- Betting (paper trading) --------------------------------------------
-  { href: "/", mode: "betting", label: { es: "Panel", en: "Dashboard" }, icon: "dashboard", nav: true, match: "exact" },
-  { href: "/betting", mode: "betting", label: { es: "Hub de Apuestas", en: "Betting Hub" }, icon: "betting", nav: true, match: "prefix" },
-  { href: "/week", mode: "betting", label: { es: "Semana", en: "Week" }, icon: "schedule", nav: true, match: "prefix" },
-  { href: "/paper", mode: "betting", label: { es: "Paper Trading", en: "Paper Trading" }, icon: "paper", nav: true, match: "prefix" },
-  { href: "/league", mode: "betting", label: { es: "Model League", en: "Model League" }, icon: "league", nav: true, match: "prefix" },
-  { href: "/props", mode: "betting", label: { es: "Player Props (experimental)", en: "Player Props (experimental)" }, icon: "props", nav: true, match: "prefix" },
+  { href: "/", mode: "betting", label: { es: "Panel", en: "Dashboard" }, navLabel: { es: "Resumen", en: "Summary" }, icon: "dashboard", nav: true, match: "exact" },
+  { href: "/week", mode: "betting", label: { es: "Semana", en: "Week" }, navLabel: { es: "Partidos", en: "Games" }, icon: "games", nav: true, match: "prefix" },
+  { href: "/paper", mode: "betting", label: { es: "Paper Trading", en: "Paper Trading" }, navLabel: { es: "Apuestas", en: "Bets" }, icon: "paper", nav: true, match: "prefix" },
+  { href: "/league", mode: "betting", label: { es: "Model League", en: "Model League" }, navLabel: { es: "Modelos", en: "Models" }, icon: "league", nav: true, match: "prefix" },
+  { href: "/props", mode: "betting", label: { es: "Player Props (experimental)", en: "Player Props (experimental)" }, navLabel: { es: "Props", en: "Props" }, icon: "props", nav: true, match: "prefix" },
+  { href: "/news", mode: "betting", label: { es: "Noticias", en: "News" }, icon: "news", nav: true, match: "prefix" },
+  { href: "/system", mode: "betting", label: { es: "Sistema", en: "System" }, icon: "settings", nav: true, match: "prefix" },
+  // Kept for old links: the dashboard replaced the hub, so this path only redirects.
+  { href: "/betting", mode: "betting", label: { es: "Hub de Apuestas", en: "Betting Hub" }, icon: "betting", nav: false, match: "prefix" },
 ];
 
 export const MODE_HOME: Record<AppMode, string> = {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Sofia_Sans_Semi_Condensed } from "next/font/google";
 import { PreferencesProvider } from "@/context/PreferencesContext";
 import { AppShell } from "@/components/layout/AppShell";
 import { AppBackground } from "@/components/background/AppBackground";
@@ -13,6 +13,13 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// Only the bet tracking pages use it, so the laboratory does not preload it.
+const bettingSans = Sofia_Sans_Semi_Condensed({
+  variable: "--font-betting",
+  subsets: ["latin", "latin-ext"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -39,7 +46,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${bettingSans.variable} antialiased`}>
         <AppBackground />
         <div className="app-content-layer">
           <PreferencesProvider>

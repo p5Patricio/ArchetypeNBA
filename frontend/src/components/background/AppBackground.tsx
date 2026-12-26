@@ -1,13 +1,16 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { isBettingRoute } from '@/lib/modes';
 
 const Antigravity = dynamic(() => import('@/components/reactbits/Antigravity'), { ssr: false });
 
 const COLORS = ['#f97316', '#ffffff', '#f97316'];
 
 export function AppBackground() {
+  const pathname = usePathname();
   const [enabled, setEnabled] = useState(false);
   const [light, setLight] = useState(false);
 
@@ -34,7 +37,8 @@ export function AppBackground() {
     };
   }, []);
 
-  if (!enabled) return null;
+  // Bet tracking uses solid colours; the animated background belongs to the laboratory.
+  if (!enabled || isBettingRoute(pathname)) return null;
 
   return (
     <div className="app-background-layer" aria-hidden="true">

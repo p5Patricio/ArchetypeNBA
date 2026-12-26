@@ -13,6 +13,28 @@ export interface StrategySummary {
   avg_clv?: number | null;
   beat_close_rate?: number | null;
   clv_bets: number;
+  /** Forward test with its own model, reported apart from the others. */
+  live_test?: boolean;
+}
+
+export interface IntervalResponse {
+  mean: number;
+  ci_low: number;
+  ci_high: number;
+}
+
+/** Live test of the line-move strategy (D-71). */
+export interface LineMoveLiveTest {
+  label: string;
+  model?: string | null;
+  bets: number;
+  settled: number;
+  pending: number;
+  pnl_units: number;
+  roi?: IntervalResponse | null;
+  points_clv?: IntervalResponse | null;
+  points_n: number;
+  insufficient: boolean;
 }
 
 export interface PinnacleClvExclusionsResponse {
@@ -80,6 +102,7 @@ export interface PaperSummaryResponse {
   champion_model?: string | null;
   brier: ChampionSkillResponse;
   props_shadow?: PropsShadowSummaryResponse | null;
+  line_move_live_test?: LineMoveLiveTest | null;
 }
 
 export interface BetGameInfo {

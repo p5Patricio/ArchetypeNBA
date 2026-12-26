@@ -39,7 +39,7 @@ The two products do not call each other. The quant system is operated through sc
 | Roster moves | Daily `nba_api` roster snapshot; team changes derived by diffing consecutive snapshots | `services/roster_moves.py`, `scripts/snapshot_rosters.py` |
 | Timer and Telegram status | systemd unit countdowns and bot send history/reachability for the dashboard | `services/scheduler_status.py`, `services/telegram_service.py` |
 | Web API | Platform endpoints | `backend/app/api/v1/*` |
-| Frontend | Platform UI: dashboard home, scouting suite, shared shell and design tokens | `frontend/src` |
+| Frontend | Platform UI: bet tracking and the NBA laboratory, each with its own shell and look | `frontend/src` |
 
 ### Process boundaries
 
@@ -307,22 +307,22 @@ There is no write endpoint for odds, predictions, bets, evaluations or the model
 
 ## 6. Frontend parts that touch it
 
-The betting dashboard is the home page (`/`); the scouting suite that used to be the home page lives at `/analytics` and in a branched sidebar menu.
+The frontend is two products. Bet tracking (`/`, `/week`, `/paper`, `/league`, `/props`, `/news`, `/system`) has a top bar on desktop and a bottom bar on phones. The NBA laboratory (`/analytics` and every other route) keeps the sidebar. `isBettingRoute` in `frontend/src/lib/modes.ts` decides which shell a route gets.
 
 | File | Role |
 |------|------|
-| `frontend/src/app/page.tsx` | `/` renders `DashboardHome`; no data fetching of its own |
-| `frontend/src/components/dashboard/DashboardHome.tsx` | The dashboard: stat tiles (bankroll/P&L, ROI, Pinnacle CLV with SE, Odds API credits, champion-vs-market Brier) plus a card grid (games, betting performance, per-strategy P/L and ROI, model league, injuries, roster moves, news, Telegram, scheduled tasks, pending bets, prediction comparisons), each card with its own loading/empty/unavailable/error state and a link to its detail page |
+| `frontend/src/app/{page,week,paper,league,props,news,system}/page.tsx` | One line each: they render the matching component below. `/betting` redirects to `/` |
+| `frontend/src/components/betting/` | `BettingShell` (navigation, status, scoped tokens), `Home`, `Games`, `Bets`, `Models`, `Props`, `News`, `System`, plus shared `ui`, `charts` and `picks`. Every plane has its own loading, empty and error state |
+| `frontend/src/lib/betting/` | Pure helpers with tests (bets grouped by game day, picks deduplicated across strategies, status, formats), `copy.ts` (es and en) and `useResource.ts`: a small shared store that keeps responses while the reader navigates, so the slow summary never blocks the fast calls |
+| `frontend/src/app/betting.css` | Tokens and type of the betting surface, scoped to `[data-surface="betting"]` |
 | `frontend/src/app/analytics/page.tsx` | The previous home page (scouting hub), unchanged in behaviour |
-| `frontend/src/app/league/page.tsx` | Model league: champion, challengers, gate progress, promotion history |
-| `frontend/src/components/layout/AppShell.tsx` | Theme state (dark default, light option), mobile menu, collapse, shutdown modal, skip-safe `data-theme` switching |
-| `frontend/src/components/Sidebar.tsx` | Primary betting links (Dashboard, Paper, Model league, Props, Betting) plus `reactbits/BranchedMenu` grouping every NBA analytics route |
-| `frontend/src/components/icons/registry.ts` | The single semantic icon registry (107 names, Tabler components only); `TelegramIcon.tsx` holds the svgl Telegram mark |
+| `frontend/src/components/layout/AppShell.tsx` | Picks the shell of the route; theme state (dark default, light option), mobile menu, collapse, shutdown modal, skip-safe `data-theme` switching |
+| `frontend/src/components/Sidebar.tsx` | Laboratory navigation: betting links (Dashboard, Paper, Model league, Props) plus `reactbits/BranchedMenu` grouping every NBA analytics route |
+| `frontend/src/components/icons/registry.ts` | The single semantic icon registry (109 names, Tabler components only); `TelegramIcon.tsx` holds the svgl Telegram mark |
 | `frontend/src/components/charts/Charts.tsx` | Copy-paste D3 primitives (line/area, horizontal and vertical bars, diverging bars, donut/half-donut, heatmap) with an accessible label and a hidden data table; the approach follows Rosen Charts (source `github.com/Filsommer/rosenCharts`) |
-| `frontend/src/components/reactbits/` | `SplitText` (welcome message), `BranchedMenu` (sidebar), `Counter` (scheduled-task countdowns) |
+| `frontend/src/components/reactbits/` | Laboratory only: `BranchedMenu` (sidebar), `Antigravity` (background), `SquishSwitch` |
 | `frontend/src/app/globals.css` | The design-token system: colour, surface, text, chart palette, radius, spacing, elevation and motion tokens, dark and light themes, visible focus, `prefers-reduced-motion` rules |
 | `frontend/src/lib/api/` | One module per backend area behind the `@/lib/api` import path. `getDashboardSummary`, `getLeague`, `getTodayProps`, `runPropsAnalysis`, `shutdownServices`; API base from `NEXT_PUBLIC_API_BASE` (default `http://localhost:8000`, inlined at build time) |
-| `frontend/src/app/props/page.tsx` | Props table and the "run analysis" button |
 | `frontend/src/components/ShutdownModal.tsx`, `Navbar.tsx` | The shutdown button |
 | `frontend/scripts/check-icons.mjs` | `npm run check:icons`: fails on `lucide-react`/`@radix-ui/react-icons` imports, direct `@tabler/icons-react` imports outside the registry, or one component mapped to two names |
 
