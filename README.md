@@ -28,7 +28,7 @@
 
 Powered by unsupervised clustering (K-Means), multi-dimensional dimensionality reduction (PCA), Monte Carlo quantitative prop models (Negative Binomial distribution), tracking-level defensive matchups, and possession-based 5v5 simulation engines, the platform converts raw NBA data into actionable scouting intelligence across **23+ historical and modern NBA seasons (2003-04 through 2025-26, plus classic 80s and 90s championship eras)**.
 
-> Working on this repository as a developer or an AI agent? Start with [`AGENTS.md`](AGENTS.md) (rules, gotchas, current state) and the [documentation index](docs/README.md).
+> Working on this repository as a developer or an AI agent? Start with [`CLAUDE.md`](CLAUDE.md) (rules, gotchas, current state) and the [documentation index](docs/README.md).
 
 ---
 
@@ -144,7 +144,7 @@ ArchetypeNBA/
 ├── odd/                      # Feature plans (ODD): the project's decision history
 ├── docs/                     # Architecture, quant methodology, operations, setup, decisions, roadmap
 ├── logs/                     # Runtime logs (git-ignored): tick.log, tick.lock
-└── AGENTS.md                 # Map and rulebook for any developer or AI agent
+└── CLAUDE.md                 # Map and rulebook for any developer or AI agent
 ```
 
 ### Core Technologies
@@ -253,7 +253,7 @@ The quant system exposes no write endpoint: the dashboard and the model league a
 
 | Document | What it covers |
 | :--- | :--- |
-| [`AGENTS.md`](AGENTS.md) | Rules, working agreements, gotchas, current state and the next task, for any developer or AI agent |
+| [`CLAUDE.md`](CLAUDE.md) | Rules, working agreements, gotchas, current state and the next task, for any developer or AI agent |
 | [`docs/README.md`](docs/README.md) | Index of all documentation with reading orders |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Components, tick pipeline, data model, module map, configuration |
 | [`docs/QUANT_MODULE.md`](docs/QUANT_MODULE.md) | Methodology of the paper-trading system |

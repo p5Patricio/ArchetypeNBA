@@ -336,7 +336,7 @@ def _maybe_fill_line_adjusted_clv(
     probabilities sum to 1 and carry no margin). When only the bet's own side was captured the
     symmetric-market fallback is used (``devig_two_way(d, d)`` = 0.5), so a -110 single-sided
     close yields exactly 0.0% CLV when ``L_bet == L_close`` and ``price_taken`` matches the
-    Pinnacle close — consistent with AGENTS.md ("Pinnacle ... de-vigged").
+    Pinnacle close — consistent with CLAUDE.md ("Pinnacle ... de-vigged").
     """
     if market not in (MarketType.spreads.value, MarketType.totals.value):
         return  # h2h has no line; props are out of scope for the Elo-sigma translation

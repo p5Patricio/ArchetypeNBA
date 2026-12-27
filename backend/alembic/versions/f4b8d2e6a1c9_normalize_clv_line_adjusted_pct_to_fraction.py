@@ -8,7 +8,7 @@ decimal fraction (e.g. ``-0.04550`` for ``-4.55%``).
 Every value present before this revision was written by the old code, so all
 non-NULL rows are divided by 100 (a magnitude filter would miss legacy values
 inside [-1%, +1%]; 23 such rows existed in production on 2026-12-22). Alembic
-runs a revision once, and the lockstep deploy (AGENTS.md section 7) pauses the
+runs a revision once, and the lockstep deploy (CLAUDE.md section 7) pauses the
 tick and migrates before any new code writes fractions, so no fraction row can
 exist yet. Do not re-run this SQL by hand.
 

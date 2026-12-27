@@ -39,7 +39,7 @@ Ordered by value for effort. Each says which evidence supports it and how to kno
 
 ## 4. Open question that needs the owner
 
-The injury-report PDFs are the best free source, and the page carries "No portion of NBA.com may be duplicated, redistributed or manipulated". The NBA terms of use that were retrievable (nba.com/termsofuse) do **not** contain an explicit ban on automated access; they restrict commercial use, redistribution and building databases of statistics (section 9 of the terms). That is neither a clear yes nor a clear no for personal, low-frequency research use. Following `AGENTS.md` rule 9 and ROADMAP item 1, the owner has to decide. If allowed: a few requests a day, an honest User-Agent, no redistribution of the PDFs or derived raw data. `balldontlie` (E8) is a cleaner alternative if its free key exposes injuries; that has to be tested with a key.
+The injury-report PDFs are the best free source, and the page carries "No portion of NBA.com may be duplicated, redistributed or manipulated". The NBA terms of use that were retrievable (nba.com/termsofuse) do **not** contain an explicit ban on automated access; they restrict commercial use, redistribution and building databases of statistics (section 9 of the terms). That is neither a clear yes nor a clear no for personal, low-frequency research use. Following `CLAUDE.md` rule 9 and ROADMAP item 1, the owner has to decide. If allowed: a few requests a day, an honest User-Agent, no redistribution of the PDFs or derived raw data. `balldontlie` (E8) is a cleaner alternative if its free key exposes injuries; that has to be tested with a key.
 
 ## 5. Rejected or unverified (do not rely on these)
 

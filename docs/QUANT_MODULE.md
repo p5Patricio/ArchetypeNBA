@@ -1,6 +1,6 @@
 # Quant module: methodology
 
-The statistics and rules behind the paper-trading system, written for a reader who knows probability and model evaluation but has not seen this repository. Every constant below was read from the code on 2026-10-26; the file that owns it is named so you can check it. Nothing here places a real bet: the system never handles money, by design (rule 1 in [`AGENTS.md`](../AGENTS.md)).
+The statistics and rules behind the paper-trading system, written for a reader who knows probability and model evaluation but has not seen this repository. Every constant below was read from the code on 2026-10-26; the file that owns it is named so you can check it. Nothing here places a real bet: the system never handles money, by design (rule 1 in [`CLAUDE.md`](../CLAUDE.md)).
 
 ## Quick path
 

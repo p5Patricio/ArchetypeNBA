@@ -1,12 +1,12 @@
 # Documentation index
 
-Everything written about ArchetypeNBA, in one place, with the order to read it in depending on who you are. The root [`AGENTS.md`](../AGENTS.md) is the short map and rulebook (decisions, non-negotiable rules, gotchas, current state); these documents are the deep dives. Facts were checked against the code on 2026-10-26 and numbers carry their date.
+Everything written about ArchetypeNBA, in one place, with the order to read it in depending on who you are. The root [`CLAUDE.md`](../CLAUDE.md) is the short map and rulebook (decisions, non-negotiable rules, gotchas, current state); these documents are the deep dives. Facts were checked against the code on 2026-10-26 and numbers carry their date.
 
 ## Quick path
 
 | You are | Read, in this order |
 |---------|--------------------|
-| A new agent or developer | [`AGENTS.md`](../AGENTS.md), then [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SETUP.md`](SETUP.md), [`ROADMAP.md`](ROADMAP.md) |
+| A new agent or developer | [`CLAUDE.md`](../CLAUDE.md), then [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SETUP.md`](SETUP.md), [`ROADMAP.md`](ROADMAP.md) |
 | An operator | [`OPERATIONS.md`](OPERATIONS.md), then [`SETUP.md`](SETUP.md), [`DB_TRANSFER.md`](DB_TRANSFER.md) |
 | A modeller or reviewer | [`QUANT_MODULE.md`](QUANT_MODULE.md), then [`DECISIONS.md`](DECISIONS.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), [`ROADMAP.md`](ROADMAP.md) |
 
@@ -14,7 +14,7 @@ Everything written about ArchetypeNBA, in one place, with the order to read it i
 
 | Document | One line |
 |----------|----------|
-| [`../AGENTS.md`](../AGENTS.md) | The map and rulebook for any agent: rules, working agreements, gotchas, state, next task |
+| [`../CLAUDE.md`](../CLAUDE.md) | The map and rulebook for any agent: rules, working agreements, gotchas, state, next task |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Components, the tick pipeline, tables and views, module map, API surface, configuration |
 | [`QUANT_MODULE.md`](QUANT_MODULE.md) | The methodology: odds maths, Elo, the `margin_features` model, betting policy, CLV and its biases, evaluation and promotion rules, how to read the reports, honest limits |
 | [`OPERATIONS.md`](OPERATIONS.md) | Runbook: the scheduled task, credit budget, daily and weekly checks, schema deploys, manual controls, web services, Linux and macOS schedulers, troubleshooting |
@@ -48,4 +48,4 @@ Everything written about ArchetypeNBA, in one place, with the order to read it i
 
 ## Next step
 
-New here? Start with [`../AGENTS.md`](../AGENTS.md).
+New here? Start with [`../CLAUDE.md`](../CLAUDE.md).

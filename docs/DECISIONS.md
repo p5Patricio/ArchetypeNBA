@@ -1,6 +1,6 @@
 # Decision log
 
-The decisions that shaped the system, in the order the project made them, with the reason, what was rejected and what followed. Every entry is reconstructed from the feature plans in [`odd/`](../odd/README.md) (the project's decision history, written while the work was done) and from [`AGENTS.md`](../AGENTS.md); nothing here is new. Where a plan recorded no alternative, the entry says "Not recorded" instead of guessing. Dates are those of the plan section or the merge (PRs #1 to #12 merged on 2026-10-17, #13 to #17 on 2026-10-20, #18 and #19 on 2026-10-26).
+The decisions that shaped the system, in the order the project made them, with the reason, what was rejected and what followed. Every entry is reconstructed from the feature plans in [`odd/`](../odd/README.md) (the project's decision history, written while the work was done) and from [`CLAUDE.md`](../CLAUDE.md); nothing here is new. Where a plan recorded no alternative, the entry says "Not recorded" instead of guessing. Dates are those of the plan section or the merge (PRs #1 to #12 merged on 2026-10-17, #13 to #17 on 2026-10-20, #18 and #19 on 2026-10-26).
 
 ## Quick path
 
@@ -88,7 +88,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: A personal research project with no revenue; the plan constraint "No paid services. Free tiers only".
 - **Alternatives rejected**: Paid odds feeds (one named in the project notes costs about 5,000 USD per month).
 - **Consequences**: A credit guard (`--min-remaining 25`), self-captured closing lines (D-06), a careful monthly budget ([`OPERATIONS.md`](OPERATIONS.md), section 2), and a second feed (SportsGameOdds free tier) kept on the roadmap.
-- **Source**: [`quant-paper-trading.md`](../odd/tasks/quant-paper-trading.md) (Constraints, T1), [`AGENTS.md`](../AGENTS.md) sections 2 and 6.
+- **Source**: [`quant-paper-trading.md`](../odd/tasks/quant-paper-trading.md) (Constraints, T1), [`CLAUDE.md`](../CLAUDE.md) sections 2 and 6.
 
 ### D-02 No scraping of sites whose terms forbid it
 - **Date**: 2026-10-06
@@ -96,7 +96,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: ESPN's terms ban automated extraction; OddsPortal has terms of service and Cloudflare protection.
 - **Alternatives rejected**: Both sites.
 - **Consequences**: Only licensed APIs feed the system. The same rule governs the NBA injury report (D-47).
-- **Source**: [`quant-paper-trading.md`](../odd/tasks/quant-paper-trading.md) (T1), [`AGENTS.md`](../AGENTS.md) rule 9.
+- **Source**: [`quant-paper-trading.md`](../odd/tasks/quant-paper-trading.md) (T1), [`CLAUDE.md`](../CLAUDE.md) rule 9.
 
 ### D-03 Game lines first, props later
 - **Date**: 2026-10-17
@@ -120,7 +120,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: ROI needs thousands of bets to separate skill from luck; CLV and Brier converge faster.
 - **Alternatives rejected**: Judging by ROI.
 - **Consequences**: The report is built around CLV coverage and "model skill vs the close"; the known CLV biases are documented in [`QUANT_MODULE.md`](QUANT_MODULE.md), section 7.
-- **Source**: [`elo-prediction-recorder.md`](../odd/tasks/elo-prediction-recorder.md) (E2), [`AGENTS.md`](../AGENTS.md) section 6.
+- **Source**: [`elo-prediction-recorder.md`](../odd/tasks/elo-prediction-recorder.md) (E2), [`CLAUDE.md`](../CLAUDE.md) section 6.
 
 ### D-06 Capture closing lines ourselves
 - **Date**: 2026-10-06
@@ -128,7 +128,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: Historical odds are paid-only, and there are no free historical props.
 - **Alternatives rejected**: Buying historical data (violates D-01).
 - **Consequences**: Closing lines are perishable: when the PC is off they are lost for good (13 of 43 tipped-off games on 2026-10-26). This drove the tick design (D-14) and the missed-closing counter.
-- **Source**: [`quant-paper-trading.md`](../odd/tasks/quant-paper-trading.md) (T1), [`AGENTS.md`](../AGENTS.md) section 8.
+- **Source**: [`quant-paper-trading.md`](../odd/tasks/quant-paper-trading.md) (T1), [`CLAUDE.md`](../CLAUDE.md) section 8.
 
 ### D-07 Remove every fabricated or defaulted quote
 - **Date**: 2026-10-06
@@ -136,7 +136,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: Paper-trading metrics (ROI, CLV) are meaningless if quotes are fabricated or unattributed.
 - **Alternatives rejected**: Any fallback that invents data ("a fallback that invents data is a bug").
 - **Consequences**: Every quote carries its bookmaker; `under_odds` is optional; `get_slate_props_map` returns an empty map when not live. Violations still present: the injury scraper's fabricated report and the static star baselines ([`ROADMAP.md`](ROADMAP.md) items 1 and 11).
-- **Source**: [`quant-paper-trading.md`](../odd/tasks/quant-paper-trading.md) (Problem, T3, T5), [`AGENTS.md`](../AGENTS.md) rule 3.
+- **Source**: [`quant-paper-trading.md`](../odd/tasks/quant-paper-trading.md) (Problem, T3, T5), [`CLAUDE.md`](../CLAUDE.md) rule 3.
 
 ### D-08 De-vig both sides and treat pushes as refunds
 - **Date**: 2026-10-06
@@ -152,7 +152,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: The page footer states NBA.com content may not be duplicated, redistributed or manipulated. Low-frequency personal research use is a gray area.
 - **Alternatives rejected**: Scraping without asking.
 - **Consequences**: If approved: a few requests per day, an honest User-Agent, no redistribution of the PDFs or derived raw data, and offline test fixtures ([`ROADMAP.md`](ROADMAP.md) item 1).
-- **Source**: [`AGENTS.md`](../AGENTS.md) rule 9 and section 10.
+- **Source**: [`CLAUDE.md`](../CLAUDE.md) rule 9 and section 10.
 
 ## Storage
 
@@ -170,7 +170,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: The Docker container in `backend/docker-compose.yml` conflicts with the native instance on the same port.
 - **Alternatives rejected**: Docker PostgreSQL.
 - **Consequences**: The compose file exists but is unused; a machine with no native PostgreSQL may use it ([`SETUP.md`](SETUP.md)).
-- **Source**: [`quant-paper-trading.md`](../odd/tasks/quant-paper-trading.md) (T8), [`AGENTS.md`](../AGENTS.md) sections 6 and 8.
+- **Source**: [`quant-paper-trading.md`](../odd/tasks/quant-paper-trading.md) (T8), [`CLAUDE.md`](../CLAUDE.md) sections 6 and 8.
 
 ### D-11 Silence the HTTP client logger
 - **Date**: 2026-10-06
@@ -178,7 +178,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: Its INFO lines print full URLs and The Odds API authenticates through an `apiKey` query parameter, so the key leaked into local logs (which were then redacted).
 - **Alternatives rejected**: Not recorded.
 - **Consequences**: The tick configures the same level; anyone adding logging must keep it that way.
-- **Source**: [`quant-paper-trading.md`](../odd/tasks/quant-paper-trading.md) (T7), [`AGENTS.md`](../AGENTS.md) rule 5.
+- **Source**: [`quant-paper-trading.md`](../odd/tasks/quant-paper-trading.md) (T7), [`CLAUDE.md`](../CLAUDE.md) rule 5.
 
 ### D-28 Season from the tip-off date; never flip `is_active`
 - **Date**: 2026-10-17
@@ -186,7 +186,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: `game.season_id` was wrong for rows created before the season existed, which broke the 25% carryover on opening night; `is_active` drives the frontend default.
 - **Alternatives rejected**: Not recorded.
 - **Consequences**: `/api/v1/seasons` hides seasons without player stats unless they are active, and the financial service ignores empty seasons (PR #10). `Season.id` is not chronological: order by `season_label`.
-- **Source**: [`elo-prediction-recorder.md`](../odd/tasks/elo-prediction-recorder.md) (E2, Notes), [`AGENTS.md`](../AGENTS.md) section 8.
+- **Source**: [`elo-prediction-recorder.md`](../odd/tasks/elo-prediction-recorder.md) (E2, Notes), [`CLAUDE.md`](../CLAUDE.md) section 8.
 
 ## Capture and operations
 
@@ -196,7 +196,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: Inferring "already captured" from `odds_history.captured_at` re-spent credits when prices did not move (a run where no book changed a price inserts 0 rows), and a manual opening run near tip-off suppressed that game's closing capture.
 - **Alternatives rejected**: Inference from `odds_history`.
 - **Consequences**: The closing and props capture are idempotent and independent; the same markers feed CLV validity and the missed-closing report.
-- **Source**: [`season-readiness.md`](../odd/tasks/season-readiness.md) (Problem, S2), [`AGENTS.md`](../AGENTS.md) section 6.
+- **Source**: [`season-readiness.md`](../odd/tasks/season-readiness.md) (Problem, S2), [`CLAUDE.md`](../CLAUDE.md) section 6.
 
 ### D-13 Markers only after a successful paid call, props tracked apart
 - **Date**: 2026-10-16
@@ -236,7 +236,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: A console flash from `python.exe` or from `powershell -WindowStyle Hidden` stole focus and interrupted the user's meetings and games.
 - **Alternatives rejected**: A hidden PowerShell wrapper (it hides the window only after creating it). A wrapper also mangled stderr and the exit code during the first registration.
 - **Consequences**: No stdout under the scheduler, so `logs/tick.log` is the only log; verify with a process watcher, not by eye.
-- **Source**: [`AGENTS.md`](../AGENTS.md) rule 4 (PR #16); [`season-readiness.md`](../odd/tasks/season-readiness.md) (S4).
+- **Source**: [`CLAUDE.md`](../CLAUDE.md) rule 4 (PR #16); [`season-readiness.md`](../odd/tasks/season-readiness.md) (S4).
 
 ## Model and policy
 
@@ -254,7 +254,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: At the original 100 the home side was overrated by 1.2 to 1.9 points over 2021-22 to 2025-26; at 60 the bias is about 0.
 - **Alternatives rejected**: 100.
 - **Consequences**: The value was tuned in-sample on the same seasons, so the reported Brier is slightly optimistic. Sigma 14.14 is the registered value.
-- **Source**: [`elo-prediction-recorder.md`](../odd/tasks/elo-prediction-recorder.md) (E1), [`AGENTS.md`](../AGENTS.md) section 6.
+- **Source**: [`elo-prediction-recorder.md`](../odd/tasks/elo-prediction-recorder.md) (E1), [`CLAUDE.md`](../CLAUDE.md) section 6.
 
 ### D-18 Spreads by a continuity-corrected normal; sigma from walk-forward residuals
 - **Date**: 2026-10-17
@@ -294,7 +294,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: Every bet must stay attributable to the rules that produced it (rule 8).
 - **Alternatives rejected**: Editing the policy in place.
 - **Consequences**: The learning loop's challengers and promotions rely on this.
-- **Source**: [`elo-prediction-recorder.md`](../odd/tasks/elo-prediction-recorder.md) (E2), [`AGENTS.md`](../AGENTS.md) rule 8.
+- **Source**: [`elo-prediction-recorder.md`](../odd/tasks/elo-prediction-recorder.md) (E2), [`CLAUDE.md`](../CLAUDE.md) rule 8.
 
 ### D-23 Policy deliberately aggressive in the opening weeks
 - **Date**: 2026-10-17
@@ -302,7 +302,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: Elo cannot see offseason roster changes, so it disagrees with Pinnacle early on; more samples give a faster verdict on whether the baseline has any edge.
 - **Alternatives rejected**: Tightening the policy before data exists.
 - **Consequences**: A daily 10-unit cap limits flat bets; early P/L is not evidence.
-- **Source**: [`elo-prediction-recorder.md`](../odd/tasks/elo-prediction-recorder.md) (E2), [`AGENTS.md`](../AGENTS.md) section 6.
+- **Source**: [`elo-prediction-recorder.md`](../odd/tasks/elo-prediction-recorder.md) (E2), [`CLAUDE.md`](../CLAUDE.md) section 6.
 
 ### D-24 Two staking strategies with separate bankrolls
 - **Date**: 2026-10-17
@@ -344,7 +344,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: Bankrolls must never be mixed.
 - **Alternatives rejected**: Shadow bets for challengers.
 - **Consequences**: Challengers are compared by proper scoring rules rather than P/L; the demoted champion enables a rollback.
-- **Source**: [`model-learning-loop.md`](../odd/tasks/model-learning-loop.md) (design decision 1), [`AGENTS.md`](../AGENTS.md) section 6.
+- **Source**: [`model-learning-loop.md`](../odd/tasks/model-learning-loop.md) (design decision 1), [`CLAUDE.md`](../CLAUDE.md) section 6.
 
 ### D-30 Per-model Elo state
 - **Date**: 2026-10-20
@@ -416,7 +416,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: Rating updates and the lab baseline always need an Elo model. A verifier found that retiring the last one stalled the system.
 - **Alternatives rejected**: Allowing retirement.
 - **Consequences**: A protected retirement is recorded as `keep` with the reason.
-- **Source**: [`model-learning-loop.md`](../odd/tasks/model-learning-loop.md) (design decision 7); commit `3811579` (PR #15); [`AGENTS.md`](../AGENTS.md) section 7.
+- **Source**: [`model-learning-loop.md`](../odd/tasks/model-learning-loop.md) (design decision 7); commit `3811579` (PR #15); [`CLAUDE.md`](../CLAUDE.md) section 7.
 
 ### D-39 Atomic swap and truthful audit rows
 - **Date**: 2026-10-20
@@ -440,7 +440,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: Safety: reproducible seeds, no promotion on a small sample, all decisions auditable.
 - **Alternatives rejected**: Not recorded.
 - **Consequences**: Manual `promote` and `retire` remain available as audited overrides that never break the invariants.
-- **Source**: [`model-learning-loop.md`](../odd/tasks/model-learning-loop.md) (design decision 9), [`AGENTS.md`](../AGENTS.md) section 5.
+- **Source**: [`model-learning-loop.md`](../odd/tasks/model-learning-loop.md) (design decision 9), [`CLAUDE.md`](../CLAUDE.md) section 5.
 
 ## Workflow
 
@@ -450,7 +450,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: The scheduled task executes the main checkout; new code cannot read an un-migrated schema and old code fails in its Elo write path after the migration.
 - **Alternatives rejected**: Developing in the main checkout.
 - **Consequences**: `backend/.env` lives only in the main checkout, so a worktree cannot reach the real database by accident (check `app.__file__`). An equivalence script once ran old code against the real database; no rows were written.
-- **Source**: [`model-learning-loop.md`](../odd/tasks/model-learning-loop.md) (Constraints, L1, L1 notes), [`AGENTS.md`](../AGENTS.md) section 7.
+- **Source**: [`model-learning-loop.md`](../odd/tasks/model-learning-loop.md) (Constraints, L1, L1 notes), [`CLAUDE.md`](../CLAUDE.md) section 7.
 
 ### D-45 Pull request conventions
 - **Date**: 2026-10-17
@@ -458,7 +458,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: Stacked history must stay clean; the user gave a standing authorization to open pull requests and merge for this work (re-confirm each session).
 - **Alternatives rejected**: Squash merges. CI was never configured, so `pytest` is run by hand and said so in the pull request.
 - **Consequences**: Nineteen pull requests merged by 2026-10-26 ([`odd/README.md`](../odd/README.md)).
-- **Source**: [`AGENTS.md`](../AGENTS.md) section 7; [`quant-paper-trading.md`](../odd/tasks/quant-paper-trading.md) (Delivery, T9).
+- **Source**: [`CLAUDE.md`](../CLAUDE.md) section 7; [`quant-paper-trading.md`](../odd/tasks/quant-paper-trading.md) (Delivery, T9).
 
 ### D-46 Independent verification for money-like logic
 - **Date**: 2026-10-20
@@ -466,7 +466,7 @@ Entries are grouped by area below; the IDs follow the index. To change a decisio
 - **Context**: The verifier found real defects several times: a season-selection regression, challenger failures aborting the champion, repeated-looks inflation, the last-Elo-model stall.
 - **Alternatives rejected**: Writer self-verification only.
 - **Consequences**: Each of those defects led to a fix recorded above (D-36, D-38, D-40).
-- **Source**: [`AGENTS.md`](../AGENTS.md) section 7; [`model-learning-loop.md`](../odd/tasks/model-learning-loop.md).
+- **Source**: [`CLAUDE.md`](../CLAUDE.md) section 7; [`model-learning-loop.md`](../odd/tasks/model-learning-loop.md).
 
 ## Portability and machine transfer
 
@@ -478,7 +478,7 @@ Added after the first version of this log: decisions of PR #18 (portable install
 - **Context**: The code connects with `postgresql+psycopg://` (`backend/app/deps.py`, `backend/alembic/env.py`), which is the psycopg 3 driver, so a clean install that followed the requirements could not connect. It was found while checking this documentation against the code; the first version of the docs worked around it with an extra `pip install` step.
 - **Alternatives rejected**: Documenting the extra install step (removed once the files were fixed). Changing the code back to psycopg 2 is not recorded as considered.
 - **Consequences**: A clean virtual environment installs and passes the suite (verified in PR #18). An old checkout or a stale virtual environment fails with `No module named 'psycopg'`: re-run `pip install -r backend/requirements.txt`.
-- **Source**: [`AGENTS.md`](../AGENTS.md) section 8 (Dependencies); commit `a81ecdf` (PR #18).
+- **Source**: [`CLAUDE.md`](../CLAUDE.md) section 8 (Dependencies); commit `a81ecdf` (PR #18).
 
 ### D-49 Discover Python portably when registering the tick
 - **Date**: 2026-10-26
@@ -486,7 +486,7 @@ Added after the first version of this log: decisions of PR #18 (portable install
 - **Context**: The script used to read the old PC's Python path out of `run_pipeline.bat`, or fall back to a bare `python`, which breaks on a new PC and can flash a console window.
 - **Alternatives rejected**: The silent fallback to a bare `python`.
 - **Consequences**: A new PC with `backend/.venv` needs no flag. `scripts/run_backend.bat` and `scripts/run_pipeline.bat` still hardcode the old path and need editing by hand.
-- **Source**: `scripts/register_tick_task.ps1`; [`AGENTS.md`](../AGENTS.md) section 8; commit `a81ecdf` (PR #18).
+- **Source**: `scripts/register_tick_task.ps1`; [`CLAUDE.md`](../CLAUDE.md) section 8; commit `a81ecdf` (PR #18).
 
 ### D-50 A cross-platform transfer tool over `pg_dump` and `pg_restore`
 - **Date**: 2026-10-26
@@ -518,7 +518,7 @@ Added after the first version of this log: decisions of PR #18 (portable install
 - **Context**: The dump holds odds-provider data and private paper-trading records, and is large.
 - **Alternatives rejected**: Committing dumps (size, odds-provider terms).
 - **Consequences**: Machine-level environment variables that feed `Settings` (on the original PC, `GEMINI_API_KEY` and `TELEGRAM_BOT_TOKEN`) are not in the dump or necessarily in `.env`; the runbook tells the reader to list their names, never their values, and recreate them.
-- **Source**: [`db-transfer.md`](../odd/tasks/db-transfer.md) (design decisions 6 and 7, Notes); [`AGENTS.md`](../AGENTS.md) rule 5.
+- **Source**: [`db-transfer.md`](../odd/tasks/db-transfer.md) (design decisions 6 and 7, Notes); [`CLAUDE.md`](../CLAUDE.md) rule 5.
 
 ### D-54 One PC captures at a time, in a fixed cutover order
 - **Date**: 2026-10-26
@@ -532,7 +532,7 @@ Added after the first version of this log: decisions of PR #18 (portable install
 - **Date**: 2026-10-27
 - **Decision**: The project moved from native Windows to WSL2 Ubuntu 24.04: native PostgreSQL 18 on port 5433, the tick as a systemd user timer (every 15 min, `Persistent=true`, linger on), a daily backup timer (`scripts/backup_db_wsl.sh`, 7 kept), the web services started by `scripts/start_services_wsl.sh`, and a Windows Startup stub (`NBAAnalyticsWSL.vbs`) that keeps the distro alive and opens the browser.
 - **Context**: The owner wanted the whole project in WSL. WSL does not start by itself at boot, so one Windows-side trigger is unavoidable; WSL uses mirrored networking, so Windows and WSL share `localhost` ports.
-- **Alternatives rejected**: Docker Postgres (rejected earlier, see section 6 of `AGENTS.md`); keeping the Windows tick; PostgreSQL on 5432 (a Windows server may hold that port under mirrored networking).
+- **Alternatives rejected**: Docker Postgres (rejected earlier, see section 6 of `CLAUDE.md`); keeping the Windows tick; PostgreSQL on 5432 (a Windows server may hold that port under mirrored networking).
 - **Consequences**: The cutover followed D-54: tick paused, final export, verified restore (all 21 tables matched), WSL tick registered, Windows task removed; the gap was about five minutes, at night. The tick only runs while the distro is alive. The shutdown endpoint became cross-platform. A bare `pytest` hangs in this network mode, so the documented command is `python -m pytest tests -q`.
 - **Source**: [`WSL.md`](WSL.md); [`DB_TRANSFER.md`](DB_TRANSFER.md).
 
@@ -546,10 +546,10 @@ Added after the first version of this log: decisions of PR #18 (portable install
 
 ### D-57 Totals paper bets via model-free market benchmark model (`market_pinnacle`)
 - **Date**: 2026-10-28
-- **Decision**: Totals (over/under) paper bets are evaluated and placed strictly by the model-free `market_edge` strategy (comparing best sportsbook odds against Pinnacle's de-vigged fair over/under at the exact same total line). The champion forecasting model and model-driven strategies (`flat`, `kelly_fractional`, `kelly_shrunk`) never bet totals. To satisfy the `simulated_bet.prediction_id` NOT NULL foreign key while upholding AGENTS.md rule 8 ("every bet must stay attributable") and preventing artificial inflation of champion prediction counts, totals predictions are attached to a dedicated model-free benchmark model (`name='market_pinnacle'`, `version='1'`, `params={"family": "market"}`, `role='benchmark'`, `notes="Pinnacle's de-vigged probability, not a forecasting model"`). The role `benchmark` is added to `MODEL_ROLES` in `app/models.py` and guarded by Alembic migration `a2c4e6f8b1d3`. All model league components, promotion logic, evaluation audits, and active forecasting model reports strictly ignore benchmark rows.
-- **Context**: In the initial draft of WP-T, totals predictions were attached to the champion's `model_version_id` to avoid a schema migration. That design was rejected because it violated AGENTS.md rule 8 by attributing to the champion predictions it never made, distorted the champion's prediction counts, and broke model attribution. The correct architecture introduces a distinct `benchmark` role and `market_pinnacle` row so totals predictions truthfully represent Pinnacle's fair probabilities.
+- **Decision**: Totals (over/under) paper bets are evaluated and placed strictly by the model-free `market_edge` strategy (comparing best sportsbook odds against Pinnacle's de-vigged fair over/under at the exact same total line). The champion forecasting model and model-driven strategies (`flat`, `kelly_fractional`, `kelly_shrunk`) never bet totals. To satisfy the `simulated_bet.prediction_id` NOT NULL foreign key while upholding CLAUDE.md rule 8 ("every bet must stay attributable") and preventing artificial inflation of champion prediction counts, totals predictions are attached to a dedicated model-free benchmark model (`name='market_pinnacle'`, `version='1'`, `params={"family": "market"}`, `role='benchmark'`, `notes="Pinnacle's de-vigged probability, not a forecasting model"`). The role `benchmark` is added to `MODEL_ROLES` in `app/models.py` and guarded by Alembic migration `a2c4e6f8b1d3`. All model league components, promotion logic, evaluation audits, and active forecasting model reports strictly ignore benchmark rows.
+- **Context**: In the initial draft of WP-T, totals predictions were attached to the champion's `model_version_id` to avoid a schema migration. That design was rejected because it violated CLAUDE.md rule 8 by attributing to the champion predictions it never made, distorted the champion's prediction counts, and broke model attribution. The correct architecture introduces a distinct `benchmark` role and `market_pinnacle` row so totals predictions truthfully represent Pinnacle's fair probabilities.
 - **Alternatives rejected**:
-  1. Attaching totals predictions to the champion's `model_version_id` (rejected: violates AGENTS.md rule 8; falsifies champion attribution; inflates champion prediction tallies).
+  1. Attaching totals predictions to the champion's `model_version_id` (rejected: violates CLAUDE.md rule 8; falsifies champion attribution; inflates champion prediction tallies).
   2. Making `simulated_bet.prediction_id` nullable (rejected: loses the audit trail of what probability justified the bet).
   3. Forecasting model for totals: market audit demonstrated closing totals error sd ~17.7 points across 39 games and no verified evidence of statistical edge over Pinnacle's close.
 - **Consequences**: Hand-written Alembic migration `a2c4e6f8b1d3` updates `ck_model_version_role` to include `'benchmark'`. The model league and promotion gates remain 100% untouched and pure forecasting models (h2h/spreads). The champion's prediction counts remain strictly attributable to games it predicted.

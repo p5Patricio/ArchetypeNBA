@@ -8,7 +8,7 @@ Since 2026-10-27 the whole project lives in WSL2 (Ubuntu 24.04) on the owner's W
 
 | Piece | Where | Notes |
 | --- | --- | --- |
-| Repo | `~/proyectos/ArchetypeNBA` | The tick runs whatever is checked out here (rule 7 of `AGENTS.md`). |
+| Repo | `~/proyectos/ArchetypeNBA` | The tick runs whatever is checked out here (rule 7 of `CLAUDE.md`). |
 | Python | `.venv/` in the repo root | `pip install -r backend/requirements.txt`. |
 | PostgreSQL | native 18.x cluster `main`, port **5433** | Role `nba`, database `nba_platform`. Starts with the distro (systemd). |
 | Secrets | `.env` in the repo root | Git-ignored. `DATABASE_URL=postgresql://nba:PASSWORD@localhost:5433/nba_platform`. |
