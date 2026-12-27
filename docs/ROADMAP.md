@@ -1,6 +1,6 @@
 # Roadmap
 
-What to build next and why, in priority order. Each item states the reason, how to know it is done, what can go wrong and the first concrete step. Item 1 is the next task for any agent picking the project up. Sizes (S, M, L) are rough judgments, not estimates from the plans. State as of 2026-10-26; the rules in [`AGENTS.md`](../AGENTS.md) (paper trading only, free tiers only, no fabricated data, ask before outward-facing actions) apply to every item.
+What to build next and why, in priority order. Each item states the reason, how to know it is done, what can go wrong and the first concrete step. Item 1 is the next task for any agent picking the project up. Sizes (S, M, L) are rough judgments, not estimates from the plans. State as of 2026-10-26; the rules in [`CLAUDE.md`](../CLAUDE.md) (paper trading only, free tiers only, no fabricated data, ask before outward-facing actions) apply to every item.
 
 ## Quick path
 
@@ -215,7 +215,7 @@ Props quotes and shadow evaluation are completed under WP-S2:
 
 - [x] An inventory of importers (`odd/tasks/legacy-cleanup.md`).
 - [x] `report.py` no longer imports a root-level module (moved to `app/services/scouting_report/`).
-- [x] Removal verified with offline tests and full suite green; `README.md`, `AGENTS.md`, and docs updated.
+- [x] Removal verified with offline tests and full suite green; `README.md`, `CLAUDE.md`, and docs updated.
 
 ## 11. Fix `props_engine.load_baselines_from_db`
 
@@ -233,7 +233,7 @@ Props quotes and shadow evaluation are completed under WP-S2:
 
 ## 13. Architectural audit backlog (done 2026-12-23)
 
-**Outcome** (`odd/tasks/review-improvements.md`): both import cycles are gone (`services/elo_family.py`, `services/credit_budget.py`), `analytics/` is pure and repositories import no service, `tests/test_architecture.py` enforces all three, the test-only services were deleted, and `frontend/src/lib/api.ts` is split into `frontend/src/lib/api/`. `models.py` and `injury_report_service.py` stay whole on purpose (reasons in `AGENTS.md` section 9).
+**Outcome** (`odd/tasks/review-improvements.md`): both import cycles are gone (`services/elo_family.py`, `services/credit_budget.py`), `analytics/` is pure and repositories import no service, `tests/test_architecture.py` enforces all three, the test-only services were deleted, and `frontend/src/lib/api.ts` is split into `frontend/src/lib/api/`. `models.py` and `injury_report_service.py` stay whole on purpose (reasons in `CLAUDE.md` section 9).
 
 ## 14. Betting dashboard home and premium UI (done 2026-11-28)
 
