@@ -29,9 +29,10 @@ if sys.platform == "win32":
 
 from app.config import settings
 from app.services.injury_scraper import InjuryScraperService
-from app.services.gemini_analyzer import GeminiAnalyzerService
+from app.services.gemini_analyzer import GeminiAnalyzerService, SlateAnalysisResult
 from app.services.telegram_service import TelegramService
 from app.services.odds_api_service import OddsApiService
+from app.services.player_baselines import load_player_baselines
 from app.analytics.props_engine import (
     PropsEngine,
     PropSimulationResult,
@@ -175,6 +176,7 @@ def run_pipeline(dry_run: bool = False) -> bool:
         modifier_map = {m.player_name.lower(): m for m in analysis.modifiers}
     else:
         logger.info(f"Injury report unavailable ({injury_report.reason}). Skipping qualitative intelligence.")
+        analysis = SlateAnalysisResult(slate_summary=f"Reporte de lesiones no disponible ({injury_report.reason}).")
         modifier_map = {}
 
     # 3. Retrieve live sportsbook lines via The Odds API
@@ -188,7 +190,7 @@ def run_pipeline(dry_run: bool = False) -> bool:
     engine = PropsEngine(simulation_runs=settings.PROPS_SIMULATION_RUNS)
     
     # Load dynamic multi-season recency-weighted baselines from database
-    all_baselines = engine.load_baselines_from_db()
+    all_baselines = load_player_baselines()
     target_names = {"luka doncic", "nikola jokic", "giannis antetokounmpo", "lebron james", "anthony davis", "kyrie irving", "stephen curry", "jayson tatum"}
     baselines = [b for b in all_baselines if b.name.lower() in target_names] if all_baselines else []
     if not baselines:
@@ -204,7 +206,7 @@ def run_pipeline(dry_run: bool = False) -> bool:
         results=results,
         gemini_active=(analysis.engine_source == "GEMINI"),
         odds_source=odds_label,
-        model_name=analysis.model_used if analysis else None,
+        model_name=analysis.model_used,
     )
 
     logger.info("\n--- GENERATED TELEGRAM REPORT PREVIEW ---\n" + report_text + "\n-----------------------------------------")
